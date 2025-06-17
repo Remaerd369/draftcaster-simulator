@@ -145,6 +145,10 @@ export class MemStorage implements IStorage {
     const updatedDraft: Draft = {
       ...draft,
       ...data,
+      strategies: data.strategies ? (Array.isArray(data.strategies) ? data.strategies as string[] : []) : draft.strategies,
+      matchupStacks: data.matchupStacks ? (Array.isArray(data.matchupStacks) ? data.matchupStacks as string[] : []) : draft.matchupStacks,
+      teamStacks: data.teamStacks ? (Array.isArray(data.teamStacks) ? data.teamStacks as string[] : []) : draft.teamStacks,
+      picks: data.picks ? (Array.isArray(data.picks) ? data.picks as DraftPick[] : []) : draft.picks,
       updatedAt: new Date(),
     };
     this.drafts.set(id, updatedDraft);
