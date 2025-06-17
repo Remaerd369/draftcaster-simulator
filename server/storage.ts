@@ -67,6 +67,7 @@ export class MemStorage implements IStorage {
       const newPlayer: Player = {
         ...player,
         id: this.currentPlayerId++,
+        tier: player.tier || 1,
         lastUpdated: new Date(),
       };
       this.players.set(newPlayer.id, newPlayer);
@@ -102,6 +103,7 @@ export class MemStorage implements IStorage {
       const player: Player = {
         ...playerData,
         id: this.currentPlayerId++,
+        tier: playerData.tier || 1,
         lastUpdated: new Date(),
       };
       this.players.set(player.id, player);
@@ -112,6 +114,16 @@ export class MemStorage implements IStorage {
     const newDraft: Draft = {
       ...draft,
       id: this.currentDraftId++,
+      status: draft.status || "active",
+      strategies: Array.isArray(draft.strategies) ? draft.strategies as string[] : [],
+      matchupStacks: Array.isArray(draft.matchupStacks) ? draft.matchupStacks as string[] : [],
+      teamStacks: Array.isArray(draft.teamStacks) ? draft.teamStacks as string[] : [],
+      picks: Array.isArray(draft.picks) ? draft.picks as DraftPick[] : [],
+      grade: draft.grade || null,
+      currentRound: draft.currentRound || 1,
+      currentPick: draft.currentPick || 1,
+      currentTeam: draft.currentTeam || 1,
+      timeRemaining: draft.timeRemaining || 30,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -147,6 +159,13 @@ export class MemStorage implements IStorage {
     const newRoom: DraftRoom = {
       ...room,
       id: this.currentRoomId++,
+      status: room.status || "waiting",
+      currentRound: room.currentRound || 1,
+      currentPick: room.currentPick || 1,
+      currentTeam: room.currentTeam || 1,
+      timeRemaining: room.timeRemaining || 30,
+      picks: room.picks || [],
+      teams: room.teams || [],
       createdAt: new Date(),
       updatedAt: new Date(),
     };
