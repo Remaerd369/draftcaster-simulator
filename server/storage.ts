@@ -1,4 +1,6 @@
 import { players, drafts, draftRooms, type Player, type Draft, type DraftRoom, type InsertPlayer, type InsertDraft, type InsertDraftRoom, type DraftPick, type DraftTeam } from "@shared/schema";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   // Players
@@ -20,26 +22,12 @@ export interface IStorage {
   getDraftRoomById(id: number): Promise<DraftRoom | undefined>;
 }
 
-export class MemStorage implements IStorage {
-  private players: Map<number, Player>;
-  private drafts: Map<number, Draft>;
-  private draftRooms: Map<number, DraftRoom>;
-  private currentPlayerId: number;
-  private currentDraftId: number;
-  private currentRoomId: number;
-
+export class DatabaseStorage implements IStorage {
   constructor() {
-    this.players = new Map();
-    this.drafts = new Map();
-    this.draftRooms = new Map();
-    this.currentPlayerId = 1;
-    this.currentDraftId = 1;
-    this.currentRoomId = 1;
-    
     this.initializeDefaultPlayers();
   }
 
-  private initializeDefaultPlayers() {
+  private async initializeDefaultPlayers() {
     const defaultPlayers: InsertPlayer[] = [
       { name: "Christian McCaffrey", position: "RB", team: "SF", adp: 1.2, tier: 1 },
       { name: "Tyreek Hill", position: "WR", team: "MIA", adp: 1.8, tier: 1 },
@@ -63,140 +51,101 @@ export class MemStorage implements IStorage {
       { name: "Mike Gesicki", position: "TE", team: "MIA", adp: 5.5, tier: 2 },
     ];
 
-    defaultPlayers.forEach(player => {
-      const newPlayer: Player = {
-        ...player,
-        id: this.currentPlayerId++,
-        tier: player.tier || 1,
-        lastUpdated: new Date(),
-      };
-      this.players.set(newPlayer.id, newPlayer);
-    });
+    try {
+      // Check if players already exist
+      const existingPlayers = await db.select().from(players).limit(1);
+      if (existingPlayers.length === 0) {
+        // Insert default players if none exist
+        await db.insert(players).values(defaultPlayers);
+      }
+    } catch (error) {
+      console.error('Error initializing default players:', error);
+    }
   }
 
   async getAllPlayers(): Promise<Player[]> {
-    return Array.from(this.players.values()).sort((a, b) => a.adp - b.adp);
+    const result = await db.select().from(players).orderBy(players.adp);
+    return result;
   }
 
   async getPlayerById(id: number): Promise<Player | undefined> {
-    return this.players.get(id);
+    const [player] = await db.select().from(players).where(eq(players.id, id));
+    return player || undefined;
   }
 
   async updatePlayer(id: number, data: Partial<InsertPlayer>): Promise<Player | undefined> {
-    const player = this.players.get(id);
-    if (!player) return undefined;
-
-    const updatedPlayer: Player = {
-      ...player,
-      ...data,
-      lastUpdated: new Date(),
-    };
-    this.players.set(id, updatedPlayer);
-    return updatedPlayer;
+    const [updatedPlayer] = await db
+      .update(players)
+      .set({ ...data, lastUpdated: new Date() })
+      .where(eq(players.id, id))
+      .returning();
+    return updatedPlayer || undefined;
   }
 
   async bulkUpdatePlayers(playersData: InsertPlayer[]): Promise<void> {
-    this.players.clear();
-    this.currentPlayerId = 1;
-    
-    playersData.forEach(playerData => {
-      const player: Player = {
-        ...playerData,
-        id: this.currentPlayerId++,
-        tier: playerData.tier || 1,
-        lastUpdated: new Date(),
-      };
-      this.players.set(player.id, player);
-    });
+    // Clear existing players and insert new ones
+    await db.delete(players);
+    await db.insert(players).values(playersData);
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
-    const newDraft: Draft = {
-      ...draft,
-      id: this.currentDraftId++,
-      status: draft.status || "active",
-      strategies: Array.isArray(draft.strategies) ? draft.strategies as string[] : [],
-      matchupStacks: Array.isArray(draft.matchupStacks) ? draft.matchupStacks as string[] : [],
-      teamStacks: Array.isArray(draft.teamStacks) ? draft.teamStacks as string[] : [],
-      picks: Array.isArray(draft.picks) ? draft.picks as DraftPick[] : [],
-      grade: draft.grade || null,
-      currentRound: draft.currentRound || 1,
-      currentPick: draft.currentPick || 1,
-      currentTeam: draft.currentTeam || 1,
-      timeRemaining: draft.timeRemaining || 30,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.drafts.set(newDraft.id, newDraft);
+    const [newDraft] = await db.insert(drafts).values(draft).returning();
     return newDraft;
   }
 
   async getDraftsByUserId(userId: string): Promise<Draft[]> {
-    return Array.from(this.drafts.values())
-      .filter(draft => draft.userId === userId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, 5); // Limit to 5 most recent
+    const result = await db
+      .select()
+      .from(drafts)
+      .where(eq(drafts.userId, userId))
+      .orderBy(drafts.createdAt)
+      .limit(5);
+    return result;
   }
 
   async updateDraft(id: number, data: Partial<InsertDraft>): Promise<Draft | undefined> {
-    const draft = this.drafts.get(id);
-    if (!draft) return undefined;
-
-    const updatedDraft: Draft = {
-      ...draft,
-      ...data,
-      strategies: data.strategies ? (Array.isArray(data.strategies) ? data.strategies as string[] : []) : draft.strategies,
-      matchupStacks: data.matchupStacks ? (Array.isArray(data.matchupStacks) ? data.matchupStacks as string[] : []) : draft.matchupStacks,
-      teamStacks: data.teamStacks ? (Array.isArray(data.teamStacks) ? data.teamStacks as string[] : []) : draft.teamStacks,
-      picks: data.picks ? (Array.isArray(data.picks) ? data.picks as DraftPick[] : []) : draft.picks,
-      updatedAt: new Date(),
-    };
-    this.drafts.set(id, updatedDraft);
-    return updatedDraft;
+    const [updatedDraft] = await db
+      .update(drafts)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(drafts.id, id))
+      .returning();
+    return updatedDraft || undefined;
   }
 
   async deleteDraft(id: number): Promise<boolean> {
-    return this.drafts.delete(id);
+    const result = await db.delete(drafts).where(eq(drafts.id, id));
+    return result.rowCount > 0;
   }
 
   async createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom> {
-    const newRoom: DraftRoom = {
-      ...room,
-      id: this.currentRoomId++,
-      status: room.status || "waiting",
-      currentRound: room.currentRound || 1,
-      currentPick: room.currentPick || 1,
-      currentTeam: room.currentTeam || 1,
-      timeRemaining: room.timeRemaining || 30,
-      picks: room.picks || [],
-      teams: room.teams || [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    this.draftRooms.set(newRoom.id, newRoom);
+    const [newRoom] = await db.insert(draftRooms).values(room).returning();
     return newRoom;
   }
 
   async getDraftRoomByCode(roomCode: string): Promise<DraftRoom | undefined> {
-    return Array.from(this.draftRooms.values()).find(room => room.roomCode === roomCode);
+    const [room] = await db
+      .select()
+      .from(draftRooms)
+      .where(eq(draftRooms.roomCode, roomCode));
+    return room || undefined;
   }
 
   async getDraftRoomById(id: number): Promise<DraftRoom | undefined> {
-    return this.draftRooms.get(id);
+    const [room] = await db
+      .select()
+      .from(draftRooms)
+      .where(eq(draftRooms.id, id));
+    return room || undefined;
   }
 
   async updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined> {
-    const room = this.draftRooms.get(id);
-    if (!room) return undefined;
-
-    const updatedRoom: DraftRoom = {
-      ...room,
-      ...data,
-      updatedAt: new Date(),
-    };
-    this.draftRooms.set(id, updatedRoom);
-    return updatedRoom;
+    const [updatedRoom] = await db
+      .update(draftRooms)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(draftRooms.id, id))
+      .returning();
+    return updatedRoom || undefined;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
