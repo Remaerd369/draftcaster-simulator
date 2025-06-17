@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(160, 84%, 39%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(0, 84%, 60%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(217, 91%, 60%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(160, 84%, 39%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(0, 84%, 60%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+/* Custom draft board styles */
+.draft-slot {
+  min-height: 4rem;
+  transition: all 0.2s ease;
+}
+
+.draft-slot.drafted {
+  @apply bg-blue-100 border-blue-300 text-blue-800;
+}
+
+.draft-slot.user-pick {
+  @apply bg-green-100 border-green-300 text-green-800;
+}
+
+.draft-slot.on-clock {
+  @apply bg-yellow-100 border-yellow-400 text-yellow-800 animate-pulse;
+}
+
+.draft-slot.available {
+  @apply bg-gray-100 border-gray-300 text-gray-400;
+}
+
+.player-card:hover {
+  @apply bg-blue-50 border-l-4 border-l-blue-500;
+}
+
+.strategy-recommendation {
+  @apply bg-gradient-to-r from-green-50 to-blue-50 border border-green-200;
+}
+
+.position-filter.active {
+  @apply bg-primary text-primary-foreground;
+}
+
+.timer-critical {
+  @apply text-red-600 font-bold animate-pulse;
+}
+
+.grade-a {
+  @apply text-green-600 font-bold;
+}
+
+.grade-b {
+  @apply text-yellow-600 font-bold;
+}
+
+.grade-c {
+  @apply text-orange-600 font-bold;
+}
+
+.grade-d {
+  @apply text-red-600 font-bold;
+}

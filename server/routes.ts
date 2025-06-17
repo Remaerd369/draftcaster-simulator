@@ -1,0 +1,297 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
+import { storage } from "./storage";
+import { insertDraftSchema, insertPlayerSchema, type DraftPick, type DraftTeam } from "@shared/schema";
+import { z } from "zod";
+
+interface WebSocketClient extends WebSocket {
+  roomCode?: string;
+  userId?: string;
+}
+
+interface DraftTimer {
+  roomCode: string;
+  timeRemaining: number;
+  interval?: NodeJS.Timeout;
+}
+
+const activeTimers = new Map<string, DraftTimer>();
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  const httpServer = createServer(app);
+  
+  // WebSocket server for real-time draft updates
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  wss.on('connection', (ws: WebSocketClient) => {
+    console.log('WebSocket client connected');
+    
+    ws.on('message', async (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        switch (message.type) {
+          case 'join_room':
+            ws.roomCode = message.roomCode;
+            ws.userId = message.userId;
+            
+            const room = await storage.getDraftRoomByCode(message.roomCode);
+            if (room) {
+              ws.send(JSON.stringify({
+                type: 'room_state',
+                data: room
+              }));
+            }
+            break;
+            
+          case 'make_pick':
+            await handleDraftPick(message.roomCode, message.playerId, message.userId);
+            break;
+            
+          case 'start_draft':
+            await startDraftTimer(message.roomCode);
+            break;
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      console.log('WebSocket client disconnected');
+    });
+  });
+
+  async function handleDraftPick(roomCode: string, playerId: number, userId: string) {
+    const room = await storage.getDraftRoomByCode(roomCode);
+    const player = await storage.getPlayerById(playerId);
+    
+    if (!room || !player) return;
+    
+    const pick: DraftPick = {
+      round: room.currentRound,
+      pick: room.currentPick,
+      team: room.currentTeam,
+      playerId: player.id,
+      playerName: player.name,
+      position: player.position,
+      playerTeam: player.team,
+      timestamp: new Date().toISOString(),
+    };
+    
+    const updatedPicks = [...room.picks, pick];
+    const { nextRound, nextPick, nextTeam } = calculateNextPick(room.currentRound, room.currentPick, room.currentTeam);
+    
+    await storage.updateDraftRoom(room.id, {
+      picks: updatedPicks,
+      currentRound: nextRound,
+      currentPick: nextPick,
+      currentTeam: nextTeam,
+      timeRemaining: 30,
+    });
+    
+    // Broadcast to all clients in the room
+    broadcastToRoom(roomCode, {
+      type: 'pick_made',
+      data: { pick, nextRound, nextPick, nextTeam, timeRemaining: 30 }
+    });
+    
+    // Reset timer
+    await startDraftTimer(roomCode);
+  }
+
+  function calculateNextPick(currentRound: number, currentPick: number, currentTeam: number) {
+    let nextRound = currentRound;
+    let nextPick = currentPick + 1;
+    let nextTeam: number;
+    
+    if (currentPick >= 240) { // 20 rounds * 12 teams
+      return { nextRound: 21, nextPick: 241, nextTeam: 1 }; // Draft complete
+    }
+    
+    // Snake draft logic
+    if (currentRound % 2 === 1) { // Odd rounds go 1->12
+      nextTeam = currentTeam === 12 ? 12 : currentTeam + 1;
+      if (currentTeam === 12) {
+        nextRound++;
+      }
+    } else { // Even rounds go 12->1
+      nextTeam = currentTeam === 1 ? 1 : currentTeam - 1;
+      if (currentTeam === 1) {
+        nextRound++;
+      }
+    }
+    
+    return { nextRound, nextPick, nextTeam };
+  }
+
+  async function startDraftTimer(roomCode: string) {
+    // Clear existing timer
+    const existingTimer = activeTimers.get(roomCode);
+    if (existingTimer?.interval) {
+      clearInterval(existingTimer.interval);
+    }
+    
+    const timer: DraftTimer = {
+      roomCode,
+      timeRemaining: 30,
+    };
+    
+    timer.interval = setInterval(async () => {
+      timer.timeRemaining--;
+      
+      if (timer.timeRemaining <= 0) {
+        // Auto-pick best available player
+        await handleAutoPick(roomCode);
+        clearInterval(timer.interval!);
+        activeTimers.delete(roomCode);
+      } else {
+        // Broadcast time update
+        broadcastToRoom(roomCode, {
+          type: 'timer_update',
+          data: { timeRemaining: timer.timeRemaining }
+        });
+      }
+    }, 1000);
+    
+    activeTimers.set(roomCode, timer);
+  }
+
+  async function handleAutoPick(roomCode: string) {
+    const room = await storage.getDraftRoomByCode(roomCode);
+    if (!room) return;
+    
+    const allPlayers = await storage.getAllPlayers();
+    const draftedPlayerIds = new Set(room.picks.map(p => p.playerId));
+    const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
+    
+    if (availablePlayers.length > 0) {
+      const bestPlayer = availablePlayers[0]; // Best available by ADP
+      await handleDraftPick(roomCode, bestPlayer.id, 'auto');
+    }
+  }
+
+  function broadcastToRoom(roomCode: string, message: any) {
+    wss.clients.forEach((client: WebSocketClient) => {
+      if (client.roomCode === roomCode && client.readyState === WebSocket.OPEN) {
+        client.send(JSON.stringify(message));
+      }
+    });
+  }
+
+  // API Routes
+  
+  // Get all players
+  app.get("/api/players", async (req, res) => {
+    try {
+      const players = await storage.getAllPlayers();
+      res.json(players);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch players" });
+    }
+  });
+
+  // Update ADP data
+  app.post("/api/players/bulk-update", async (req, res) => {
+    try {
+      const playersData = z.array(insertPlayerSchema).parse(req.body);
+      await storage.bulkUpdatePlayers(playersData);
+      res.json({ message: "Players updated successfully" });
+    } catch (error) {
+      res.status(400).json({ message: "Invalid player data" });
+    }
+  });
+
+  // Create new draft room
+  app.post("/api/draft-rooms", async (req, res) => {
+    try {
+      const roomCode = Math.random().toString(36).substr(2, 8).toUpperCase();
+      
+      const teams: DraftTeam[] = Array.from({ length: 12 }, (_, i) => ({
+        id: i + 1,
+        name: `Team ${i + 1}`,
+        isUser: false,
+        picks: [],
+      }));
+      
+      const room = await storage.createDraftRoom({
+        roomCode,
+        status: "waiting",
+        currentRound: 1,
+        currentPick: 1,
+        currentTeam: 1,
+        timeRemaining: 30,
+        picks: [],
+        teams,
+      });
+      
+      res.json(room);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to create draft room" });
+    }
+  });
+
+  // Get draft room by code
+  app.get("/api/draft-rooms/:code", async (req, res) => {
+    try {
+      const room = await storage.getDraftRoomByCode(req.params.code);
+      if (!room) {
+        return res.status(404).json({ message: "Draft room not found" });
+      }
+      res.json(room);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch draft room" });
+    }
+  });
+
+  // Create draft
+  app.post("/api/drafts", async (req, res) => {
+    try {
+      const draftData = insertDraftSchema.parse(req.body);
+      const draft = await storage.createDraft(draftData);
+      res.json(draft);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid draft data" });
+    }
+  });
+
+  // Get user drafts
+  app.get("/api/drafts/user/:userId", async (req, res) => {
+    try {
+      const drafts = await storage.getDraftsByUserId(req.params.userId);
+      res.json(drafts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch drafts" });
+    }
+  });
+
+  // Update draft
+  app.patch("/api/drafts/:id", async (req, res) => {
+    try {
+      const draftData = insertDraftSchema.partial().parse(req.body);
+      const draft = await storage.updateDraft(parseInt(req.params.id), draftData);
+      if (!draft) {
+        return res.status(404).json({ message: "Draft not found" });
+      }
+      res.json(draft);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid draft data" });
+    }
+  });
+
+  // Delete draft
+  app.delete("/api/drafts/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteDraft(parseInt(req.params.id));
+      if (!success) {
+        return res.status(404).json({ message: "Draft not found" });
+      }
+      res.json({ message: "Draft deleted successfully" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete draft" });
+    }
+  });
+
+  return httpServer;
+}

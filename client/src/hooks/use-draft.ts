@@ -1,0 +1,149 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useWebSocket } from "./use-websocket";
+import { apiRequest } from "@/lib/queryClient";
+import { calculateGrade } from "@/lib/draft-utils";
+import type { DraftRoom, InsertDraft } from "@shared/schema";
+
+interface DraftState {
+  userId: string;
+  userPosition: number | null;
+  strategies: string[];
+  matchupStacks: string[];
+  teamStacks: string[];
+  strategyGrade: string;
+}
+
+interface CreateDraftRoomParams {
+  draftPosition: number;
+  strategies: string[];
+  matchupStacks: string[];
+  teamStacks: string[];
+}
+
+export function useDraft() {
+  const [draftState, setDraftState] = useState<DraftState>({
+    userId: `user_${Math.random().toString(36).substr(2, 9)}`,
+    userPosition: null,
+    strategies: [],
+    matchupStacks: [],
+    teamStacks: [],
+    strategyGrade: "N/A",
+  });
+  
+  const [currentRoom, setCurrentRoom] = useState<DraftRoom | null>(null);
+  const { addMessageHandler, removeMessageHandler, sendMessage } = useWebSocket();
+  const queryClient = useQueryClient();
+
+  const createRoomMutation = useMutation({
+    mutationFn: () => apiRequest("POST", "/api/draft-rooms"),
+    onSuccess: async (response) => {
+      const room = await response.json();
+      setCurrentRoom(room);
+      
+      // Join the room via WebSocket
+      sendMessage({
+        type: 'join_room',
+        roomCode: room.roomCode,
+        userId: draftState.userId,
+      });
+    },
+  });
+
+  useEffect(() => {
+    // Handle WebSocket messages
+    addMessageHandler('room_state', (data: DraftRoom) => {
+      setCurrentRoom(data);
+    });
+
+    addMessageHandler('pick_made', (data: any) => {
+      if (currentRoom) {
+        const updatedRoom: DraftRoom = {
+          ...currentRoom,
+          picks: [...currentRoom.picks, data.pick],
+          currentRound: data.nextRound,
+          currentPick: data.nextPick,
+          currentTeam: data.nextTeam,
+          timeRemaining: data.timeRemaining,
+        };
+        setCurrentRoom(updatedRoom);
+        updateGrade(updatedRoom);
+      }
+    });
+
+    addMessageHandler('timer_update', (data: { timeRemaining: number }) => {
+      if (currentRoom) {
+        setCurrentRoom({
+          ...currentRoom,
+          timeRemaining: data.timeRemaining,
+        });
+      }
+    });
+
+    return () => {
+      removeMessageHandler('room_state');
+      removeMessageHandler('pick_made');
+      removeMessageHandler('timer_update');
+    };
+  }, [addMessageHandler, removeMessageHandler, currentRoom]);
+
+  const updateGrade = (room: DraftRoom) => {
+    if (!draftState.userPosition) return;
+
+    const userPicks = room.picks.filter(pick => pick.team === draftState.userPosition);
+    const grade = calculateGrade(userPicks, draftState.strategies, draftState.matchupStacks, draftState.teamStacks);
+    
+    setDraftState(prev => ({
+      ...prev,
+      strategyGrade: grade,
+    }));
+  };
+
+  const createDraftRoom = async (params: CreateDraftRoomParams) => {
+    setDraftState(prev => ({
+      ...prev,
+      userPosition: params.draftPosition,
+      strategies: params.strategies,
+      matchupStacks: params.matchupStacks,
+      teamStacks: params.teamStacks,
+    }));
+
+    return createRoomMutation.mutateAsync();
+  };
+
+  const exportToCSV = () => {
+    if (!currentRoom) throw new Error("No active draft to export");
+
+    const headers = ["Round", "Pick", "Team", "Player", "Position", "Team"];
+    const rows = currentRoom.picks.map(pick => [
+      pick.round,
+      pick.pick,
+      pick.team,
+      pick.playerName,
+      pick.position,
+      pick.playerTeam,
+    ]);
+    
+    const csvContent = [headers, ...rows]
+      .map(row => row.join(","))
+      .join("\n");
+    
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `mock-draft-${currentRoom.roomCode}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  return {
+    draftState,
+    currentRoom,
+    createDraftRoom,
+    exportToCSV,
+    isCreatingRoom: createRoomMutation.isPending,
+  };
+}
