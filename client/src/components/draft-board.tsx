@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Pause, Lightbulb, CheckCircle, Info } from "lucide-react";
+import { Pause, Lightbulb, CheckCircle, Info, Play } from "lucide-react";
 import PlayerPool from "./player-pool";
 import { useDraft } from "@/hooks/use-draft";
 import { useWebSocket } from "@/hooks/use-websocket";
@@ -16,6 +16,16 @@ export default function DraftBoard() {
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
     // In a real implementation, this would pause the timer
+  };
+
+  const handleStartDraft = () => {
+    if (!currentRoom) return;
+    
+    sendMessage({
+      type: 'start_draft',
+      roomCode: currentRoom.roomCode,
+      userId: draftState.userId,
+    });
   };
 
   const getGradeClass = (grade: string) => {
@@ -146,14 +156,25 @@ export default function DraftBoard() {
                 </div>
                 <div className="text-xs text-muted-foreground">Strategy Grade</div>
               </div>
-              <Button 
-                variant="destructive" 
-                size="sm"
-                onClick={handlePauseDraft}
-              >
-                <Pause className="w-4 h-4 mr-2" />
-                {isDraftPaused ? 'Resume' : 'Pause'} Draft
-              </Button>
+              {currentRoom?.status === "waiting" ? (
+                <Button 
+                  variant="default" 
+                  size="sm"
+                  onClick={handleStartDraft}
+                >
+                  <Play className="w-4 h-4 mr-2" />
+                  Start Draft
+                </Button>
+              ) : (
+                <Button 
+                  variant="destructive" 
+                  size="sm"
+                  onClick={handlePauseDraft}
+                >
+                  <Pause className="w-4 h-4 mr-2" />
+                  {isDraftPaused ? 'Resume' : 'Pause'} Draft
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>

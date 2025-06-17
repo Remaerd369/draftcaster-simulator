@@ -50,7 +50,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             break;
             
           case 'start_draft':
-            await startDraftTimer(message.roomCode);
+            // Update room status to active and start timer
+            const roomToStart = await storage.getDraftRoomByCode(message.roomCode);
+            if (roomToStart) {
+              await storage.updateDraftRoom(roomToStart.id, { status: "active" });
+              await startDraftTimer(message.roomCode);
+              
+              // Broadcast room state update
+              const updatedRoom = await storage.getDraftRoomByCode(message.roomCode);
+              broadcastToRoom(message.roomCode, {
+                type: 'room_state',
+                data: updatedRoom
+              });
+            }
             break;
         }
       } catch (error) {

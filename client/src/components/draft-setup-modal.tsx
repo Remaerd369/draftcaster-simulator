@@ -27,21 +27,53 @@ const matchupStacks = [
 ];
 
 const teamStacks = [
-  {
-    id: "kc-full",
-    team: "Kansas City Chiefs",
-    players: ["QB: Patrick Mahomes", "RB: Isiah Pacheco", "WR: Xavier Worthy", "TE: Travis Kelce"],
-  },
-  {
-    id: "buf-full",
-    team: "Buffalo Bills",
-    players: ["QB: Josh Allen", "RB: James Cook", "WR: Stefon Diggs", "TE: Dalton Kincaid"],
-  },
-  {
-    id: "mia-full",
-    team: "Miami Dolphins",
-    players: ["QB: Tua Tagovailoa", "RB: De'Von Achane", "WR: Tyreek Hill", "TE: Mike Gesicki"],
-  },
+  // AFC East
+  { id: "buf", team: "Buffalo Bills", abbr: "BUF", players: { QB: "Josh Allen", RB: "James Cook", WR: "Stefon Diggs", TE: "Dalton Kincaid" } },
+  { id: "mia", team: "Miami Dolphins", abbr: "MIA", players: { QB: "Tua Tagovailoa", RB: "De'Von Achane", WR: "Tyreek Hill", TE: "Mike Gesicki" } },
+  { id: "ne", team: "New England Patriots", abbr: "NE", players: { QB: "Mac Jones", RB: "Rhamondre Stevenson", WR: "DeVante Parker", TE: "Hunter Henry" } },
+  { id: "nyj", team: "New York Jets", abbr: "NYJ", players: { QB: "Aaron Rodgers", RB: "Breece Hall", WR: "Garrett Wilson", TE: "Tyler Conklin" } },
+  
+  // AFC North
+  { id: "bal", team: "Baltimore Ravens", abbr: "BAL", players: { QB: "Lamar Jackson", RB: "Derrick Henry", WR: "Zay Flowers", TE: "Mark Andrews" } },
+  { id: "cin", team: "Cincinnati Bengals", abbr: "CIN", players: { QB: "Joe Burrow", RB: "Joe Mixon", WR: "Ja'Marr Chase", TE: "Tee Higgins" } },
+  { id: "cle", team: "Cleveland Browns", abbr: "CLE", players: { QB: "Deshaun Watson", RB: "Nick Chubb", WR: "Amari Cooper", TE: "David Njoku" } },
+  { id: "pit", team: "Pittsburgh Steelers", abbr: "PIT", players: { QB: "Russell Wilson", RB: "Najee Harris", WR: "George Pickens", TE: "Pat Freiermuth" } },
+  
+  // AFC South
+  { id: "hou", team: "Houston Texans", abbr: "HOU", players: { QB: "C.J. Stroud", RB: "Joe Mixon", WR: "Nico Collins", TE: "Dalton Schultz" } },
+  { id: "ind", team: "Indianapolis Colts", abbr: "IND", players: { QB: "Anthony Richardson", RB: "Jonathan Taylor", WR: "Michael Pittman Jr.", TE: "Kylen Granson" } },
+  { id: "jax", team: "Jacksonville Jaguars", abbr: "JAX", players: { QB: "Trevor Lawrence", RB: "Travis Etienne", WR: "Calvin Ridley", TE: "Evan Engram" } },
+  { id: "ten", team: "Tennessee Titans", abbr: "TEN", players: { QB: "Will Levis", RB: "Tony Pollard", WR: "DeAndre Hopkins", TE: "Chig Okonkwo" } },
+  
+  // AFC West
+  { id: "den", team: "Denver Broncos", abbr: "DEN", players: { QB: "Bo Nix", RB: "Javonte Williams", WR: "Courtland Sutton", TE: "Greg Dulcich" } },
+  { id: "kc", team: "Kansas City Chiefs", abbr: "KC", players: { QB: "Patrick Mahomes", RB: "Isiah Pacheco", WR: "Xavier Worthy", TE: "Travis Kelce" } },
+  { id: "lv", team: "Las Vegas Raiders", abbr: "LV", players: { QB: "Gardner Minshew", RB: "Alexander Mattison", WR: "Davante Adams", TE: "Brock Bowers" } },
+  { id: "lac", team: "Los Angeles Chargers", abbr: "LAC", players: { QB: "Justin Herbert", RB: "J.K. Dobbins", WR: "Keenan Allen", TE: "Daiyan Henley" } },
+  
+  // NFC East
+  { id: "dal", team: "Dallas Cowboys", abbr: "DAL", players: { QB: "Dak Prescott", RB: "Ezekiel Elliott", WR: "CeeDee Lamb", TE: "Jake Ferguson" } },
+  { id: "nyg", team: "New York Giants", abbr: "NYG", players: { QB: "Daniel Jones", RB: "Saquon Barkley", WR: "Malik Nabers", TE: "Darren Waller" } },
+  { id: "phi", team: "Philadelphia Eagles", abbr: "PHI", players: { QB: "Jalen Hurts", RB: "Kenneth Gainwell", WR: "A.J. Brown", TE: "Dallas Goedert" } },
+  { id: "was", team: "Washington Commanders", abbr: "WAS", players: { QB: "Jayden Daniels", RB: "Brian Robinson Jr.", WR: "Terry McLaurin", TE: "Zach Ertz" } },
+  
+  // NFC North
+  { id: "chi", team: "Chicago Bears", abbr: "CHI", players: { QB: "Caleb Williams", RB: "D'Andre Swift", WR: "DJ Moore", TE: "Cole Kmet" } },
+  { id: "det", team: "Detroit Lions", abbr: "DET", players: { QB: "Jared Goff", RB: "Jahmyr Gibbs", WR: "Amon-Ra St. Brown", TE: "Sam LaPorta" } },
+  { id: "gb", team: "Green Bay Packers", abbr: "GB", players: { QB: "Jordan Love", RB: "Josh Jacobs", WR: "Jayden Reed", TE: "Tucker Kraft" } },
+  { id: "min", team: "Minnesota Vikings", abbr: "MIN", players: { QB: "Sam Darnold", RB: "Aaron Jones", WR: "Justin Jefferson", TE: "T.J. Hockenson" } },
+  
+  // NFC South
+  { id: "atl", team: "Atlanta Falcons", abbr: "ATL", players: { QB: "Kirk Cousins", RB: "Bijan Robinson", WR: "Drake London", TE: "Kyle Pitts" } },
+  { id: "car", team: "Carolina Panthers", abbr: "CAR", players: { QB: "Bryce Young", RB: "Chuba Hubbard", WR: "Diontae Johnson", TE: "Ja'Tavion Sanders" } },
+  { id: "no", team: "New Orleans Saints", abbr: "NO", players: { QB: "Derek Carr", RB: "Alvin Kamara", WR: "Chris Olave", TE: "Juwan Johnson" } },
+  { id: "tb", team: "Tampa Bay Buccaneers", abbr: "TB", players: { QB: "Baker Mayfield", RB: "Rachaad White", WR: "Mike Evans", TE: "Cade Otton" } },
+  
+  // NFC West
+  { id: "ari", team: "Arizona Cardinals", abbr: "ARI", players: { QB: "Kyler Murray", RB: "James Conner", WR: "Marvin Harrison Jr.", TE: "Trey McBride" } },
+  { id: "lar", team: "Los Angeles Rams", abbr: "LAR", players: { QB: "Matthew Stafford", RB: "Kyren Williams", WR: "Cooper Kupp", TE: "Colby Parkinson" } },
+  { id: "sf", team: "San Francisco 49ers", abbr: "SF", players: { QB: "Brock Purdy", RB: "Christian McCaffrey", WR: "Deebo Samuel", TE: "George Kittle" } },
+  { id: "sea", team: "Seattle Seahawks", abbr: "SEA", players: { QB: "Geno Smith", RB: "Kenneth Walker III", WR: "DK Metcalf", TE: "Noah Fant" } },
 ];
 
 export default function DraftSetupModal({ onStart }: DraftSetupModalProps) {
@@ -187,10 +219,10 @@ export default function DraftSetupModal({ onStart }: DraftSetupModalProps) {
 
           {/* Team Position Stacks */}
           <div>
-            <Label className="text-sm font-medium mb-3 block">Team Position Stacks</Label>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Label className="text-sm font-medium mb-3 block">Team Position Stacks (Select teams to target for multi-position stacking)</Label>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 max-h-96 overflow-y-auto">
               {teamStacks.map(stack => (
-                <div key={stack.id} className="border rounded-lg p-4">
+                <div key={stack.id} className="border rounded-lg p-3 hover:bg-muted/50 transition-colors">
                   <div className="flex items-center mb-2">
                     <Checkbox
                       id={stack.id}
@@ -199,14 +231,15 @@ export default function DraftSetupModal({ onStart }: DraftSetupModalProps) {
                         handleStackChange(stack.id, checked as boolean)
                       }
                     />
-                    <Label htmlFor={stack.id} className="ml-2 font-medium text-sm">
-                      {stack.team}
+                    <Label htmlFor={stack.id} className="ml-2 font-bold text-xs text-center">
+                      {stack.abbr}
                     </Label>
                   </div>
-                  <div className="text-xs text-muted-foreground space-y-1">
-                    {stack.players.map((player, index) => (
-                      <div key={index}>{player}</div>
-                    ))}
+                  <div className="text-xs space-y-1">
+                    <div className="text-purple-600 font-medium">QB: {stack.players.QB}</div>
+                    <div className="text-green-600 font-medium">RB: {stack.players.RB}</div>
+                    <div className="text-blue-600 font-medium">WR: {stack.players.WR}</div>
+                    <div className="text-orange-600 font-medium">TE: {stack.players.TE}</div>
                   </div>
                 </div>
               ))}

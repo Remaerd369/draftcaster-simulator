@@ -91,9 +91,14 @@ export function calculateGrade(
 
 function getTeamFromStack(stackId: string): string {
   const teamMap: Record<string, string> = {
-    "kc-full": "KC",
-    "buf-full": "BUF",
-    "mia-full": "MIA",
+    "buf": "BUF", "mia": "MIA", "ne": "NE", "nyj": "NYJ",
+    "bal": "BAL", "cin": "CIN", "cle": "CLE", "pit": "PIT",
+    "hou": "HOU", "ind": "IND", "jax": "JAX", "ten": "TEN",
+    "den": "DEN", "kc": "KC", "lv": "LV", "lac": "LAC",
+    "dal": "DAL", "nyg": "NYG", "phi": "PHI", "was": "WAS",
+    "chi": "CHI", "det": "DET", "gb": "GB", "min": "MIN",
+    "atl": "ATL", "car": "CAR", "no": "NO", "tb": "TB",
+    "ari": "ARI", "lar": "LAR", "sf": "SF", "sea": "SEA",
   };
   
   return teamMap[stackId] || "";
