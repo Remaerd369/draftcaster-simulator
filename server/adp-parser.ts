@@ -71,6 +71,9 @@ export class ADPParser {
   }
 
   private static calculateTier(adp: number): number {
+    // Undrafted players (ADP 0) get tier 0
+    if (adp === 0) return 0;      // Waiver wire/undrafted
+    
     if (adp <= 24) return 1;      // Top 2 rounds
     if (adp <= 48) return 2;      // Rounds 3-4
     if (adp <= 72) return 3;      // Rounds 5-6
