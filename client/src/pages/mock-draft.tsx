@@ -515,7 +515,7 @@ export default function MockDraftPage() {
           <div>
             <h1 className="text-xl font-bold">Mock Draft Simulator Pro</h1>
             <p className="text-sm text-muted-foreground">
-              Round {Math.floor(draftState.currentPick / 12) + 1} • Pick {draftState.currentPick + 1}/240
+              Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -546,7 +546,7 @@ export default function MockDraftPage() {
               <CardTitle className="flex items-center justify-between">
                 <span>Draft Board</span>
                 <div className="text-sm text-gray-500">
-                  Round {Math.ceil(draftState.currentPick / 12)} • Pick {draftState.currentPick + 1}/240
+                  Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
                 </div>
               </CardTitle>
             </CardHeader>
@@ -659,8 +659,14 @@ export default function MockDraftPage() {
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="mt-6 text-center text-gray-400 text-[10px]">
-                                    {isCurrentPick ? "YOUR PICK" : "Available"}
+                                  <div className="mt-6 text-center text-[10px]">
+                                    {isCurrentPick ? (
+                                      <div className="font-bold text-red-600 animate-pulse">
+                                        {isUserTurn ? "YOUR PICK!" : "ON CLOCK"}
+                                      </div>
+                                    ) : (
+                                      <div className="text-gray-400">Available</div>
+                                    )}
                                   </div>
                                 )}
                               </div>

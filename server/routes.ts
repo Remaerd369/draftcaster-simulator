@@ -87,13 +87,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (updatedRoom && updatedPicks.length < TOTAL_PICKS && updatedRoom.status === 'active') {
       const nextPickNumber = updatedPicks.length + 1; // 1-based pick number
       const nextTeamNumber = getSnakeTeamIndex(nextPickNumber, 12);
-      const nextTeam = updatedRoom.teams[nextTeamNumber - 1]; // Convert to 0-based index
+      const userTeam = updatedRoom.teams.find(t => t.isUser);
       
-      if (nextTeam && !nextTeam.isUser) {
-        console.log(`📋 Next pick ${nextPickNumber} is Team ${nextTeamNumber} (AI) - continuing auto-draft`);
+      if (userTeam && nextTeamNumber === userTeam.id) {
+        console.log(`🛑 Pick ${nextPickNumber} is Team ${nextTeamNumber} (USER) - stopping auto-draft`);
+        // Update to show user's turn
+        await storage.updateDraftRoom(room.id, {
+          currentPick: nextPickNumber,
+          currentTeam: nextTeamNumber,
+          status: 'active'
+        });
+      } else {
+        console.log(`📋 Pick ${nextPickNumber} is Team ${nextTeamNumber} (AI) - continuing auto-draft`);
         setTimeout(() => handleAIAutoPick(roomCode), 800);
-      } else if (nextTeam?.isUser) {
-        console.log(`🎯 Next pick ${nextPickNumber} is Team ${nextTeamNumber} (USER) - waiting for user input`);
       }
     }
   }
@@ -146,10 +152,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Draft not found" });
       }
 
+      // Get all players for ADP lookup
+      const allPlayers = await storage.getAllPlayers();
+      
       // Generate CSV data
       const csvHeader = "Round,Pick,Team,Player,Position,NFL Team,ADP,Timestamp\n";
       const csvRows = room.picks.map((pick: any) => {
-        const player = room.playerPool?.find((p: any) => p.id === pick.playerId);
+        const player = allPlayers.find((p: any) => p.id === pick.playerId);
         return [
           pick.round,
           pick.pick,
@@ -192,8 +201,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get user picks
       const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id);
       
+      // Get all players for grading
+      const allPlayers = await storage.getAllPlayers();
+      
       // Calculate grade based on strategy and value
-      const grade = calculateDraftGrade(userPicks, room.playerPool || []);
+      const grade = calculateDraftGrade(userPicks, allPlayers);
       
       res.json(grade);
     } catch (error) {
