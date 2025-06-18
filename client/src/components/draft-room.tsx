@@ -218,7 +218,7 @@ export default function DraftRoom() {
                     <div key={position} className="flex justify-between items-center">
                       <span className="text-gray-400">{position}</span>
                       <span className={`text-white font-bold ${count >= maxByPosition[position as keyof typeof maxByPosition] ? 'text-green-400' : ''}`}>
-                        {maxByPosition[position as keyof typeof maxByPosition]}/{count}
+                        {count}/{maxByPosition[position as keyof typeof maxByPosition]}
                       </span>
                     </div>
                   ));

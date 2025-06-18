@@ -57,7 +57,7 @@ export default function PlayerPool() {
 
     console.log('Sending pick message...');
     sendMessage({
-      type: 'make_pick',
+      type: 'draft_pick',
       roomCode: currentRoom.roomCode,
       playerId: player.id,
       userId: draftState.userId,
@@ -136,18 +136,21 @@ export default function PlayerPool() {
                   {player.team} • ADP: {player.adp.toFixed(1)} • Tier {player.tier}
                 </div>
               </div>
-              {isUserTurn && (
-                <Button
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePlayerSelect(player);
-                  }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs font-bold"
-                >
-                  DRAFT
-                </Button>
-              )}
+              <Button
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handlePlayerSelect(player);
+                }}
+                disabled={!isUserTurn}
+                className={`px-3 py-1 text-xs font-bold ${
+                  isUserTurn 
+                    ? 'bg-green-600 hover:bg-green-700 text-white' 
+                    : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                }`}
+              >
+                {isUserTurn ? 'DRAFT' : 'WAIT'}
+              </Button>
             </div>
           </div>
         ))}
