@@ -84,6 +84,9 @@ export default function MockDraftPage() {
     enabledW17Matchups: []
   });
 
+  console.log('📊 MockDraft render - draftState:', draftState);
+  console.log('📊 MockDraft teams picks:', draftState?.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+
   // Snake draft logic
   function getTeamPicking(pickNum: number, totalTeams: number = 12): number {
     const round = Math.floor(pickNum / totalTeams);
@@ -111,9 +114,13 @@ export default function MockDraftPage() {
       });
       if (!res.ok) throw new Error("Failed to start draft");
       const state = await res.json();
+      console.log('🚀 Draft start response:', state);
+      console.log('🚀 Initial teams:', state.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
       setDraftState({ ...state, setupOptions });
       setShowSetup(false);
-      startPolling(state.sessionId);
+      
+      // Start polling immediately
+      setTimeout(() => startPolling(state.sessionId), 100);
     } catch (error) {
       console.error(error);
     } finally {
@@ -124,42 +131,67 @@ export default function MockDraftPage() {
   async function handleDraftPick(player: Player) {
     if (!draftState || !isUserTurn) return;
     try {
+      console.log('🎯 User making pick:', player.name, 'for session:', draftState.sessionId);
       const res = await fetch("/api/draft/pick", {
-        method: "POST",
+        method: "POST", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionId: draftState.sessionId,
-          teamIndex: draftState.userTeamIndex,
           playerId: player.id
         }),
       });
       if (!res.ok) throw new Error("Failed to make pick");
-      const newState = await res.json();
-      setDraftState(prev => prev ? { ...prev, ...newState } : null);
+      const result = await res.json();
+      console.log('✅ Pick successful:', result);
     } catch (error) {
-      console.error(error);
+      console.error('❌ Pick failed:', error);
     }
   }
 
   function startPolling(sessionId: string) {
+    console.log('🔄 Starting polling for session:', sessionId);
     const pollInterval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/draft/state?sessionId=${sessionId}`);
+        const res = await fetch(`/api/draft/rooms/${sessionId}`);
         if (!res.ok) return;
-        const state = await res.json();
-        setDraftState(prev => prev ? {
-          ...prev,
-          teams: state.teams,
-          playerPool: state.playerPool,
-          currentPick: state.currentPick,
-          status: state.status,
-          currentTeam: state.currentTeam
-        } : null);
-        if (state.status === "completed") clearInterval(pollInterval);
+        const roomData = await res.json();
+        
+        console.log('📊 MockDraft Poll - picks:', roomData.picks?.length || 0);
+        
+        setDraftState(prev => {
+          if (!prev) return prev;
+          
+          // Group picks by team
+          const picksByTeam: { [teamId: number]: any[] } = {};
+          roomData.picks?.forEach((pick: any) => {
+            if (!picksByTeam[pick.team]) {
+              picksByTeam[pick.team] = [];
+            }
+            picksByTeam[pick.team].push(pick);
+          });
+          
+          // Update teams with their picks
+          const updatedTeams = prev.teams.map(team => ({
+            ...team,
+            picks: picksByTeam[team.id] || []
+          }));
+          
+          console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
+          
+          return {
+            ...prev,
+            teams: updatedTeams,
+            currentPick: roomData.currentPick || prev.currentPick,
+            currentTeam: roomData.currentTeam || prev.currentTeam,
+            status: roomData.status || prev.status
+          };
+        });
+        
+        if (roomData.status === "completed") clearInterval(pollInterval);
       } catch (error) {
-        console.error(error);
+        console.error('MockDraft polling error:', error);
       }
-    }, 2000);
+    }, 1000);
     return () => clearInterval(pollInterval);
   }
 
