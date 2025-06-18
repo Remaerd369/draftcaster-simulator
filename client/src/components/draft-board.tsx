@@ -21,9 +21,13 @@ export default function DraftBoard() {
   // Force re-render by using roomKey in a useEffect or useMemo
   const memoizedPicks = useMemo(() => {
     const picks = currentRoom?.picks || [];
-    console.log('🎯 Memoized picks updated - length:', picks.length);
+    console.log('🎯 Memoized picks updated - length:', picks.length, 'picks:', picks);
     return picks;
   }, [currentRoom?.picks, roomKey, currentRoom?._updateKey]);
+
+  // Debug the first pick specifically
+  const firstPick = memoizedPicks.find(p => p.team === 1 && p.round === 1);
+  console.log('🎯 First pick (team 1, round 1):', firstPick);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
