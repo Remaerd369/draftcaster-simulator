@@ -174,18 +174,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Snake draft logic based on pick index (0-239)
-  function getCurrentTeamIndex(pickIndex: number): number {
-    const NUM_TEAMS = 12;
-    const round = Math.floor(pickIndex / NUM_TEAMS);
-    const positionInRound = pickIndex % NUM_TEAMS;
+  function getTeamFromPickNumber(pickNumber: number): number {
+    const round = Math.ceil(pickNumber / 12);
+    const positionInRound = ((pickNumber - 1) % 12) + 1;
     
-    // Round 0,2,4... (1st,3rd,5th...) go 0-11 (teams 1-12)
-    // Round 1,3,5... (2nd,4th,6th...) go 11-0 (teams 12-1) - SNAKE BACK
-    return round % 2 === 0 ? positionInRound : NUM_TEAMS - 1 - positionInRound;
+    if (round % 2 === 1) {
+      return positionInRound; // Odd rounds: 1-12
+    } else {
+      return 13 - positionInRound; // Even rounds: 12-1
+    }
   }
 
-  function getTeamFromPickIndex(pickIndex: number): number {
-    return getCurrentTeamIndex(pickIndex) + 1; // Convert to 1-based team number
+  function calculateNextPick(currentPicksCount: number) {
+    const nextPickNumber = currentPicksCount + 1;
+    const nextTeam = getTeamFromPickNumber(nextPickNumber);
+    const nextRound = Math.ceil(nextPickNumber / 12);
+    
+    return {
+      nextRound,
+      nextPick: nextPickNumber,
+      nextTeam,
+      status: nextPickNumber <= 240 ? 'active' : 'completed'
+    };
   }
 
   function calculateNextPick(currentPickIndex: number) {

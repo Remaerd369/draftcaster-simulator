@@ -211,17 +211,15 @@ export default function MockDraftPage() {
           console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
           console.log('🔄 MockDraft state update - total picks:', updatedTeams.reduce((sum, t) => sum + t.picks.length, 0));
           
-          const newState = {
+          return {
             ...prev,
             teams: updatedTeams,
-            currentPick: roomData.currentPick || prev.currentPick,
-            currentTeam: roomData.currentTeam || prev.currentTeam,
-            status: roomData.status || prev.status
+            currentPick: roomData.currentPick ?? prev.currentPick,
+            currentTeam: roomData.currentTeam ?? prev.currentTeam,
+            status: roomData.status ?? prev.status,
+            timeRemaining: roomData.timeRemaining ?? prev.timeRemaining,
+            allPicks: roomData.picks || prev.allPicks || []
           };
-          
-          console.log('🔄 MockDraft new state teams:', newState.teams.map(t => ({ id: t.id, name: t.name, picks: t.picks.length })));
-          
-          return newState;
         });
         
         if (roomData.status === "completed") clearInterval(pollInterval);
