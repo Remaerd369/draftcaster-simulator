@@ -101,9 +101,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log('Room status:', room.status, 'Current team:', room.currentTeam);
     
+    // Calculate pick details using 0-based indexing
+    const currentPickIndex = room.picks.length; // 0-based pick index
+    const pickRound = Math.floor(currentPickIndex / 12) + 1; // 1-based round
+    const pickNumber = currentPickIndex + 1; // 1-based pick number
+    
     const pick: DraftPick = {
-      round: room.currentRound,
-      pick: room.currentPick,
+      round: pickRound,
+      pick: pickNumber,
       team: room.currentTeam,
       playerId: player.id,
       playerName: player.name,
@@ -113,7 +118,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     };
     
     const updatedPicks = [...room.picks, pick];
-    const { nextRound, nextPick, nextTeam, status } = calculateNextPick(room.currentRound, room.currentPick, room.currentTeam);
+    const nextPickIndex = updatedPicks.length; // Next pick index (0-based)
+    const { nextRound, nextPick, nextTeam, status } = calculateNextPick(room.currentRound, nextPickIndex, room.currentTeam);
     
     console.log('Updating room with pick:', pick);
     console.log('Next pick info:', { nextRound, nextPick, nextTeam, status });
@@ -140,38 +146,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ...updatedRoom
     });
     
-    // Reset timer for next pick
-    await startDraftTimer(roomCode);
+    // If next pick is AI and draft is still active, schedule AI pick
+    if (status === 'active' && nextPickIndex < 240) {
+      // Check if next team is user by looking at connected clients
+      const userTeams = new Set();
+      wss.clients.forEach((client: WebSocketClient) => {
+        if (client.roomCode === roomCode && client.userId && !client.userId.startsWith('ai_')) {
+          // Extract user team from any stored state
+          userTeams.add(nextTeam); // Assume user controls the next team if they're connected
+        }
+      });
+      
+      const nextTeamIsUser = userTeams.has(nextTeam);
+      
+      if (!nextTeamIsUser) {
+        // Schedule AI pick after a short delay
+        setTimeout(() => {
+          handleAIDrafting(roomCode);
+        }, 1500); // 1.5 second delay for realistic feel
+      } else {
+        // Reset timer for user's turn
+        await startDraftTimer(roomCode);
+      }
+    }
+  }
+
+  // Snake draft logic based on pick index (0-239)
+  function getCurrentTeamIndex(pickIndex: number): number {
+    const NUM_TEAMS = 12;
+    const round = Math.floor(pickIndex / NUM_TEAMS);
+    const inRound = pickIndex % NUM_TEAMS;
+    // Odd rounds (0-indexed) go left-to-right, even go right-to-left (snake)
+    return round % 2 === 0 ? inRound : NUM_TEAMS - 1 - inRound;
+  }
+
+  function getTeamFromPickIndex(pickIndex: number): number {
+    return getCurrentTeamIndex(pickIndex) + 1; // Convert to 1-based team number
   }
 
   function calculateNextPick(currentRound: number, currentPick: number, currentTeam: number) {
-    let nextRound = currentRound;
-    let nextPick = currentPick + 1;
-    let nextTeam: number;
+    const nextPickIndex = currentPick;
     
-    // Check if draft is complete (20 rounds * 12 teams = 240 picks)
-    if (currentPick >= 240) {
+    // Check if draft is complete (240 total picks)
+    if (nextPickIndex >= 240) {
       return { nextRound: 21, nextPick: 241, nextTeam: 1, status: 'completed' };
     }
     
-    // Snake draft logic
-    if (currentRound % 2 === 1) { // Odd rounds: 1->2->3->...->12
-      if (currentTeam === 12) {
-        nextRound++;
-        nextTeam = 12; // Stay at 12 for even round
-      } else {
-        nextTeam = currentTeam + 1;
-      }
-    } else { // Even rounds: 12->11->10->...->1
-      if (currentTeam === 1) {
-        nextRound++;
-        nextTeam = 1; // Stay at 1 for next odd round
-      } else {
-        nextTeam = currentTeam - 1;
-      }
-    }
+    const nextTeam = getTeamFromPickIndex(nextPickIndex);
+    const nextRound = Math.floor(nextPickIndex / 12) + 1;
     
-    return { nextRound, nextPick, nextTeam, status: nextRound > 20 ? 'completed' : 'active' };
+    return { 
+      nextRound, 
+      nextPick: nextPickIndex + 1, 
+      nextTeam, 
+      status: nextPickIndex >= 240 ? 'completed' : 'active' 
+    };
   }
 
   async function startDraftTimer(roomCode: string) {
