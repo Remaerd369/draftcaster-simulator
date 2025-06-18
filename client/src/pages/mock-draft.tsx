@@ -547,17 +547,25 @@ export default function MockDraftPage() {
                             {round}
                           </div>
                           
-                          {/* Draft slots for each team */}
-                          {Array.from({ length: 12 }, (_, teamIndex) => {
-                            // Snake draft: even rounds go 1-12, odd rounds go 12-1
-                            const actualTeamIndex = round % 2 === 1 ? teamIndex : 11 - teamIndex;
-                            const team = draftState.teams[actualTeamIndex];
+                          {/* Draft slots for each team in snake order */}
+                          {Array.from({ length: 12 }, (_, positionIndex) => {
+                            // Teams stay in columns 1-12, but picks snake
+                            let teamIndex;
+                            let overallPickNumber;
                             
-                            // Find pick for this team in this round
+                            if (round % 2 === 1) {
+                              // Odd rounds (1,3,5...): picks go left to right (1-12)
+                              teamIndex = positionIndex;
+                              overallPickNumber = (round - 1) * 12 + positionIndex + 1;
+                            } else {
+                              // Even rounds (2,4,6...): picks go right to left (12-1) 
+                              teamIndex = 11 - positionIndex;
+                              overallPickNumber = (round - 1) * 12 + positionIndex + 1;
+                            }
+                            
+                            const team = draftState.teams[teamIndex];
                             const pick = team?.picks?.find((p: any) => p.round === round);
-                            
-                            const pickNumber = (round - 1) * 12 + teamIndex + 1;
-                            const isCurrentPick = draftState.currentPick === pickNumber - 1;
+                            const isCurrentPick = draftState.currentPick === overallPickNumber - 1;
                             
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
@@ -593,12 +601,12 @@ export default function MockDraftPage() {
                                   <div className="text-center text-gray-400">
                                     {isCurrentPick ? (
                                       <div className="text-yellow-600 font-bold text-xs">
-                                        <div>#{pickNumber}</div>
+                                        <div>#{overallPickNumber}</div>
                                         <div>ON CLOCK</div>
                                       </div>
                                     ) : (
                                       <div className="text-xs">
-                                        #{pickNumber}
+                                        #{overallPickNumber}
                                       </div>
                                     )}
                                   </div>
