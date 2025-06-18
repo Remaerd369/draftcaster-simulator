@@ -576,7 +576,7 @@ export default function MockDraftPage() {
                     })}
                   </div>
 
-                  {/* Draft Grid - 20 Rounds */}
+                  {/* Draft Grid - 20 Rounds with proper snake order */}
                   <div className="p-2 space-y-1">
                     {Array.from({ length: 20 }, (_, roundIndex) => {
                       const round = roundIndex + 1;
@@ -588,19 +588,26 @@ export default function MockDraftPage() {
                             {round}
                           </div>
                           
-                          {/* Draft slots - each slot represents a specific pick number in snake order */}
-                          {Array.from({ length: 12 }, (_, slotIndex) => {
-                            // Calculate the actual pick number for this slot
-                            const pickNumber = (round - 1) * 12 + slotIndex + 1;
+                          {/* Draft slots arranged by team columns (1-12) but filled with snake-ordered picks */}
+                          {Array.from({ length: 12 }, (_, teamColumnIndex) => {
+                            const teamNumber = teamColumnIndex + 1; // Team 1-12 in columns
                             
-                            // Determine which team gets this pick using snake logic
-                            const teamForThisPick = getSnakeTeamIndex(pickNumber, 12);
-                            const teamIndex = teamForThisPick - 1; // Convert to 0-based for array access
+                            // Find which pick number goes in this round/team slot
+                            let pickNumber = 0;
+                            for (let pick = 1; pick <= 240; pick++) {
+                              const pickTeam = getSnakeTeamIndex(pick, 12);
+                              const pickRound = Math.ceil(pick / 12);
+                              if (pickTeam === teamNumber && pickRound === round) {
+                                pickNumber = pick;
+                                break;
+                              }
+                            }
                             
-                            const team = draftState.teams[teamIndex];
+                            if (pickNumber === 0) return null; // No pick for this slot
+                            const team = draftState.teams[teamNumber - 1];
                             // Find the actual pick made for this pick number
                             const pick = draftState.allPicks?.find((p: any) => p.pick === pickNumber);
-                            const isCurrentPick = totalPicks + 1 === pickNumber && isUserTurn;
+                            const isCurrentPick = totalPicks + 1 === pickNumber;
                             
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
@@ -615,35 +622,36 @@ export default function MockDraftPage() {
                             
                             return (
                               <div
-                                key={`round-${round}-pick-${pickNumber}`}
+                                key={`round-${round}-team-${teamNumber}-pick-${pickNumber}`}
                                 className={`
-                                  h-8 border rounded flex flex-col items-center justify-center text-xs p-1
-                                  transition-all duration-200
-                                  ${isCurrentPick ? 'border-yellow-400 bg-yellow-100 animate-pulse' : 'border-gray-300'}
-                                  ${pick ? getPositionColor(pick.position) : 'bg-gray-50'}
+                                  h-16 border border-gray-300 text-xs p-1 overflow-hidden relative
+                                  ${isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
+                                  ${team?.isUser ? 'border-blue-500 border-2' : ''}
                                 `}
                               >
+                                {/* Pick number in top left */}
+                                <div className="absolute top-0 left-0 bg-gray-600 text-white text-[10px] px-1 rounded-br">
+                                  #{pickNumber}
+                                </div>
+                                
+                                {/* Team indicator in top right */}
+                                <div className="absolute top-0 right-0 bg-blue-600 text-white text-[10px] px-1 rounded-bl">
+                                  T{teamNumber}
+                                </div>
+                                
+                                {/* Pick content */}
                                 {pick ? (
-                                  <div className="text-center w-full">
-                                    <div className="font-semibold truncate text-xs">
-                                      {pick.playerName.split(' ').pop()}
+                                  <div className="mt-3 text-center">
+                                    <div className={`font-bold text-[10px] ${getPositionColor(pick.position)}`}>
+                                      {pick.playerName}
                                     </div>
-                                    <div className="text-xs opacity-90">
-                                      {pick.position} • {pick.playerTeam}
+                                    <div className="text-[9px] text-gray-600">
+                                      {pick.position} - {pick.playerTeam}
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="text-center text-gray-400">
-                                    {isCurrentPick ? (
-                                      <div className="text-yellow-600 font-bold text-xs">
-                                        <div>#{pickNumber}</div>
-                                        <div>ON CLOCK</div>
-                                      </div>
-                                    ) : (
-                                      <div className="text-xs">
-                                        #{pickNumber}
-                                      </div>
-                                    )}
+                                  <div className="mt-6 text-center text-gray-400 text-[10px]">
+                                    {isCurrentPick ? "YOUR PICK" : "Available"}
                                   </div>
                                 )}
                               </div>
