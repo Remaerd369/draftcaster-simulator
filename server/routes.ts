@@ -88,14 +88,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`🎯 Pick ${pick.pick}: ${player.name} → Team ${pick.team}`);
 
     // Continue AI drafting only if next pick is not user's turn
-    const nextTeamIndex = getSnakeTeamIndex(updatedPicks.length);
-    const nextTeam = updatedRoom?.teams[nextTeamIndex];
-    
-    if (updatedPicks.length < TOTAL_PICKS && nextTeam && !nextTeam.isUser && updatedRoom.status === 'active') {
-      console.log(`📋 Next pick ${updatedPicks.length + 1} is Team ${nextTeamIndex + 1} (AI) - continuing auto-draft`);
-      setTimeout(() => handleAIAutoPick(roomCode), 800);
-    } else if (updatedPicks.length < TOTAL_PICKS && nextTeam?.isUser) {
-      console.log(`🎯 Next pick ${updatedPicks.length + 1} is Team ${nextTeamIndex + 1} (USER) - waiting for user input`);
+    if (updatedRoom && updatedPicks.length < TOTAL_PICKS && updatedRoom.status === 'active') {
+      const nextPickIndex = updatedPicks.length; // 0-based index for next pick
+      const nextTeamIndex = getSnakeTeamIndex(nextPickIndex);
+      const nextTeam = updatedRoom.teams[nextTeamIndex];
+      
+      if (nextTeam && !nextTeam.isUser) {
+        console.log(`📋 Next pick ${nextPickIndex + 1} is Team ${nextTeamIndex + 1} (AI) - continuing auto-draft`);
+        setTimeout(() => handleAIAutoPick(roomCode), 800);
+      } else if (nextTeam?.isUser) {
+        console.log(`🎯 Next pick ${nextPickIndex + 1} is Team ${nextTeamIndex + 1} (USER) - waiting for user input`);
+      }
     }
   }
 
@@ -205,11 +208,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nextPick++;
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
-      const available = allPlayers.filter(p => !draftedIds.has(p.id));
+      if (!updatedRoom) {
+        return res.status(404).json({ error: 'Draft room not found' });
+      }
+      const draftedPlayerIds = new Set(updatedRoom.picks.map((p: any) => p.playerId));
+      const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
       res.json({
         sessionId,
         teams: updatedRoom.teams,
-        playerPool: available,
+        playerPool: availablePlayers,
         currentPick: updatedRoom.picks.length + 1,
         userTeamIndex: draftPosition - 1,
         status: updatedRoom.status,

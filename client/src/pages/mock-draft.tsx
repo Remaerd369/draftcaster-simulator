@@ -90,20 +90,25 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
   console.log('📊 MockDraft showSetup:', showSetup);
 
-  // Snake draft logic - corrected for proper ordering
-  function getTeamPicking(pickNum: number): number {
-    if (pickNum < 1 || pickNum > 240) return 0;
-    const pickIndex = pickNum - 1; // Convert to 0-based
-    const round = Math.floor(pickIndex / 12);
-    const posInRound = pickIndex % 12;
-    const teamIndex = round % 2 === 0 ? posInRound : (11 - posInRound);
-    return teamIndex + 1; // Convert back to 1-based team number
+  // Snake draft logic - using the correct formula
+  const NUM_TEAMS = 12;
+  
+  function getSnakeTeamIndex(pickIndex: number): number {
+    // pickIndex is 0-based
+    const round = Math.floor(pickIndex / NUM_TEAMS);
+    const pos = pickIndex % NUM_TEAMS;
+    return round % 2 === 0 ? pos : (NUM_TEAMS - 1 - pos);
   }
 
-  // Calculate if it's user's turn - use the pick count to determine current pick
+  function getSnakeTeamNumber(pickIndex: number): number {
+    return getSnakeTeamIndex(pickIndex) + 1; // 1-based team number
+  }
+
+  // Calculate if it's user's turn using proper snake draft logic
   const totalPicks = draftState?.teams?.reduce((sum: number, team: any) => sum + (team.picks?.length || 0), 0) || 0;
-  const currentPickNumber = totalPicks + 1;
-  const teamPickingNow = getTeamPicking(currentPickNumber);
+  const currentPickIndex = totalPicks; // 0-based index for next pick
+  const teamPickingNowIndex = getSnakeTeamIndex(currentPickIndex);
+  const teamPickingNow = teamPickingNowIndex + 1; // 1-based team number
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
   const isUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
@@ -150,7 +155,8 @@ export default function MockDraftPage() {
 
   console.log('🎯 User turn check:', {
     totalPicks,
-    currentPickNumber,
+    currentPickIndex,
+    teamPickingNowIndex,
     teamPickingNow,
     userTeamIndex: draftState?.userTeamIndex,
     userTeamNumber,
@@ -312,8 +318,6 @@ export default function MockDraftPage() {
 
     return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
   }
-
-
 
   // --- Enhanced Setup form ---
   if (!draftState || showSetup) {
