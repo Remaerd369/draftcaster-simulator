@@ -160,8 +160,9 @@ export default function MockDraftPage() {
         method: "POST", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sessionId: draftState.sessionId,
-          playerId: player.id
+          roomCode: draftState.sessionId,
+          playerId: player.id,
+          userId: "user"
         }),
       });
       if (!res.ok) throw new Error("Failed to make pick");

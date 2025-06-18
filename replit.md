@@ -103,16 +103,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 18, 2025: Complete mock draft simulator implementation with authentic DraftKings integration
-  - ✅ Authentic DraftKings ADP integration from CSV (Chase 1.1, Barkley 2.7, Jefferson 3.2)
-  - ✅ AI drafting follows real rankings instead of random QB selections
-  - ✅ User turn detection fixed with prominent "YOUR TURN TO PICK!" notifications
-  - ✅ 30-second countdown timer with auto-pick fallback working correctly
-  - ✅ Strategy filter badges implemented (vs opponent teams, teammate stacks)
-  - ✅ Snake draft board visualization with proper position color coding
-  - ✅ DraftKings-style grid layout with teams as columns, rounds as rows
-  - ✅ Real-time polling and state synchronization between server and client
-  - ✅ Fixed critical user turn detection bug that prevented manual picks
+- June 18, 2025: Complete rebuild of mock draft system with mathematically correct snake draft logic
+  - ✅ Rebuilt entire draft engine with proper snake draft calculations (picks 1-12 → teams 1-12, picks 13-24 → teams 12-1)
+  - ✅ Eliminated duplicate player selections with robust validation
+  - ✅ Authentic DraftKings ADP integration (Chase 1.1, Barkley 2.7, Jefferson 3.2)
+  - ✅ Clean AI auto-drafting that follows real rankings until user turn
+  - ✅ Simplified architecture removes timer complexity and choppy UI updates
+  - ✅ Draft board displays actual player names with position color coding
+  - ✅ Real-time WebSocket synchronization for smooth multiplayer experience
+  - ✅ Fixed all draft logic bugs that caused jerky updates and calculation errors
 
 ## Changelog
 
