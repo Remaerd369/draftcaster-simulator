@@ -64,7 +64,7 @@ export default function PlayerPool() {
     });
   };
 
-  const isUserTurn = currentRoom?.currentTeam === draftState.userPosition && currentRoom?.status === 'active';
+  const isUserTurn = currentRoom?.currentTeam === draftState.userPosition && currentRoom?.status === 'active' && draftState.userPosition;
 
   if (isLoading) {
     return (

@@ -86,7 +86,7 @@ export default function DraftRoom() {
   const availablePlayers = currentRoom.picks || [];
 
   return (
-    <div className="min-h-screen bg-orange-900 text-white" style={{border: '20px solid lime'}}>
+    <div className="min-h-screen bg-gray-900 text-white">
       {/* Top Header - DraftKings Style */}
       <div className="bg-black border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 py-4">
@@ -205,23 +205,27 @@ export default function DraftRoom() {
               </div>
               
               <div className="mt-6 space-y-2">
-                {/* TESTING: Draft Position Selection */}
-                <div className="mb-3 p-4 bg-purple-900 border-4 border-yellow-400 rounded-lg">
-                  <label className="text-xl text-yellow-300 block mb-2 font-bold">DRAFT POSITION:</label>
+                {/* Draft Position Selection */}
+                <div className="mb-3">
+                  <label className="text-sm text-gray-300 block mb-2">Select Draft Position:</label>
                   <select 
+                    value={draftState.userPosition || ""}
                     onChange={(e) => {
                       const position = parseInt(e.target.value);
                       if (setDraftState) {
                         setDraftState((prev: any) => ({ ...prev, userPosition: position }));
+                        localStorage.setItem('draftState', JSON.stringify({
+                          ...draftState,
+                          userPosition: position
+                        }));
                       }
                     }}
-                    className="w-full bg-orange-600 text-white border-4 border-pink-500 rounded px-3 py-2 text-lg"
-                    defaultValue=""
+                    className="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2"
                   >
-                    <option value="" disabled>CHOOSE YOUR TEAM</option>
+                    <option value="" disabled>Choose Your Team</option>
                     {Array.from({ length: 12 }, (_, i) => (
                       <option key={i + 1} value={i + 1}>
-                        TEAM {i + 1}
+                        Team {i + 1}
                       </option>
                     ))}
                   </select>
@@ -235,18 +239,20 @@ export default function DraftRoom() {
                   Queue
                 </Button>
                 
-                {/* Start Draft Button - ALWAYS VISIBLE FOR TESTING */}
-                <Button
-                  onClick={() => sendMessage({
-                    type: 'start_draft',
-                    roomCode: currentRoom.roomCode,
-                    userId: draftState.userId,
-                  })}
-                  className="w-full bg-green-600 hover:bg-green-700 text-white"
-                  size="sm"
-                >
-                  🚀 START DRAFT
-                </Button>
+                {/* Start Draft Button */}
+                {currentRoom.status === 'waiting' && draftState.userPosition && (
+                  <Button
+                    onClick={() => sendMessage({
+                      type: 'start_draft',
+                      roomCode: currentRoom.roomCode,
+                      userId: draftState.userId,
+                    })}
+                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    size="sm"
+                  >
+                    Start Draft
+                  </Button>
+                )}
                 
                 {/* Pause/Resume Button */}
                 {currentRoom.status === 'active' && (
@@ -260,15 +266,19 @@ export default function DraftRoom() {
                   </Button>
                 )}
                 
-                {/* Autodraft only shows when waiting */}
-                {currentRoom.status === 'waiting' && !draftState.userPosition && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
-                  >
-                    Autodraft
-                  </Button>
+                {/* User Status Display */}
+                {draftState.userPosition && (
+                  <div className="mt-3 p-2 bg-gray-700 rounded text-center">
+                    <div className="text-sm text-gray-300">You are Team {draftState.userPosition}</div>
+                    {currentRoom.status === 'active' && (
+                      <div className="text-xs text-gray-400 mt-1">
+                        {currentRoom.currentTeam === draftState.userPosition ? 
+                          'YOUR TURN!' : 
+                          `Team ${currentRoom.currentTeam} is picking`
+                        }
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>

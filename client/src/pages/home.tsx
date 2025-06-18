@@ -76,10 +76,7 @@ export default function Home() {
       {showSetup ? (
         <EnhancedDraftSetup onStart={() => setShowSetup(false)} />
       ) : (
-        <div className="bg-blue-900 border-8 border-red-500 p-4">
-          <div className="text-white text-xl font-bold mb-4">TESTING: DRAFT ROOM LOADING</div>
-          <DraftRoom />
-        </div>
+        <DraftRoom />
       )}
 
       {/* Modals */}
