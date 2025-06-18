@@ -30,12 +30,15 @@ export class DatabaseStorage implements IStorage {
 
   private async initializeDefaultPlayers() {
     try {
-      // Check if players already exist
+      // Always reload fresh DraftKings data on startup
       const existingPlayers = await db.select().from(players).limit(1);
-      if (existingPlayers.length === 0) {
-        // Load real ADP data from CSV
-        await this.loadPlayersFromCSV();
+      if (existingPlayers.length > 0) {
+        console.log('🗑️ Clearing existing players to reload fresh DraftKings data');
+        await db.delete(players);
       }
+      
+      // Load authentic DraftKings ADP data from CSV
+      await this.loadPlayersFromCSV();
     } catch (error) {
       console.error('Error initializing players:', error);
     }
