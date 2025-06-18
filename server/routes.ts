@@ -87,11 +87,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     console.log(`🎯 Pick ${pick.pick}: ${player.name} → Team ${pick.team}`);
 
-    // Next: If AI, auto-pick. If user, wait for action.
+    // Continue AI drafting only if next pick is not user's turn
     const nextTeamIndex = getSnakeTeamIndex(updatedPicks.length);
     const nextTeam = updatedRoom?.teams[nextTeamIndex];
+    
     if (updatedPicks.length < TOTAL_PICKS && nextTeam && !nextTeam.isUser && updatedRoom.status === 'active') {
+      console.log(`📋 Next pick ${updatedPicks.length + 1} is Team ${nextTeamIndex + 1} (AI) - continuing auto-draft`);
       setTimeout(() => handleAIAutoPick(roomCode), 800);
+    } else if (updatedPicks.length < TOTAL_PICKS && nextTeam?.isUser) {
+      console.log(`🎯 Next pick ${updatedPicks.length + 1} is Team ${nextTeamIndex + 1} (USER) - waiting for user input`);
     }
   }
 
@@ -171,23 +175,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         teams,
       };
       const room = await storage.createDraftRoom(roomData);
-      // AI auto-draft until user turn
+      // Auto-draft until user's turn (but don't draft for user)
       let nextPick = 0;
-      while (nextPick < TOTAL_PICKS && getSnakeTeamIndex(nextPick) !== (draftPosition - 1)) {
-        // Always draft best available by ADP
-        const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
-        const allPlayers = await storage.getAllPlayers();
-        const available = allPlayers.filter(p => !draftedIds.has(p.id));
-        if (!available.length) break;
-        available.sort((a, b) => {
+      const allPlayers = await storage.getAllPlayers();
+      const userTeamIndex = draftPosition - 1; // Convert to 0-based
+      
+      while (nextPick < TOTAL_PICKS) {
+        const currentTeamIndex = getSnakeTeamIndex(nextPick);
+        
+        // Stop auto-drafting when it's the user's turn
+        if (currentTeamIndex === userTeamIndex) {
+          console.log(`🛑 Stopping auto-draft at pick ${nextPick + 1} - User's turn (Team ${userTeamIndex + 1})`);
+          break;
+        }
+        
+        const currentRoom = await storage.getDraftRoomByCode(sessionId);
+        const draftedIds = new Set(currentRoom?.picks.map((p: any) => p.playerId) || []);
+        const availablePlayers = allPlayers.filter(p => !draftedIds.has(p.id));
+        if (!availablePlayers.length) break;
+        
+        // Best available by ADP
+        availablePlayers.sort((a, b) => {
           if (a.adp === 0 && b.adp > 0) return 1;
           if (a.adp > 0 && b.adp === 0) return -1;
-          if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
           return a.adp - b.adp;
         });
-        await handleDraftPick(sessionId, available[0].id, 'AI');
+        
+        await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
         nextPick++;
-        const currentRoom = await storage.getDraftRoomByCode(sessionId);
         room.picks = currentRoom.picks; // Update local picks array
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);

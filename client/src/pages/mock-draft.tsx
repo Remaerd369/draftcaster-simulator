@@ -92,6 +92,7 @@ export default function MockDraftPage() {
 
   // Snake draft logic - corrected for proper ordering
   function getTeamPicking(pickNum: number): number {
+    if (pickNum < 1 || pickNum > 240) return 0;
     const pickIndex = pickNum - 1; // Convert to 0-based
     const round = Math.floor(pickIndex / 12);
     const posInRound = pickIndex % 12;
@@ -99,12 +100,15 @@ export default function MockDraftPage() {
     return teamIndex + 1; // Convert back to 1-based team number
   }
 
-  // Calculate if it's user's turn
-  const teamPickingNow = draftState ? getTeamPicking(draftState.currentPick) : 0;
+  // Calculate if it's user's turn - use the pick count to determine current pick
+  const totalPicks = draftState?.teams?.reduce((sum: number, team: any) => sum + (team.picks?.length || 0), 0) || 0;
+  const currentPickNumber = totalPicks + 1;
+  const teamPickingNow = getTeamPicking(currentPickNumber);
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
   const isUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
-    draftState.status === "active";
+    draftState.status === "active" &&
+    totalPicks < 240;
     
   // Show enhanced notification when it's user's turn
   if (isUserTurn && draftState.timeRemaining) {
@@ -112,14 +116,14 @@ export default function MockDraftPage() {
   }
   
   console.log('🎯 User turn check:', {
-    currentPick: draftState?.currentPick,
+    totalPicks,
+    currentPickNumber,
     teamPickingNow,
     userTeamIndex: draftState?.userTeamIndex,
     userTeamNumber,
     isUserTurn,
     status: draftState?.status,
-    timeRemaining: draftState?.timeRemaining,
-    picksSoFar: draftState?.teams?.reduce((sum: number, t: any) => sum + (t.picks?.length || 0), 0)
+    timeRemaining: draftState?.timeRemaining
   });
 
   // --- Draft controls ---
@@ -275,20 +279,38 @@ export default function MockDraftPage() {
     return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
   }
 
-  // --- Player pool filtering (fast, memoized) ---
+  // --- Player pool filtering (remove drafted players) ---
   const filteredPlayers = useMemo(() => {
     if (!draftState?.playerPool) return [];
-    return draftState.playerPool.filter(player => {
-      const search = searchTerm.trim().toLowerCase();
-      const matchesSearch =
-        player.name.toLowerCase().includes(search) ||
-        (player.team || "").toLowerCase().includes(search) ||
-        (player.adp !== undefined && player.adp.toString().includes(search));
-      const matchesPosition =
-        selectedPosition === "ALL" || player.position === selectedPosition;
-      return matchesSearch && matchesPosition;
-    }).slice(0, 50);
-  }, [draftState, searchTerm, selectedPosition]);
+    
+    // Get all drafted player IDs from all teams
+    const draftedPlayerIds = new Set();
+    draftState.teams.forEach((team: any) => {
+      team.picks?.forEach((pick: any) => {
+        if (pick.playerId) draftedPlayerIds.add(pick.playerId);
+      });
+    });
+    
+    return draftState.playerPool
+      .filter(player => !draftedPlayerIds.has(player.id)) // Remove drafted players
+      .filter(player => {
+        const search = searchTerm.trim().toLowerCase();
+        const matchesSearch =
+          player.name.toLowerCase().includes(search) ||
+          (player.team || "").toLowerCase().includes(search);
+        const matchesPosition =
+          selectedPosition === "ALL" || player.position === selectedPosition;
+        return matchesSearch && matchesPosition;
+      })
+      .sort((a, b) => {
+        // Sort by ADP: lower is better, 0 goes to end
+        if (a.adp === 0 && b.adp > 0) return 1;
+        if (a.adp > 0 && b.adp === 0) return -1;
+        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+        return a.adp - b.adp;
+      })
+      .slice(0, 50);
+  }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
 
   // --- Enhanced Setup form ---
   if (!draftState || showSetup) {
