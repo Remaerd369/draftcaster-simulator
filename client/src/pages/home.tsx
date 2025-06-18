@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Volleyball, Download, History, Upload } from "lucide-react";
@@ -13,14 +12,8 @@ export default function Home() {
   const [showSetup, setShowSetup] = useState(true);
   const [showHistory, setShowHistory] = useState(false);
   const [showADPModal, setShowADPModal] = useState(false);
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { draftState, exportToCSV } = useDraft();
-
-  const handleStartDraft = () => {
-    console.log('🚀 Home: Navigating to /mock-draft');
-    setLocation("/mock-draft");
-  };
 
   const handleExportCSV = () => {
     try {
@@ -83,7 +76,10 @@ export default function Home() {
 
       {/* Main Content */}
       {showSetup ? (
-        <EnhancedDraftSetup onStart={handleStartDraft} />
+        <EnhancedDraftSetup onStart={() => {
+          console.log('🎯 onStart callback triggered - setting showSetup to false');
+          setShowSetup(false);
+        }} />
       ) : (
         <DraftRoom />
       )}
