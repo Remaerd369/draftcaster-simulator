@@ -8,6 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 interface TeamStackCardsProps {
   selectedStacks: string[];
   onStackToggle: (stackId: string) => void;
+  selectedPlayers?: string[];
+  onPlayerToggle?: (playerId: string) => void;
+  onCreateCustomStack?: (teamCode: string, playerIds: string[]) => void;
 }
 
 interface Player {

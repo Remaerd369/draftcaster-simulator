@@ -18,6 +18,7 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
   const [selectedMatchupStacks, setSelectedMatchupStacks] = useState<string[]>([]);
   const [selectedTeamStacks, setSelectedTeamStacks] = useState<string[]>([]);
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
   
   const { createDraftRoom } = useDraft();
 
@@ -61,6 +62,20 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
         ? prev.filter(id => id !== stackId)
         : [...prev, stackId]
     );
+  };
+  
+  const handlePlayerToggle = (playerId: string) => {
+    setSelectedPlayers(prev => 
+      prev.includes(playerId) 
+        ? prev.filter(id => id !== playerId)
+        : [...prev, playerId]
+    );
+  };
+  
+  const handleCreateCustomStack = (teamCode: string, playerIds: string[]) => {
+    // Create a custom stack identifier
+    const customStackId = `${teamCode}_custom_${Date.now()}`;
+    setSelectedTeamStacks(prev => [...prev, customStackId]);
   };
 
   // Group strategies by category
@@ -218,6 +233,9 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
           <TeamStackCards
             selectedStacks={selectedTeamStacks}
             onStackToggle={toggleTeamStack}
+            selectedPlayers={selectedPlayers}
+            onPlayerToggle={handlePlayerToggle}
+            onCreateCustomStack={handleCreateCustomStack}
           />
         </CardContent>
       </Card>
