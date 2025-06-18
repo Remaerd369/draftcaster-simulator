@@ -104,7 +104,7 @@ export default function MockDraftPage() {
     }
   }
 
-  // Calculate if it's user's turn - userTeamIndex is 0-based, getTeamPicking returns 1-based
+  // Calculate if it's user's turn
   const teamPickingNow = draftState ? getTeamPicking(draftState.currentPick) : 0;
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
   const isUserTurn = !!draftState && 
@@ -587,7 +587,7 @@ export default function MockDraftPage() {
                             const team = draftState.teams[teamIndex];
                             // Find pick by overall pick number from allPicks array
                             const pick = draftState.allPicks?.find((p: any) => p.pick === overallPickNumber);
-                            const isCurrentPick = draftState.currentPick === overallPickNumber - 1;
+                            const isCurrentPick = draftState.currentPick === overallPickNumber;
                             
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
