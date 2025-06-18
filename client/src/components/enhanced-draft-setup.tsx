@@ -31,17 +31,29 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
   });
 
   const handleStart = async () => {
+    console.log('🚀 handleStart called with:', {
+      draftPosition,
+      strategies: selectedStrategies,
+      matchupStacks: selectedMatchupStacks,
+      teamStacks: selectedTeamStacks
+    });
+    
     try {
-      await createDraftRoom({
+      console.log('📞 Calling createDraftRoom...');
+      const result = await createDraftRoom({
         draftPosition,
         strategies: selectedStrategies,
         matchupStacks: selectedMatchupStacks,
         teamStacks: selectedTeamStacks
       });
+      console.log('✅ createDraftRoom result:', result);
+      
       // Immediately proceed to draft room
+      console.log('🎯 Calling onStart() to transition to draft room');
       onStart();
+      console.log('✅ onStart() called successfully');
     } catch (error) {
-      console.error('Error creating draft room:', error);
+      console.error('❌ Error in handleStart:', error);
     }
   };
 

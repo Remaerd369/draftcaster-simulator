@@ -31,6 +31,8 @@ export default function Home() {
     }
   };
 
+  console.log('🏠 Home component render - showSetup:', showSetup);
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -74,7 +76,10 @@ export default function Home() {
 
       {/* Main Content */}
       {showSetup ? (
-        <EnhancedDraftSetup onStart={() => setShowSetup(false)} />
+        <EnhancedDraftSetup onStart={() => {
+          console.log('🎯 onStart callback triggered - setting showSetup to false');
+          setShowSetup(false);
+        }} />
       ) : (
         <DraftRoom />
       )}

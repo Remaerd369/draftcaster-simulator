@@ -62,39 +62,75 @@ export function useDraft() {
   const queryClient = useQueryClient();
 
   const createRoomMutation = useMutation({
-    mutationFn: () => {
-      console.log('Creating draft room API call...');
-      return apiRequest("POST", "/api/draft-rooms");
+    mutationFn: async (params: CreateDraftRoomParams) => {
+      console.log('🚀 Starting draft via /api/draft/start with params:', params);
+      
+      const requestBody = {
+        username: 'DraftMaster',
+        draftPosition: params.draftPosition,
+        setupOptions: {
+          enabledStrategies: params.strategies,
+          enabledTeamStacks: params.teamStacks,
+          enabledW17Matchups: params.matchupStacks
+        }
+      };
+      
+      console.log('📤 Request body:', requestBody);
+      
+      const response = await fetch('/api/draft/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(requestBody)
+      });
+      
+      console.log('📥 Response status:', response.status);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ API Error:', errorText);
+        throw new Error(`Failed to start draft: ${response.status} ${errorText}`);
+      }
+      
+      return response;
     },
-    onSuccess: async (response) => {
-      console.log('Draft room created successfully');
-      const room = await response.json();
-      console.log('Room data:', room);
+    onSuccess: async (response, params) => {
+      console.log('✅ Draft start API successful');
+      const draftData = await response.json();
+      console.log('📊 Draft data received:', draftData);
       
-      // Immediately set the room state and persist to localStorage
-      setCurrentRoom(room);
-      localStorage.setItem('currentDraftRoom', JSON.stringify(room));
-      
-      // Update draft state with user position and persist
+      // Update draft state with the complete setup
       const updatedDraftState = {
         ...draftState,
-        userPosition: draftState.userPosition || 1
+        userPosition: params.draftPosition,
+        strategies: params.strategies,
+        matchupStacks: params.matchupStacks,
+        teamStacks: params.teamStacks,
       };
       setDraftState(updatedDraftState);
       localStorage.setItem('draftState', JSON.stringify(updatedDraftState));
+      console.log('💾 Updated draft state:', updatedDraftState);
       
-      // Join the room via WebSocket
-      console.log('Sending join_room message');
-      sendMessage({
-        type: 'join_room',
-        roomCode: room.roomCode,
-        userId: draftState.userId,
-      });
+      // Create a mock room structure for compatibility
+      const mockRoom = {
+        id: Date.now(),
+        roomCode: draftData.sessionId,
+        status: draftData.status,
+        currentRound: 1,
+        currentPick: 1,
+        currentTeam: 1,
+        timeRemaining: 30,
+        picks: [],
+        teams: draftData.teams,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
       
-      console.log('Room state set:', room);
+      setCurrentRoom(mockRoom);
+      localStorage.setItem('currentDraftRoom', JSON.stringify(mockRoom));
+      console.log('🏠 Mock room created for compatibility:', mockRoom);
     },
     onError: (error) => {
-      console.error('Draft room creation failed:', error);
+      console.error('❌ Draft start failed:', error);
     }
   });
 
@@ -149,6 +185,8 @@ export function useDraft() {
   };
 
   const createDraftRoom = async (params: CreateDraftRoomParams) => {
+    console.log('🎯 createDraftRoom called with params:', params);
+    
     setDraftState(prev => ({
       ...prev,
       userPosition: params.draftPosition,
@@ -157,7 +195,8 @@ export function useDraft() {
       teamStacks: params.teamStacks,
     }));
 
-    return createRoomMutation.mutateAsync();
+    console.log('📞 Calling createRoomMutation.mutateAsync');
+    return createRoomMutation.mutateAsync(params);
   };
 
   const exportToCSV = () => {

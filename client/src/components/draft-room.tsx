@@ -87,60 +87,6 @@ export default function DraftRoom() {
 
   return (
     <div className="min-h-screen bg-background text-foreground dark">
-      {/* Top Header */}
-      <div className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-2 sm:px-4 py-3 sm:py-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-6">
-            <div className="flex items-center gap-4 sm:gap-6">
-              <div>
-                <h1 className="text-foreground text-lg sm:text-xl font-bold">Mock Draft Simulator Pro</h1>
-                <div className="text-primary text-xs sm:text-sm">Welcome, DraftMaster</div>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto overflow-x-auto">
-              {/* Draft Control Buttons */}
-              {currentRoom.status === 'waiting' && draftState.userPosition && (
-                <Button
-                  onClick={() => sendMessage({
-                    type: 'start_draft',
-                    roomCode: currentRoom.roomCode,
-                    userId: draftState.userId,
-                  })}
-                  className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm whitespace-nowrap"
-                  size="sm"
-                >
-                  Start Draft
-                </Button>
-              )}
-              
-              {/* Timer */}
-              {currentRoom.status === 'active' && (
-                <div className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-destructive rounded-lg">
-                  <span className="text-lg sm:text-xl font-bold text-destructive-foreground font-mono">
-                    {String(currentRoom.timeRemaining || 30).padStart(2, '0')}
-                  </span>
-                </div>
-              )}
-              
-              {currentRoom.status === 'active' && (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="text-xs sm:text-sm whitespace-nowrap"
-                  onClick={() => setIsDraftPaused(!isDraftPaused)}
-                >
-                  {isDraftPaused ? 'Resume' : 'Pause'}
-                </Button>
-              )}
-              
-              <Button variant="outline" size="sm" className="text-xs sm:text-sm whitespace-nowrap">Export CSV</Button>
-              <Button variant="outline" size="sm" className="text-xs sm:text-sm whitespace-nowrap">Draft History</Button>
-              <Button variant="outline" size="sm" className="text-xs sm:text-sm whitespace-nowrap">Update ADP</Button>
-            </div>
-          </div>
-        </div>
-      </div>
 
       {/* Teams List - DraftKings Style */}
       <div className="bg-gray-800 border-b border-gray-700">
