@@ -204,10 +204,10 @@ export default function DraftRoom() {
                 </div>
               </div>
               
-              <div className="mt-6 space-y-2">
+              <div className="mt-4 sm:mt-6 space-y-2">
                 {/* Draft Position Selection */}
                 <div className="mb-3">
-                  <label className="text-sm text-muted-foreground block mb-2">Select Draft Position:</label>
+                  <label className="text-xs sm:text-sm text-muted-foreground block mb-2">Select Draft Position:</label>
                   <select 
                     value={draftState.userPosition || ""}
                     onChange={(e) => {
@@ -220,7 +220,7 @@ export default function DraftRoom() {
                         }));
                       }
                     }}
-                    className="w-full bg-input text-foreground border border-border rounded px-3 py-2"
+                    className="w-full bg-input text-foreground border border-border rounded px-2 sm:px-3 py-2 text-sm"
                   >
                     <option value="" disabled>Choose Your Team</option>
                     {Array.from({ length: 12 }, (_, i) => (
@@ -247,7 +247,7 @@ export default function DraftRoom() {
                       roomCode: currentRoom.roomCode,
                       userId: draftState.userId,
                     })}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white"
+                    className="w-full bg-green-600 hover:bg-green-700 text-white text-sm"
                     size="sm"
                   >
                     Start Draft
