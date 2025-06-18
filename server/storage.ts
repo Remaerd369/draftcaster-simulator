@@ -46,7 +46,7 @@ export class DatabaseStorage implements IStorage {
       const fs = await import('fs');
       const path = await import('path');
       
-      const csvPath = path.join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (3)_1750204631865.csv');
+      const csvPath = path.join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (3)_1750222705121.csv');
       const csvContent = fs.readFileSync(csvPath, 'utf-8');
       const lines = csvContent.split('\n');
       
