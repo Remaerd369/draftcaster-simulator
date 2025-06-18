@@ -486,5 +486,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper functions
+  async function getAvailablePlayersForRoom(sessionId: string) {
+    const room = await storage.getDraftRoomByCode(sessionId);
+    const allPlayers = await storage.getAllPlayers();
+    const draftedPlayerIds = new Set(room?.picks.map(p => p.playerId) || []);
+    
+    return allPlayers
+      .filter(p => !draftedPlayerIds.has(p.id))
+      .sort((a, b) => {
+        if (a.adp === 0 && b.adp > 0) return 1;
+        if (a.adp > 0 && b.adp === 0) return -1;
+        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+        return a.adp - b.adp;
+      });
+  }
+
+  function generateCSVExport(room: any) {
+    const headers = ['Round', 'Pick', 'Team', 'Player', 'Position', 'NFL Team'];
+    const rows = room.picks.map((pick: any) => [
+      Math.floor((pick.pick - 1) / 12) + 1,
+      pick.pick,
+      pick.team,
+      pick.playerName,
+      pick.position,
+      pick.playerTeam
+    ]);
+    
+    return [headers, ...rows].map(row => row.join(',')).join('\n');
+  }
+
   return httpServer;
 }

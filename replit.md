@@ -106,10 +106,22 @@ This is a full-stack React and Express application that simulates fantasy footba
 - **WebSocket Support**: Required for real-time features
 - **Static File Serving**: For built frontend assets
 
+## Recent Changes
+
+- June 18, 2025: Implemented improved API structure with RESTful endpoints
+  - Added `/api/draft/start` for creating mock draft sessions
+  - Added `/api/draft/pick` for making draft picks
+  - Added `/api/draft/state` for polling draft updates
+  - Added `/api/draft/export` for CSV/JSON export functionality
+  - Created dedicated mock draft page with clean UI
+  - Implemented smart AI drafting with positional awareness
+  - Added snake draft order calculation utilities
+  - Enhanced user experience with real-time polling updates
+
 ## Changelog
 
-Changelog:
-- June 17, 2025. Initial setup
+- June 17, 2025: Initial setup
+- June 18, 2025: Major API restructure and UI improvements
 
 ## User Preferences
 
