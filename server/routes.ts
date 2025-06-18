@@ -22,7 +22,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   function getSnakeTeamIndex(pickIndex: number): number {
     const round = Math.floor(pickIndex / NUM_TEAMS);
     const posInRound = pickIndex % NUM_TEAMS;
-    return round % 2 === 0 ? posInRound : (NUM_TEAMS - 1 - posInRound);
+    
+    // Round 0 (picks 0-11): Teams 0→11 (forward)
+    // Round 1 (picks 12-23): Teams 11→0 (snake back)
+    // Round 2 (picks 24-35): Teams 0→11 (forward)
+    // Round 3 (picks 36-47): Teams 11→0 (snake back)
+    if (round % 2 === 0) {
+      return posInRound; // Forward: 0→11
+    } else {
+      return NUM_TEAMS - 1 - posInRound; // Snake back: 11→0
+    }
   }
 
   function getCurrentPickTeam(room: any): number {
