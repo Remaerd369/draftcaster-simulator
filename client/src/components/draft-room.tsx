@@ -86,9 +86,9 @@ export default function DraftRoom() {
   const availablePlayers = currentRoom.picks || [];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
-      {/* Top Header - DraftKings Style */}
-      <div className="bg-black border-b border-gray-800">
+    <div className="min-h-screen bg-background text-foreground dark">
+      {/* Top Header */}
+      <div className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-6">
@@ -207,7 +207,7 @@ export default function DraftRoom() {
               <div className="mt-6 space-y-2">
                 {/* Draft Position Selection */}
                 <div className="mb-3">
-                  <label className="text-sm text-gray-300 block mb-2">Select Draft Position:</label>
+                  <label className="text-sm text-muted-foreground block mb-2">Select Draft Position:</label>
                   <select 
                     value={draftState.userPosition || ""}
                     onChange={(e) => {
@@ -220,7 +220,7 @@ export default function DraftRoom() {
                         }));
                       }
                     }}
-                    className="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2"
+                    className="w-full bg-input text-foreground border border-border rounded px-3 py-2"
                   >
                     <option value="" disabled>Choose Your Team</option>
                     {Array.from({ length: 12 }, (_, i) => (
@@ -268,10 +268,10 @@ export default function DraftRoom() {
                 
                 {/* User Status Display */}
                 {draftState.userPosition && (
-                  <div className="mt-3 p-2 bg-gray-700 rounded text-center">
-                    <div className="text-sm text-gray-300">You are Team {draftState.userPosition}</div>
+                  <div className="mt-3 p-2 bg-muted rounded text-center">
+                    <div className="text-sm text-foreground">You are Team {draftState.userPosition}</div>
                     {currentRoom.status === 'active' && (
-                      <div className="text-xs text-gray-400 mt-1">
+                      <div className="text-xs text-muted-foreground mt-1">
                         {currentRoom.currentTeam === draftState.userPosition ? 
                           'YOUR TURN!' : 
                           `Team ${currentRoom.currentTeam} is picking`
