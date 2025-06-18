@@ -16,11 +16,14 @@ export default function DraftBoard() {
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
 
   console.log('🎯 DraftBoard render - picks:', currentRoom?.picks?.length || 0, 'team:', currentRoom?.currentTeam, 'key:', roomKey);
+  console.log('🎯 DraftBoard - picks array:', currentRoom?.picks);
   
   // Force re-render by using roomKey in a useEffect or useMemo
   const memoizedPicks = useMemo(() => {
-    return currentRoom?.picks || [];
-  }, [currentRoom?.picks, roomKey]);
+    const picks = currentRoom?.picks || [];
+    console.log('🎯 Memoized picks updated - length:', picks.length);
+    return picks;
+  }, [currentRoom?.picks, roomKey, currentRoom?._updateKey]);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
