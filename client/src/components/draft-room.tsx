@@ -239,31 +239,21 @@ export default function DraftRoom() {
                   Queue
                 </Button>
                 
-                {/* Start Draft Button */}
-                {currentRoom.status === 'waiting' && draftState.userPosition && (
-                  <Button
-                    onClick={() => sendMessage({
-                      type: 'start_draft',
-                      roomCode: currentRoom.roomCode,
-                      userId: draftState.userId,
-                    })}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white text-sm"
-                    size="sm"
-                  >
-                    Start Draft
-                  </Button>
+                {/* Draft Status */}
+                {currentRoom.status === 'waiting' && !draftState.userPosition && (
+                  <div className="w-full p-2 bg-amber-600 text-amber-100 rounded text-center text-sm">
+                    Select your draft position to start
+                  </div>
                 )}
-                
-                {/* Pause/Resume Button */}
+                {currentRoom.status === 'waiting' && draftState.userPosition && (
+                  <div className="w-full p-2 bg-blue-600 text-blue-100 rounded text-center text-sm">
+                    Ready to draft! Click "Start Draft" in header
+                  </div>
+                )}
                 {currentRoom.status === 'active' && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
-                    onClick={() => setIsDraftPaused(!isDraftPaused)}
-                  >
-                    {isDraftPaused ? 'Resume' : 'Pause'} Draft
-                  </Button>
+                  <div className="w-full p-2 bg-green-600 text-green-100 rounded text-center text-sm">
+                    Draft in progress
+                  </div>
                 )}
                 
                 {/* User Status Display */}
