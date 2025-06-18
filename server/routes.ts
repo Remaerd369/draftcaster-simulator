@@ -173,47 +173,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
-  // Snake draft logic based on pick index (0-239)
-  function getTeamFromPickNumber(pickNumber: number): number {
-    const round = Math.ceil(pickNumber / 12);
-    const positionInRound = ((pickNumber - 1) % 12) + 1;
-    
-    if (round % 2 === 1) {
-      return positionInRound; // Odd rounds: 1-12
-    } else {
-      return 13 - positionInRound; // Even rounds: 12-1
-    }
-  }
 
-  function calculateNextPick(currentPicksCount: number) {
-    const nextPickNumber = currentPicksCount + 1;
-    const nextTeam = getTeamFromPickNumber(nextPickNumber);
-    const nextRound = Math.ceil(nextPickNumber / 12);
-    
-    return {
-      nextRound,
-      nextPick: nextPickNumber,
-      nextTeam,
-      status: nextPickNumber <= 240 ? 'active' : 'completed'
-    };
-  }
-
-  function calculateNextPick(currentPickIndex: number) {
-    // Check if draft is complete (240 total picks)
-    if (currentPickIndex >= 240) {
-      return { nextRound: 21, nextPick: 241, nextTeam: 1, status: 'completed' };
-    }
-    
-    const nextTeam = getTeamFromPickIndex(currentPickIndex);
-    const nextRound = Math.floor(currentPickIndex / 12) + 1;
-    
-    return { 
-      nextRound, 
-      nextPick: currentPickIndex + 1, 
-      nextTeam, 
-      status: currentPickIndex >= 240 ? 'completed' : 'active' 
-    };
-  }
 
   async function startDraftTimer(roomCode: string) {
     // Clear existing timer

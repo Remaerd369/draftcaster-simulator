@@ -91,17 +91,12 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft showSetup:', showSetup);
 
   // Snake draft logic - corrected for proper ordering
-  function getTeamPicking(pickNum: number, totalTeams: number = 12): number {
-    const round = Math.floor(pickNum / totalTeams);
-    const positionInRound = pickNum % totalTeams;
-    
-    // Round 1,3,5... go 1-12 (positions 0-11)
-    // Round 2,4,6... go 12-1 (positions 11-0)
-    if (round % 2 === 0) {
-      return positionInRound; // 0-11 for teams 1-12
-    } else {
-      return totalTeams - 1 - positionInRound; // 11-0 for teams 12-1
-    }
+  function getTeamPicking(pickNum: number): number {
+    const pickIndex = pickNum - 1; // Convert to 0-based
+    const round = Math.floor(pickIndex / 12);
+    const posInRound = pickIndex % 12;
+    const teamIndex = round % 2 === 0 ? posInRound : (11 - posInRound);
+    return teamIndex + 1; // Convert back to 1-based team number
   }
 
   // Calculate if it's user's turn
