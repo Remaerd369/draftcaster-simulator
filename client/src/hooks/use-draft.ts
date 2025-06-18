@@ -209,15 +209,24 @@ export function useDraft() {
             console.log('📊 Current team:', updatedRoom.currentTeam, 'Current round:', updatedRoom.currentRound);
             
             // Force state update by creating new object reference
-            setCurrentRoom(prevRoom => {
-              if (!prevRoom || prevRoom.picks.length !== updatedRoom.picks.length || 
-                  prevRoom.currentTeam !== updatedRoom.currentTeam) {
-                console.log('🔄 Updating room state - picks changed from', prevRoom?.picks?.length || 0, 'to', updatedRoom.picks?.length || 0);
-                setRoomKey(prev => prev + 1); // Force component re-renders
-                return { ...updatedRoom };
-              }
-              return prevRoom;
-            });
+            const hasPicksChanged = !currentRoom || currentRoom.picks.length !== updatedRoom.picks.length;
+            const hasTeamChanged = !currentRoom || currentRoom.currentTeam !== updatedRoom.currentTeam;
+            
+            if (hasPicksChanged || hasTeamChanged) {
+              console.log('🔄 Updating room state - picks changed from', currentRoom?.picks?.length || 0, 'to', updatedRoom.picks?.length || 0);
+              console.log('🔄 Team changed from', currentRoom?.currentTeam || 0, 'to', updatedRoom.currentTeam || 0);
+              
+              // Always create a completely new object with new array references
+              const newRoom = {
+                ...updatedRoom,
+                picks: [...(updatedRoom.picks || [])],
+                teams: updatedRoom.teams ? updatedRoom.teams.map(team => ({ ...team })) : [],
+                _forceUpdate: Math.random() // Force re-render
+              };
+              
+              setCurrentRoom(newRoom);
+              setRoomKey(prev => prev + 1);
+            }
             
             localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
             

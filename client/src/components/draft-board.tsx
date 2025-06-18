@@ -18,6 +18,7 @@ export default function DraftBoard() {
   console.log('🎯 DraftBoard render - currentRoom picks:', currentRoom?.picks?.length || 0);
   console.log('🎯 DraftBoard render - current team:', currentRoom?.currentTeam);
   console.log('🎯 DraftBoard render - roomKey:', roomKey);
+  console.log('🎯 DraftBoard render - room object changed:', currentRoom?._forceUpdate);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
