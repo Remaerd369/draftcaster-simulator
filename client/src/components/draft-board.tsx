@@ -10,10 +10,14 @@ import { useWebSocket } from "@/hooks/use-websocket";
 import type { DraftPick } from "@shared/schema";
 
 export default function DraftBoard() {
-  const { draftState, currentRoom } = useDraft();
+  const { draftState, currentRoom, roomKey } = useDraft();
   const { sendMessage } = useWebSocket();
   const [isDraftPaused, setIsDraftPaused] = useState(false);
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
+
+  console.log('🎯 DraftBoard render - currentRoom picks:', currentRoom?.picks?.length || 0);
+  console.log('🎯 DraftBoard render - current team:', currentRoom?.currentTeam);
+  console.log('🎯 DraftBoard render - roomKey:', roomKey);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);

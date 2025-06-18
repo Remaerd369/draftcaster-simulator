@@ -206,7 +206,19 @@ export function useDraft() {
           if (text) {
             const updatedRoom = JSON.parse(text);
             console.log('📊 Poll update - picks:', updatedRoom.picks?.length || 0);
-            setCurrentRoom(updatedRoom);
+            console.log('📊 Current team:', updatedRoom.currentTeam, 'Current round:', updatedRoom.currentRound);
+            
+            // Force state update by creating new object reference
+            setCurrentRoom(prevRoom => {
+              if (!prevRoom || prevRoom.picks.length !== updatedRoom.picks.length || 
+                  prevRoom.currentTeam !== updatedRoom.currentTeam) {
+                console.log('🔄 Updating room state - picks changed from', prevRoom?.picks?.length || 0, 'to', updatedRoom.picks?.length || 0);
+                setRoomKey(prev => prev + 1); // Force component re-renders
+                return { ...updatedRoom };
+              }
+              return prevRoom;
+            });
+            
             localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
             
             if (updatedRoom.status === 'completed') {
