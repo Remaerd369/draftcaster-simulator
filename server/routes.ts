@@ -400,6 +400,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alternative route for draft rooms (used by polling)
+  app.get("/api/draft/rooms/:roomCode", async (req, res) => {
+    try {
+      const { roomCode } = req.params;
+      const room = await storage.getDraftRoomByCode(roomCode);
+      
+      if (!room) {
+        return res.status(404).json({ message: "Room not found" });
+      }
+      
+      res.setHeader('Content-Type', 'application/json');
+      res.json(room);
+    } catch (error) {
+      console.error("Failed to get draft room:", error);
+      res.status(500).json({ message: "Failed to get draft room" });
+    }
+  });
+
   // Create draft
   app.post("/api/drafts", async (req, res) => {
     try {
@@ -530,8 +548,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Continue AI drafting after user's turn
       setTimeout(() => {
+        console.log('🤖 Starting continued AI drafting for room:', sessionId);
         handleAIDrafting(sessionId);
-      }, 1000);
+      }, 2000);
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });

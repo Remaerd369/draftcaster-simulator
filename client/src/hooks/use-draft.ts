@@ -202,19 +202,24 @@ export function useDraft() {
       try {
         const response = await fetch(`/api/draft/rooms/${sessionId}`);
         if (response.ok) {
-          const updatedRoom = await response.json();
-          console.log('📊 Poll update - picks:', updatedRoom.picks?.length || 0);
-          setCurrentRoom(updatedRoom);
-          localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
-          
-          if (updatedRoom.status === 'completed') {
-            clearInterval(pollInterval);
+          const text = await response.text();
+          if (text) {
+            const updatedRoom = JSON.parse(text);
+            console.log('📊 Poll update - picks:', updatedRoom.picks?.length || 0);
+            setCurrentRoom(updatedRoom);
+            localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
+            
+            if (updatedRoom.status === 'completed') {
+              clearInterval(pollInterval);
+            }
           }
+        } else {
+          console.log('Polling response not ok:', response.status);
         }
       } catch (error) {
         console.error('Polling error:', error);
       }
-    }, 500);
+    }, 1000);
 
     return () => clearInterval(pollInterval);
   };
