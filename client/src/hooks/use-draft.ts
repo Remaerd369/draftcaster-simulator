@@ -44,7 +44,15 @@ export function useDraft() {
       console.log('Draft room created successfully');
       const room = await response.json();
       console.log('Room data:', room);
+      
+      // Immediately set the room state
       setCurrentRoom(room);
+      
+      // Update draft state with user position
+      setDraftState(prev => ({
+        ...prev,
+        userPosition: prev.userPosition || 1
+      }));
       
       // Join the room via WebSocket
       console.log('Sending join_room message');
@@ -53,6 +61,8 @@ export function useDraft() {
         roomCode: room.roomCode,
         userId: draftState.userId,
       });
+      
+      console.log('Room state set:', room);
     },
     onError: (error) => {
       console.error('Draft room creation failed:', error);

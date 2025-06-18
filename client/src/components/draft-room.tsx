@@ -21,13 +21,22 @@ export default function DraftRoom() {
         <p className="text-white text-xl font-bold">TESTING: No active draft room found</p>
         <p className="text-gray-300 mt-2">Debug: {JSON.stringify({ draftState, hasRoom: !!currentRoom })}</p>
         <Button 
-          onClick={() => {
-            console.log('Manual room creation attempt');
-            // Force create a room for testing
-            sendMessage({
-              type: 'create_room',
-              userId: draftState.userId,
-            });
+          onClick={async () => {
+            console.log('Manual room creation attempt via API');
+            try {
+              const response = await fetch('/api/draft-rooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+              });
+              const room = await response.json();
+              console.log('Manual room created:', room);
+              setDraftState(prev => ({ ...prev, userPosition: 1 }));
+              // Trigger re-render
+              window.location.reload();
+            } catch (error) {
+              console.error('Manual room creation failed:', error);
+            }
           }}
           className="mt-4 bg-green-600 hover:bg-green-700 text-white"
         >

@@ -38,6 +38,7 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
         matchupStacks: selectedMatchupStacks,
         teamStacks: selectedTeamStacks
       });
+      // Immediately proceed to draft room
       onStart();
     } catch (error) {
       console.error('Error creating draft room:', error);
