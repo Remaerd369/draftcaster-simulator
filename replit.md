@@ -34,30 +34,25 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Key Components
 
+### MockDraft Page (Single-Page Application)
+- **Draft Setup Form**: User selects draft position and preferences
+- **DraftKings-Style Grid**: 20 rounds × 12 teams layout with snake draft ordering
+- **Position Color Coding**: QB (green), RB (red), WR (yellow), TE (blue)
+- **Real-time Updates**: Live pick display with polling mechanism
+- **Player Pool**: Search and filter available players by position
+- **Current Pick Indicators**: Visual highlighting of active pick with timer
+
 ### Draft Management System
-- **Draft Setup**: User selects draft position, strategies, and stack preferences
-- **Live Draft Rooms**: Real-time multiplayer draft sessions with WebSocket synchronization
-- **Draft Timer**: Countdown timer for pick selections with automatic progression
-- **Strategy Tracking**: Multiple draft strategies (Zero RB, Anchor RB, 4WR Early, RB Heavy)
-- **Team/Matchup Stacks**: Support for correlated player selections
+- **AI Auto-Drafting**: Automated picks until user's turn
+- **Pick Validation**: Server-side pick processing and validation
+- **Snake Draft Logic**: Proper round ordering (1-12, 12-1, 1-12, etc.)
+- **Session Management**: Draft room creation and state tracking
 
-### Player Pool Management
-- **Dynamic Filtering**: Real-time search and position filtering
-- **ADP Data**: Average Draft Position tracking with bulk update capabilities
-- **Tier System**: Player tier classifications for draft guidance
-- **Real-time Updates**: Live removal of drafted players from available pool
-
-### Grading System
-- **Automated Analysis**: Algorithm-based draft grade calculation
-- **Strategy Adherence**: Scoring based on selected draft strategies
-- **Stack Recognition**: Bonus points for successful team/matchup stacks
-- **Performance Metrics**: Letter grade system (A+ to F) with detailed feedback
-
-### Real-time Features
-- **WebSocket Integration**: Bidirectional communication for live updates
-- **Draft Synchronization**: Real-time pick updates across all participants
-- **Timer Management**: Synchronized countdown timers with automatic progression
-- **Connection Management**: Automatic reconnection handling
+### Data Flow Architecture
+- **API Polling**: 1-second intervals for real-time updates
+- **State Management**: React state with proper immutability
+- **Pick Grouping**: Server picks grouped by team for display
+- **Database Persistence**: All picks stored in PostgreSQL
 
 ## Data Flow
 
@@ -108,15 +103,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 18, 2025: Major fixes to draft system functionality
-  - Fixed header removal from DraftRoom component (moved to Home page)
-  - Implemented complete `/api/draft/start` endpoint with AI auto-drafting
-  - Connected EnhancedDraftSetup to proper API flow for seamless transitions
-  - Added comprehensive logging throughout draft creation process
-  - Fixed createDraftRoom hook to call correct endpoint with proper parameters
-  - Implemented intelligent AI drafting that advances to user's turn automatically
-  - Enhanced setup options processing for team stacks and matchup preferences
-  - Verified complete draft flow from setup → AI drafting → user turn
+- June 18, 2025: Complete architectural overhaul and DraftKings-style UI implementation
+  - Replaced complex multi-component architecture with single MockDraft page
+  - Implemented DraftKings-style grid layout with teams as columns, rounds as rows
+  - Added position-based color coding (QB=green, RB=red, WR=yellow, TE=blue)
+  - Fixed data flow issues between API and UI components
+  - Removed unused components: Home, DraftRoom, DraftBoard, EnhancedDraftSetup
+  - Cleaned up directory structure and removed legacy files
+  - Verified draft picks display correctly in real-time grid format
+  - Streamlined routing to show MockDraft page directly
 
 ## Changelog
 

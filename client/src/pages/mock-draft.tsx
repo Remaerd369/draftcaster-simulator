@@ -84,8 +84,9 @@ export default function MockDraftPage() {
     enabledW17Matchups: []
   });
 
-  console.log('📊 MockDraft render - draftState:', draftState);
-  console.log('📊 MockDraft teams picks:', draftState?.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+  console.log('📊 MockDraft render - draftState exists:', !!draftState);
+  console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+  console.log('📊 MockDraft showSetup:', showSetup);
 
   // Snake draft logic
   function getTeamPicking(pickNum: number, totalTeams: number = 12): number {
@@ -157,6 +158,8 @@ export default function MockDraftPage() {
         const roomData = await res.json();
         
         console.log('📊 MockDraft Poll - picks:', roomData.picks?.length || 0);
+        console.log('📊 MockDraft Poll - room data:', Object.keys(roomData));
+        console.log('📊 MockDraft Poll - picks detail:', roomData.picks);
         
         setDraftState(prev => {
           if (!prev) return prev;
@@ -177,14 +180,19 @@ export default function MockDraftPage() {
           }));
           
           console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
+          console.log('🔄 MockDraft state update - total picks:', updatedTeams.reduce((sum, t) => sum + t.picks.length, 0));
           
-          return {
+          const newState = {
             ...prev,
             teams: updatedTeams,
             currentPick: roomData.currentPick || prev.currentPick,
             currentTeam: roomData.currentTeam || prev.currentTeam,
             status: roomData.status || prev.status
           };
+          
+          console.log('🔄 MockDraft new state teams:', newState.teams.map(t => ({ id: t.id, name: t.name, picks: t.picks.length })));
+          
+          return newState;
         });
         
         if (roomData.status === "completed") clearInterval(pollInterval);
