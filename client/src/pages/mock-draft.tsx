@@ -159,8 +159,8 @@ export default function MockDraftPage() {
     status: draftState?.status,
     timeRemaining: draftState?.timeRemaining,
     availablePlayers: filteredPlayers.length,
-    picksArrayLength: draftState?.picks?.length,
-    allPicksArrayLength: draftState?.allPicks?.length
+    allPicksArrayLength: draftState?.allPicks?.length,
+    serverHas23Picks: "should be 23 from server"
   });
 
   // --- Draft controls ---
