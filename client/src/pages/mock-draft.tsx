@@ -186,7 +186,7 @@ export default function MockDraftPage() {
     if (!draftState?.setupOptions) return {};
     const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
     const userTeam = draftState.teams[draftState.userTeamIndex];
-    const playerTeam = (player.team || player.nflTeam || "").toUpperCase().trim();
+    const playerTeam = (player.team || "").toUpperCase().trim();
 
     // Team Stack
     const isTeamStack = enabledTeamStacks.includes(playerTeam);
@@ -199,14 +199,14 @@ export default function MockDraftPage() {
 
     // Has Teammate on User Team
     const hasTeammate = userTeam.picks.some((pick: any) =>
-      ((pick.team || pick.nflTeam || "").toUpperCase().trim() === playerTeam) &&
+      ((pick.playerTeam || pick.team || "").toUpperCase().trim() === playerTeam) &&
       pick.position !== player.position
     );
 
     // Has Opposing W17 Player
     const opposingTeam = getOpposingTeamW17(playerTeam);
     const hasOpposingPlayer = userTeam.picks.some((pick: any) =>
-      (pick.team || pick.nflTeam || "").toUpperCase().trim() === opposingTeam
+      (pick.playerTeam || pick.team || "").toUpperCase().trim() === opposingTeam
     );
 
     return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
@@ -219,7 +219,7 @@ export default function MockDraftPage() {
       const search = searchTerm.trim().toLowerCase();
       const matchesSearch =
         player.name.toLowerCase().includes(search) ||
-        (player.team || player.nflTeam || "").toLowerCase().includes(search) ||
+        (player.team || "").toLowerCase().includes(search) ||
         (player.adp !== undefined && player.adp.toString().includes(search));
       const matchesPosition =
         selectedPosition === "ALL" || player.position === selectedPosition;
@@ -502,7 +502,7 @@ export default function MockDraftPage() {
                           )}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {player.position} • {(player.team || player.nflTeam)} • ADP: {player.adp?.toFixed(1)}
+                          {player.position} • {player.team} • ADP: {player.adp?.toFixed(1)}
                         </div>
                       </div>
                       <Button

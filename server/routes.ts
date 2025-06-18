@@ -146,45 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ...updatedRoom
     });
     
-    // Continue draft progression - check if next pick should be AI
-    if (status === 'active' && nextPickIndex < 240) {
-      // Simple logic: assume user is team matching their selected position
-      let isUserTurn = false;
-      
-      // Check if any connected client has this team as their position
-      wss.clients.forEach((client: WebSocketClient) => {
-        if (client.roomCode === roomCode && client.userId && !client.userId.startsWith('ai_')) {
-          // For now, assume user controls the team they selected as draft position
-          // This could be enhanced to track actual user team assignments
-          isUserTurn = true; // Simplified - user gets turns when it's their selected team
-        }
-      });
-      
-      // Check if the next team is controlled by a user
-      // For now, we'll check the user's selected draft position from localStorage/state
-      isUserTurn = false; // Default to AI
-      
-      // Look for user's draft position in connected clients
-      wss.clients.forEach((client: WebSocketClient) => {
-        if (client.roomCode === roomCode && client.userId && !client.userId.startsWith('ai_')) {
-          // We can enhance this to track which team the user selected
-          // For now, assume user controls team 1 (this should be dynamic)
-          if (nextTeam === 1) {
-            isUserTurn = true;
-          }
-        }
-      });
-      
-      if (!isUserTurn) {
-        // Schedule AI pick after a short delay for realism
-        setTimeout(() => {
-          handleAIDrafting(roomCode);
-        }, 800); // Faster for demo
-      } else {
-        // User's turn - start timer
-        await startDraftTimer(roomCode);
-      }
-    }
+    // No automatic progression here - let the API endpoints handle advancement
   }
 
   // Snake draft logic based on pick index (0-239)
@@ -485,6 +447,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to delete draft" });
     }
   });
+
+  // Advanced AI drafting to move to user's turn
+  async function advanceToUserTurn(sessionId: string, userTeamIndex: number) {
+    const room = await storage.getDraftRoomByCode(sessionId);
+    if (!room || room.status !== 'active') return;
+
+    let currentPickIndex = room.picks.length;
+    
+    // Keep auto-drafting until it's user's turn or draft is complete
+    while (currentPickIndex < 240) {
+      const currentTeamIndex = getTeamFromPickIndex(currentPickIndex);
+      
+      // If it's the user's turn, stop
+      if (currentTeamIndex === userTeamIndex + 1) break;
+      
+      // Get available players
+      const allPlayers = await storage.getAllPlayers();
+      const draftedPlayerIds = new Set(room.picks.map(p => p.playerId));
+      const availablePlayers = allPlayers
+        .filter(p => !draftedPlayerIds.has(p.id))
+        .sort((a, b) => {
+          if (a.adp === 0 && b.adp > 0) return 1;
+          if (a.adp > 0 && b.adp === 0) return -1;
+          if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+          return a.adp - b.adp;
+        });
+
+      if (availablePlayers.length === 0) break;
+
+      // Calculate team's needs
+      const teamPicks = room.picks.filter(p => p.team === currentTeamIndex);
+      const positionCounts = {
+        QB: teamPicks.filter(p => p.position === 'QB').length,
+        RB: teamPicks.filter(p => p.position === 'RB').length,
+        WR: teamPicks.filter(p => p.position === 'WR').length,
+        TE: teamPicks.filter(p => p.position === 'TE').length,
+      };
+
+      // Smart AI selection
+      let selectedPlayer = availablePlayers[0]; // Default to best available
+      const currentRound = Math.floor(currentPickIndex / 12) + 1;
+
+      // Apply positional strategy
+      if (currentRound <= 5) {
+        // Early rounds: best available or fill QB need
+        if (positionCounts.QB === 0) {
+          const qbs = availablePlayers.filter(p => p.position === 'QB' && p.adp <= 60);
+          if (qbs.length > 0) selectedPlayer = qbs[0];
+        }
+      } else if (currentRound <= 15) {
+        // Mid rounds: balance positions
+        if (positionCounts.QB === 0 && currentRound >= 8) {
+          const qbs = availablePlayers.filter(p => p.position === 'QB');
+          if (qbs.length > 0) selectedPlayer = qbs[0];
+        } else {
+          // Prefer RB/WR
+          const skillPos = availablePlayers.filter(p => ['RB', 'WR'].includes(p.position));
+          if (skillPos.length > 0) selectedPlayer = skillPos[0];
+        }
+      } else {
+        // Late rounds: fill gaps
+        const needsPosition = ['QB', 'RB', 'WR', 'TE'].find(pos => 
+          positionCounts[pos as keyof typeof positionCounts] === 0
+        );
+        if (needsPosition) {
+          const posPlayers = availablePlayers.filter(p => p.position === needsPosition);
+          if (posPlayers.length > 0) selectedPlayer = posPlayers[0];
+        }
+      }
+
+      // Make the AI pick
+      await handleDraftPick(sessionId, selectedPlayer.id, `ai_team_${currentTeamIndex}`);
+      
+      // Update for next iteration
+      const updatedRoom = await storage.getDraftRoomByCode(sessionId);
+      if (!updatedRoom) break;
+      
+      Object.assign(room, updatedRoom);
+      currentPickIndex = room.picks.length;
+      
+      // Small delay to prevent overwhelming the system
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+  }
 
   // Helper functions
   async function getAvailablePlayersForRoom(sessionId: string) {
