@@ -98,6 +98,14 @@ export default function MockDraftPage() {
   const isUserTurn = !!draftState &&
     getTeamPicking(draftState.currentPick) === draftState.userTeamIndex &&
     draftState.status === "active";
+  
+  console.log('🎯 User turn check:', {
+    currentPick: draftState?.currentPick,
+    teamPicking: draftState ? getTeamPicking(draftState.currentPick) : null,
+    userTeamIndex: draftState?.userTeamIndex,
+    isUserTurn,
+    status: draftState?.status
+  });
 
   // --- Draft controls ---
 

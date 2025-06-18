@@ -603,31 +603,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let selectedPlayer = availablePlayers[0]; // Default to best available
       const currentRound = Math.floor(currentPickIndex / 12) + 1;
 
-      // Apply positional strategy
-      if (currentRound <= 5) {
-        // Early rounds: best available or fill QB need
-        if (positionCounts.QB === 0) {
-          const qbs = availablePlayers.filter(p => p.position === 'QB' && p.adp <= 60);
-          if (qbs.length > 0) selectedPlayer = qbs[0];
+      // Follow authentic DraftKings ADP strictly with minimal position adjustment
+      if (currentRound <= 3) {
+        // Round 1-3: Pure ADP (Chase, Barkley, Jefferson, Bijan, Gibbs, CeeDee...)
+        selectedPlayer = availablePlayers[0];
+      } else if (currentRound <= 8) {
+        // Round 4-8: ADP with minimal QB consideration
+        if (positionCounts.QB === 0 && currentRound >= 6) {
+          const eliteQBs = availablePlayers.filter(p => p.position === 'QB' && p.adp <= 50);
+          if (eliteQBs.length > 0) selectedPlayer = eliteQBs[0];
+          else selectedPlayer = availablePlayers[0];
+        } else {
+          selectedPlayer = availablePlayers[0]; // Best available by ADP
         }
-      } else if (currentRound <= 15) {
-        // Mid rounds: balance positions
-        if (positionCounts.QB === 0 && currentRound >= 8) {
+      } else if (currentRound <= 12) {
+        // Round 9-12: Must have QB by end
+        if (positionCounts.QB === 0) {
           const qbs = availablePlayers.filter(p => p.position === 'QB');
           if (qbs.length > 0) selectedPlayer = qbs[0];
         } else {
-          // Prefer RB/WR
-          const skillPos = availablePlayers.filter(p => ['RB', 'WR'].includes(p.position));
-          if (skillPos.length > 0) selectedPlayer = skillPos[0];
+          selectedPlayer = availablePlayers[0];
         }
       } else {
-        // Late rounds: fill gaps
-        const needsPosition = ['QB', 'RB', 'WR', 'TE'].find(pos => 
-          positionCounts[pos as keyof typeof positionCounts] === 0
-        );
-        if (needsPosition) {
-          const posPlayers = availablePlayers.filter(p => p.position === needsPosition);
-          if (posPlayers.length > 0) selectedPlayer = posPlayers[0];
+        // Round 13+: Fill roster needs
+        const needs: string[] = [];
+        if (positionCounts.QB === 0) needs.push('QB');
+        if (positionCounts.RB < 2) needs.push('RB');
+        if (positionCounts.WR < 3) needs.push('WR');
+        if (positionCounts.TE === 0) needs.push('TE');
+        
+        if (needs.length > 0) {
+          const needPlayers = availablePlayers.filter(p => needs.includes(p.position));
+          selectedPlayer = needPlayers.length > 0 ? needPlayers[0] : availablePlayers[0];
+        } else {
+          selectedPlayer = availablePlayers[0];
         }
       }
 
