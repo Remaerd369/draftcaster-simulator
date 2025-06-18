@@ -114,7 +114,10 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Added draft completion notification when all 240 picks made
   - ✅ Increased player pool display to 75 players with smooth scrolling
   - ✅ Player pool now properly filters out drafted players
-  - → Testing complete draft experience from start to finish
+  - ✅ Fixed auto-drafting to properly stop at user's turn
+  - ✅ Added "Save & Exit Draft" functionality with resume capability
+  - ✅ Enhanced draft UI with user turn highlighting and completion notifications
+  - → Draft simulator now fully functional with save/resume feature
 
 ## Changelog
 

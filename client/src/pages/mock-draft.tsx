@@ -291,6 +291,36 @@ export default function MockDraftPage() {
     }
   }
 
+  async function handleSaveAndExit() {
+    if (!draftState?.sessionId) return;
+    
+    try {
+      const response = await fetch("/api/draft/save-exit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sessionId: draftState.sessionId,
+        }),
+      });
+
+      if (response.ok) {
+        const result = await response.json();
+        alert(`Draft saved successfully! You can resume from pick ${draftState.allPicks?.length + 1}.`);
+        // Return to setup page
+        setDraftState(null);
+        setShowSetup(true);
+      } else {
+        console.error("Failed to save draft");
+        alert("Failed to save draft. Please try again.");
+      }
+    } catch (error) {
+      console.error("Save draft error:", error);
+      alert("Failed to save draft. Please try again.");
+    }
+  }
+
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
@@ -531,9 +561,11 @@ export default function MockDraftPage() {
                 )}
               </div>
             )}
+            <Button variant="outline" size="sm" onClick={handleSaveAndExit}>
+              💾 Save & Exit
+            </Button>
             <Button variant="outline" size="sm" onClick={handleExport}>
-              <Download className="w-4 h-4 mr-2" />
-              Export CSV
+              📊 Export CSV
             </Button>
           </div>
         </div>
