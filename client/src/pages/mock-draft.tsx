@@ -115,6 +115,39 @@ export default function MockDraftPage() {
     console.log(`🚨 YOUR TURN! ${draftState.timeRemaining}s remaining to pick!`);
   }
   
+  // Move filteredPlayers before logging to avoid initialization error
+  const filteredPlayers = useMemo(() => {
+    if (!draftState?.playerPool) return [];
+    
+    // Get all drafted player IDs from all teams
+    const draftedPlayerIds = new Set();
+    draftState.teams.forEach((team: any) => {
+      team.picks?.forEach((pick: any) => {
+        if (pick.playerId) draftedPlayerIds.add(pick.playerId);
+      });
+    });
+    
+    return draftState.playerPool
+      .filter(player => !draftedPlayerIds.has(player.id)) // Remove drafted players
+      .filter(player => {
+        const search = searchTerm.trim().toLowerCase();
+        const matchesSearch =
+          player.name.toLowerCase().includes(search) ||
+          (player.team || "").toLowerCase().includes(search);
+        const matchesPosition =
+          selectedPosition === "ALL" || player.position === selectedPosition;
+        return matchesSearch && matchesPosition;
+      })
+      .sort((a, b) => {
+        // Sort by ADP: lower is better, 0 goes to end
+        if (a.adp === 0 && b.adp > 0) return 1;
+        if (a.adp > 0 && b.adp === 0) return -1;
+        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+        return a.adp - b.adp;
+      })
+      .slice(0, 50);
+  }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
+
   console.log('🎯 User turn check:', {
     totalPicks,
     currentPickNumber,
@@ -123,7 +156,8 @@ export default function MockDraftPage() {
     userTeamNumber,
     isUserTurn,
     status: draftState?.status,
-    timeRemaining: draftState?.timeRemaining
+    timeRemaining: draftState?.timeRemaining,
+    availablePlayers: filteredPlayers.length
   });
 
   // --- Draft controls ---
@@ -279,38 +313,7 @@ export default function MockDraftPage() {
     return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
   }
 
-  // --- Player pool filtering (remove drafted players) ---
-  const filteredPlayers = useMemo(() => {
-    if (!draftState?.playerPool) return [];
-    
-    // Get all drafted player IDs from all teams
-    const draftedPlayerIds = new Set();
-    draftState.teams.forEach((team: any) => {
-      team.picks?.forEach((pick: any) => {
-        if (pick.playerId) draftedPlayerIds.add(pick.playerId);
-      });
-    });
-    
-    return draftState.playerPool
-      .filter(player => !draftedPlayerIds.has(player.id)) // Remove drafted players
-      .filter(player => {
-        const search = searchTerm.trim().toLowerCase();
-        const matchesSearch =
-          player.name.toLowerCase().includes(search) ||
-          (player.team || "").toLowerCase().includes(search);
-        const matchesPosition =
-          selectedPosition === "ALL" || player.position === selectedPosition;
-        return matchesSearch && matchesPosition;
-      })
-      .sort((a, b) => {
-        // Sort by ADP: lower is better, 0 goes to end
-        if (a.adp === 0 && b.adp > 0) return 1;
-        if (a.adp > 0 && b.adp === 0) return -1;
-        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
-        return a.adp - b.adp;
-      })
-      .slice(0, 50);
-  }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
+
 
   // --- Enhanced Setup form ---
   if (!draftState || showSetup) {

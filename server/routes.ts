@@ -203,11 +203,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
         nextPick++;
-        room.picks = currentRoom.picks; // Update local picks array
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
-      const draftedIds = new Set(updatedRoom.picks.map((p: any) => p.playerId));
-      const allPlayers = await storage.getAllPlayers();
       const available = allPlayers.filter(p => !draftedIds.has(p.id));
       res.json({
         sessionId,
