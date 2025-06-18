@@ -36,18 +36,27 @@ export function useDraft() {
   const queryClient = useQueryClient();
 
   const createRoomMutation = useMutation({
-    mutationFn: () => apiRequest("POST", "/api/draft-rooms"),
+    mutationFn: () => {
+      console.log('Creating draft room API call...');
+      return apiRequest("POST", "/api/draft-rooms");
+    },
     onSuccess: async (response) => {
+      console.log('Draft room created successfully');
       const room = await response.json();
+      console.log('Room data:', room);
       setCurrentRoom(room);
       
       // Join the room via WebSocket
+      console.log('Sending join_room message');
       sendMessage({
         type: 'join_room',
         roomCode: room.roomCode,
         userId: draftState.userId,
       });
     },
+    onError: (error) => {
+      console.error('Draft room creation failed:', error);
+    }
   });
 
   useEffect(() => {

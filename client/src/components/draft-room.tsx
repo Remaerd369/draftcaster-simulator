@@ -17,8 +17,22 @@ export default function DraftRoom() {
 
   if (!currentRoom) {
     return (
-      <div className="text-center p-8">
-        <p className="text-gray-500">No active draft room</p>
+      <div className="text-center p-8 bg-red-800 border-4 border-yellow-400">
+        <p className="text-white text-xl font-bold">TESTING: No active draft room found</p>
+        <p className="text-gray-300 mt-2">Debug: {JSON.stringify({ draftState, hasRoom: !!currentRoom })}</p>
+        <Button 
+          onClick={() => {
+            console.log('Manual room creation attempt');
+            // Force create a room for testing
+            sendMessage({
+              type: 'create_room',
+              userId: draftState.userId,
+            });
+          }}
+          className="mt-4 bg-green-600 hover:bg-green-700 text-white"
+        >
+          Force Create Room (Testing)
+        </Button>
       </div>
     );
   }
