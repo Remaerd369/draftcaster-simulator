@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Download, Settings } from "lucide-react";
+import ResumeSection from "@/components/ResumeSection";
 import type { Player } from "@shared/schema";
 
 interface DraftSetupOptions {
@@ -307,7 +308,7 @@ export default function MockDraftPage() {
 
       if (response.ok) {
         const result = await response.json();
-        alert(`Draft saved successfully! You can resume from pick ${draftState.allPicks?.length + 1}.`);
+        alert(`Draft saved successfully! You can resume from pick ${(draftState.allPicks?.length || 0) + 1}.`);
         // Return to setup page
         setDraftState(null);
         setShowSetup(true);
@@ -362,6 +363,12 @@ export default function MockDraftPage() {
             <h1 className="text-4xl font-bold text-gray-900 mb-4">Mock Draft Simulator Pro</h1>
             <p className="text-xl text-gray-600">Professional Fantasy Football Draft Simulator</p>
           </div>
+
+          {/* Resume Draft Section */}
+          <ResumeSection onResume={(sessionId) => {
+            startPolling(sessionId);
+            setShowSetup(false);
+          }} />
 
           <Card className="bg-white shadow-xl border-0">
             <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">

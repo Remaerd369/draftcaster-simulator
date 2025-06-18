@@ -1,6 +1,6 @@
 import { players, drafts, draftRooms, type Player, type Draft, type DraftRoom, type InsertPlayer, type InsertDraft, type InsertDraftRoom, type DraftPick, type DraftTeam } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { ADPParser } from "./adp-parser";
 
 export interface IStorage {
@@ -17,6 +17,7 @@ export interface IStorage {
   getDraftRoomByCode(roomCode: string): Promise<DraftRoom | undefined>;
   updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined>;
   getDraftRoomById(id: number): Promise<DraftRoom | undefined>;
+  getAllDraftRooms?(): Promise<DraftRoom[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -154,20 +155,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
-    const [newDraft] = await db.insert(drafts).values({
-      draftPosition: draft.draftPosition,
-      status: draft.status || "active",
-      strategies: draft.strategies || [],
-      matchupStacks: draft.matchupStacks || [],
-      teamStacks: draft.teamStacks || [],
-      picks: draft.picks || [],
-      grade: draft.grade || null,
-      currentRound: draft.currentRound || 1,
-      currentPick: draft.currentPick || 1,
-      currentTeam: draft.currentTeam || 1,
-      timeRemaining: draft.timeRemaining || 30
-    }).returning();
+    const [newDraft] = await db
+      .insert(drafts)
+      .values({
+        sessionId: draft.sessionId,
+        userId: draft.userId,
+        teamName: draft.teamName,
+        status: draft.status || "active",
+        picks: draft.picks || [],
+        teams: draft.teams || [],
+        strategies: draft.strategies || [],
+        teamStacks: draft.teamStacks || [],
+        w17Matchups: draft.w17Matchups || [],
+        currentPick: draft.currentPick || 1,
+        userTeamIndex: draft.userTeamIndex || 0,
+        grade: draft.grade
+      })
+      .returning();
     return newDraft;
+  }
+
+  async getDraftById(id: number): Promise<Draft | undefined> {
+    const [draft] = await db.select().from(drafts).where(eq(drafts.id, id));
+    return draft || undefined;
   }
 
   async getDraftsByUserId(userId: string): Promise<Draft[]> {

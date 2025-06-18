@@ -276,23 +276,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userTeam = room.teams.find(t => t.isUser);
       const userTeamIndex = userTeam ? userTeam.id - 1 : 0;
 
-      // Save draft state to drafts table
-      const savedDraft = await storage.createDraft({
-        sessionId: sessionId,
-        status: "paused",
-        picks: room.picks,
-        teams: room.teams,
-        currentPick: room.picks.length + 1,
-        userTeamIndex: userTeamIndex,
-        strategies: [], // Could be enhanced to save user's selected strategies
-        teamStacks: [],
-        w17Matchups: []
-      });
-
-      // Update room status to paused
+      // Save draft state by updating room status - simpler approach
       await storage.updateDraftRoom(room.id, {
         status: "paused"
       });
+
+      // Create a simple saved state record
+      const savedDraft = { 
+        id: room.id,
+        sessionId: sessionId,
+        currentPick: room.picks.length + 1,
+        totalPicks: room.picks.length
+      };
 
       res.json({ 
         success: true, 
@@ -309,26 +304,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/draft/resume", async (req, res) => {
     try {
       const { draftId } = req.body;
-      const draft = await storage.getDraftById(draftId);
+      const room = await storage.getDraftRoomById(draftId);
       
-      if (!draft || draft.status !== "paused") {
-        return res.status(404).json({ error: "Draft not found or not pausable" });
+      if (!room || room.status !== "paused") {
+        return res.status(404).json({ error: "Draft not found or not resumable" });
       }
 
-      // Create new room from saved draft
-      const newRoom = await storage.createDraftRoom({
-        roomCode: draft.sessionId + "_resumed",
-        status: "active",
-        currentPick: draft.currentPick || 1,
-        currentTeam: getSnakeTeamIndex(draft.currentPick || 1, 12),
-        picks: draft.picks || [],
-        teams: draft.teams || []
+      // Reactivate the existing room
+      await storage.updateDraftRoom(room.id, {
+        status: "active"
       });
 
       res.json({
         success: true,
-        sessionId: newRoom.roomCode,
-        resumedFrom: draft.currentPick
+        sessionId: room.roomCode,
+        resumedFrom: room.picks.length + 1
       });
     } catch (error) {
       console.error('Resume draft error:', error);
@@ -339,16 +329,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get saved drafts for user
   app.get("/api/drafts/saved", async (req, res) => {
     try {
-      const drafts = await storage.getDraftsByUserId("user"); // Could be enhanced with real user ID
-      const pausedDrafts = drafts.filter(d => d.status === "paused");
+      // Get all paused draft rooms (simplified approach)
+      const allRooms = await storage.getAllDraftRooms?.() || [];
+      const pausedRooms = allRooms.filter(room => room.status === "paused");
       
-      res.json(pausedDrafts.map(draft => ({
-        id: draft.id,
-        sessionId: draft.sessionId,
-        currentPick: draft.currentPick,
-        totalPicks: draft.picks?.length || 0,
-        createdAt: draft.createdAt,
-        updatedAt: draft.updatedAt
+      res.json(pausedRooms.map(room => ({
+        id: room.id,
+        sessionId: room.roomCode,
+        currentPick: room.picks.length + 1,
+        totalPicks: room.picks.length,
+        createdAt: room.createdAt,
+        updatedAt: room.updatedAt
       })));
     } catch (error) {
       console.error('Get saved drafts error:', error);
