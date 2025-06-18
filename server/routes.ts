@@ -448,6 +448,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Make a draft pick
+  app.post("/api/draft/pick", async (req, res) => {
+    try {
+      const { roomCode, playerId, userId } = req.body;
+      console.log('📥 Draft pick request:', { roomCode, playerId, userId });
+      
+      await handleDraftPick(roomCode, playerId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('❌ Draft pick failed:', error);
+      res.status(500).json({ message: "Failed to make pick" });
+    }
+  });
+
   // Create new mock draft session
   app.post("/api/draft/start", async (req, res) => {
     console.log('🚀 /api/draft/start called with body:', req.body);
