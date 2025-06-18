@@ -14,7 +14,6 @@ export const players = pgTable("players", {
 
 export const drafts = pgTable("drafts", {
   id: serial("id").primaryKey(),
-  userId: text("user_id").notNull(),
   draftPosition: integer("draft_position").notNull(),
   strategies: jsonb("strategies").$type<string[]>().notNull().default([]),
   matchupStacks: jsonb("matchup_stacks").$type<string[]>().notNull().default([]),

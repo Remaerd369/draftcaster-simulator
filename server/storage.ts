@@ -10,11 +10,7 @@ export interface IStorage {
   updatePlayer(id: number, data: Partial<InsertPlayer>): Promise<Player | undefined>;
   bulkUpdatePlayers(players: InsertPlayer[]): Promise<void>;
   
-  // Drafts
-  createDraft(draft: InsertDraft): Promise<Draft>;
-  getDraftsByUserId(userId: string): Promise<Draft[]>;
-  updateDraft(id: number, data: Partial<InsertDraft>): Promise<Draft | undefined>;
-  deleteDraft(id: number): Promise<boolean>;
+
   
   // Draft Rooms
   createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom>;
@@ -159,7 +155,6 @@ export class DatabaseStorage implements IStorage {
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
     const [newDraft] = await db.insert(drafts).values({
-      userId: draft.userId,
       draftPosition: draft.draftPosition,
       status: draft.status || "active",
       strategies: draft.strategies || [],
@@ -208,11 +203,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom> {
-    const [newRoom] = await db.insert(draftRooms).values({
-      ...room,
-      picks: room.picks || [],
-      teams: room.teams || []
-    }).returning();
+    const [newRoom] = await db.insert(draftRooms).values(room).returning();
     return newRoom;
   }
 
