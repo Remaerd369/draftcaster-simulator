@@ -3,8 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Download } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Search, Download, Settings } from "lucide-react";
 import type { Player } from "@shared/schema";
+
+interface DraftSetupOptions {
+  draftPosition: number;
+  enabledStrategies: string[];
+  enabledTeamStacks: string[];
+  enabledW17Matchups: string[];
+}
 
 interface DraftState {
   sessionId: string;
@@ -19,7 +27,46 @@ interface DraftState {
   userTeamIndex: number;
   status: string;
   currentTeam: number;
+  setupOptions?: DraftSetupOptions;
 }
+
+// Week 17 Schedule
+const W17_SCHEDULE: Record<string, string> = {
+  "WAS": "DAL", "DAL": "WAS",
+  "MIN": "DET", "DET": "MIN", 
+  "KC": "DEN", "DEN": "KC",
+  "CLE": "PIT", "PIT": "CLE",
+  "IND": "JAX", "JAX": "IND",
+  "MIA": "TB", "TB": "MIA",
+  "NYJ": "NE", "NE": "NYJ",
+  "TEN": "NO", "NO": "TEN",
+  "BUF": "PHI", "PHI": "BUF",
+  "SF": "CHI", "CHI": "SF",
+  "ATL": "LAR", "LAR": "ATL",
+  "CAR": "SEA", "SEA": "CAR",
+  "CIN": "ARI", "ARI": "CIN",
+  "GB": "BAL", "BAL": "GB",
+  "HOU": "LAC", "LAC": "HOU",
+  "LV": "NYG", "NYG": "LV"
+};
+
+function getOpposingTeamW17(team: string): string | null {
+  return W17_SCHEDULE[team] || null;
+}
+
+const AVAILABLE_STRATEGIES = [
+  "Zero RB", "Hero RB", "Late Round QB", "4WR Early", "RB Heavy", "Stack Strategy"
+];
+
+const POPULAR_TEAMS = [
+  "BUF", "CIN", "DET", "DAL", "KC", "SF", "MIA", "MIN", "PHI", "LAR"
+];
+
+const W17_MATCHUPS = [
+  "DAL@WAS", "MIN@DET", "KC@DEN", "CLE@PIT", "IND@JAX", 
+  "MIA@TB", "NYJ@NE", "TEN@NO", "BUF@PHI", "SF@CHI",
+  "ATL@LAR", "CAR@SEA", "CIN@ARI", "GB@BAL", "HOU@LAC", "LV@NYG"
+];
 
 export default function MockDraftPage() {
   const [draftState, setDraftState] = useState<DraftState | null>(null);
@@ -28,6 +75,15 @@ export default function MockDraftPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPosition, setSelectedPosition] = useState("ALL");
   const [isLoading, setIsLoading] = useState(false);
+  const [showSetup, setShowSetup] = useState(true);
+  
+  // Setup options
+  const [setupOptions, setSetupOptions] = useState<DraftSetupOptions>({
+    draftPosition: 1,
+    enabledStrategies: [],
+    enabledTeamStacks: [],
+    enabledW17Matchups: []
+  });
 
   const positions = ["ALL", "QB", "RB", "WR", "TE"];
 
@@ -51,14 +107,16 @@ export default function MockDraftPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
           username, 
-          draftPosition 
+          draftPosition: setupOptions.draftPosition,
+          setupOptions
         }),
       });
       
       if (!res.ok) throw new Error('Failed to start draft');
       
       const state = await res.json();
-      setDraftState(state);
+      setDraftState({ ...state, setupOptions });
+      setShowSetup(false);
       
       // Start polling for updates
       startPolling(state.sessionId);
@@ -141,6 +199,36 @@ export default function MockDraftPage() {
     }
   }
 
+  // Helper function to get player highlighting
+  function getPlayerHighlights(player: Player) {
+    if (!draftState?.setupOptions) return {};
+    
+    const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
+    const userTeam = draftState.teams[draftState.userTeamIndex];
+    
+    const isTeamStack = enabledTeamStacks.includes(player.team);
+    const isW17Stack = enabledW17Matchups.some(matchup => matchup.includes(player.team));
+    
+    // Check if user has teammate from same team
+    const hasTeammate = userTeam.picks.some((pick: any) => 
+      pick.playerTeam === player.team && pick.position !== player.position
+    );
+    
+    // Check if user has opposing W17 player
+    const opposingTeam = getOpposingTeamW17(player.team);
+    const hasOpposingPlayer = userTeam.picks.some((pick: any) => 
+      pick.playerTeam === opposingTeam
+    );
+    
+    return {
+      isTeamStack,
+      isW17Stack,
+      hasTeammate,
+      hasOpposingPlayer,
+      opposingTeam
+    };
+  }
+
   // Filter players
   const filteredPlayers = draftState?.playerPool.filter(player => {
     const matchesSearch = player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -149,45 +237,138 @@ export default function MockDraftPage() {
     return matchesSearch && matchesPosition;
   }).slice(0, 50) || [];
 
-  if (!draftState) {
+  if (!draftState || showSetup) {
     return (
       <div className="min-h-screen bg-background p-4">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-4xl mx-auto">
           <Card>
             <CardHeader>
-              <CardTitle>Mock Draft Simulator Pro</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                Mock Draft Setup
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Username</label>
-                <Input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter your name"
-                />
+            <CardContent className="space-y-6">
+              {/* Basic Setup */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Username</label>
+                  <Input
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="Enter your name"
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Draft Position</label>
+                  <select 
+                    value={setupOptions.draftPosition}
+                    onChange={(e) => setSetupOptions(prev => ({ ...prev, draftPosition: Number(e.target.value) }))}
+                    className="w-full p-2 border rounded"
+                  >
+                    {Array.from({length: 12}, (_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        {i + 1} - {i === 0 ? '1st Pick' : i === 11 ? '12th Pick' : `${i + 1}${i === 1 ? 'nd' : i === 2 ? 'rd' : 'th'} Pick`}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
-              
+
+              {/* Draft Strategies */}
               <div>
-                <label className="block text-sm font-medium mb-2">Draft Position</label>
-                <select 
-                  value={draftPosition}
-                  onChange={(e) => setDraftPosition(Number(e.target.value))}
-                  className="w-full p-2 border rounded"
-                >
-                  {Array.from({length: 12}, (_, i) => (
-                    <option key={i + 1} value={i + 1}>
-                      {i + 1} - {i === 0 ? '1st Pick' : i === 11 ? '12th Pick' : `${i + 1}${i === 1 ? 'nd' : i === 2 ? 'rd' : 'th'} Pick`}
-                    </option>
+                <label className="block text-sm font-medium mb-3">Draft Strategies</label>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {AVAILABLE_STRATEGIES.map(strategy => (
+                    <div key={strategy} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={strategy}
+                        checked={setupOptions.enabledStrategies.includes(strategy)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledStrategies: [...prev.enabledStrategies, strategy]
+                            }));
+                          } else {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy)
+                            }));
+                          }
+                        }}
+                      />
+                      <label htmlFor={strategy} className="text-sm">{strategy}</label>
+                    </div>
                   ))}
-                </select>
+                </div>
+              </div>
+
+              {/* Team Stacks */}
+              <div>
+                <label className="block text-sm font-medium mb-3">Team Stacks</label>
+                <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
+                  {POPULAR_TEAMS.map(team => (
+                    <div key={team} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={team}
+                        checked={setupOptions.enabledTeamStacks.includes(team)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                            }));
+                          } else {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                            }));
+                          }
+                        }}
+                      />
+                      <label htmlFor={team} className="text-sm font-mono">{team}</label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Week 17 Matchups */}
+              <div>
+                <label className="block text-sm font-medium mb-3">Week 17 Matchups</label>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  {W17_MATCHUPS.map(matchup => (
+                    <div key={matchup} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={matchup}
+                        checked={setupOptions.enabledW17Matchups.includes(matchup)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledW17Matchups: [...prev.enabledW17Matchups, matchup]
+                            }));
+                          } else {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledW17Matchups: prev.enabledW17Matchups.filter(m => m !== matchup)
+                            }));
+                          }
+                        }}
+                      />
+                      <label htmlFor={matchup} className="text-xs font-mono">{matchup}</label>
+                    </div>
+                  ))}
+                </div>
               </div>
               
               <Button 
                 onClick={handleStartDraft}
                 disabled={isLoading}
-                className="w-full"
+                className="w-full bg-green-600 hover:bg-green-700"
               >
-                {isLoading ? 'Starting Draft...' : 'Start Draft'}
+                {isLoading ? 'Starting Draft...' : 'Start Mock Draft'}
               </Button>
             </CardContent>
           </Card>
@@ -312,32 +493,65 @@ export default function MockDraftPage() {
               </div>
 
               <div className="space-y-2 max-h-96 overflow-y-auto">
-                {filteredPlayers.map(player => (
-                  <div
-                    key={player.id}
-                    className="flex items-center justify-between p-2 border rounded"
-                  >
-                    <div className="flex-1">
-                      <div className="font-medium text-sm">{player.name}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {player.position} • {player.team} • ADP: {player.adp.toFixed(1)}
-                      </div>
-                    </div>
-                    
-                    <Button
-                      size="sm"
-                      onClick={() => handleDraftPick(player)}
-                      disabled={!isUserTurn}
-                      className={`text-xs ${
-                        isUserTurn 
-                          ? 'bg-green-600 hover:bg-green-700' 
-                          : 'bg-gray-400 cursor-not-allowed'
+                {filteredPlayers.map(player => {
+                  const highlights = getPlayerHighlights(player);
+                  
+                  return (
+                    <div
+                      key={player.id}
+                      className={`flex items-center justify-between p-2 border rounded transition-all ${
+                        highlights.isTeamStack ? 'border-green-500 bg-green-500/10' :
+                        highlights.isW17Stack ? 'border-blue-500 bg-blue-500/10' :
+                        'border-border'
                       }`}
                     >
-                      {isUserTurn ? 'DRAFT' : 'WAIT'}
-                    </Button>
-                  </div>
-                ))}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-sm">{player.name}</span>
+                          
+                          {/* Stack badges */}
+                          {highlights.isTeamStack && (
+                            <Badge variant="outline" className="text-xs bg-green-600 text-white">
+                              Team Stack
+                            </Badge>
+                          )}
+                          {highlights.isW17Stack && (
+                            <Badge variant="outline" className="text-xs bg-blue-600 text-white">
+                              W17 Stack
+                            </Badge>
+                          )}
+                          {highlights.hasTeammate && (
+                            <Badge variant="outline" className="text-xs bg-yellow-600 text-white">
+                              Teammate
+                            </Badge>
+                          )}
+                          {highlights.hasOpposingPlayer && highlights.opposingTeam && (
+                            <span className="text-xs bg-purple-600 text-white px-2 py-1 rounded">
+                              vs {highlights.opposingTeam}
+                            </span>
+                          )}
+                        </div>
+                        
+                        <div className="text-xs text-muted-foreground">
+                          {player.position} • {player.team} • ADP: {player.adp.toFixed(1)}
+                        </div>
+                      </div>
+                      
+                      <Button
+                        size="sm"
+                        onClick={() => handleDraftPick(player)}
+                        disabled={!isUserTurn}
+                        className={`text-xs ${
+                          isUserTurn 
+                            ? 'bg-green-600 hover:bg-green-700' 
+                            : 'bg-gray-400 cursor-not-allowed'
+                        }`}
+                      >
+                        {isUserTurn ? 'DRAFT' : 'WAIT'}
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
