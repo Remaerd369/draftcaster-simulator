@@ -296,6 +296,110 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
         </CardContent>
       </Card>
 
+      {/* Draft Summary */}
+      {(selectedStrategies.length > 0 || selectedMatchupStacks.length > 0 || selectedTeamStacks.length > 0) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Draft Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {/* Selected Strategies */}
+              {selectedStrategies.length > 0 && (
+                <div>
+                  <h4 className="font-semibold mb-2">Selected Strategies ({selectedStrategies.length})</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedStrategies.map((strategy) => {
+                      const strategyData = DRAFT_STRATEGY_FILTERS.find(s => s.value === strategy);
+                      return (
+                        <div key={strategy} className="flex items-center gap-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+                          <span className="text-sm font-medium text-blue-800">{strategyData?.label}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleStrategy(strategy)}
+                            className="h-4 w-4 p-0 text-blue-600 hover:text-blue-800"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Selected Week 17 Matchups */}
+              {selectedMatchupStacks.length > 0 && (
+                <div>
+                  <h4 className="font-semibold mb-2">Week 17 Matchups ({selectedMatchupStacks.length})</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedMatchupStacks.map((matchup) => {
+                      const matchupData = WEEK_17_MATCHUPS.find(m => m.id === matchup);
+                      return (
+                        <div key={matchup} className="flex items-center gap-2 p-2 bg-purple-50 border border-purple-200 rounded-lg">
+                          <span className="text-sm font-medium text-purple-800">{matchupData?.name}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleMatchupStack(matchup)}
+                            className="h-4 w-4 p-0 text-purple-600 hover:text-purple-800"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Selected Team Stacks */}
+              {selectedTeamStacks.length > 0 && (
+                <div>
+                  <h4 className="font-semibold mb-2">Team Stacks ({selectedTeamStacks.length})</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedTeamStacks.map((stack) => {
+                      const isCustomStack = customStacks.find(cs => cs.id === stack);
+                      if (isCustomStack) {
+                        return (
+                          <div key={stack} className="flex items-center gap-2 p-2 bg-green-50 border border-green-200 rounded-lg">
+                            <span className="text-sm font-medium text-green-800">
+                              {isCustomStack.teamCode} Custom ({isCustomStack.players.length})
+                            </span>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => toggleTeamStack(stack)}
+                              className="h-4 w-4 p-0 text-green-600 hover:text-green-800"
+                            >
+                              ×
+                            </Button>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={stack} className="flex items-center gap-2 p-2 bg-orange-50 border border-orange-200 rounded-lg">
+                          <span className="text-sm font-medium text-orange-800">{stack}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => toggleTeamStack(stack)}
+                            className="h-4 w-4 p-0 text-orange-600 hover:text-orange-800"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Start Draft Button */}
       <div className="flex justify-end">
         <Button onClick={handleStart} size="lg" className="px-8">
