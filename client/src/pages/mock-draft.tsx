@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -85,7 +85,16 @@ export default function MockDraftPage() {
   });
 
   console.log('📊 MockDraft render - draftState:', draftState);
-  console.log('📊 MockDraft teams picks:', draftState?.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+  console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+  
+  // Force start polling if we have a session but no polling is running
+  React.useEffect(() => {
+    if (draftState?.sessionId && !showSetup) {
+      console.log('🔥 useEffect: Force starting MockDraft polling for session:', draftState.sessionId);
+      const cleanup = startPolling(draftState.sessionId);
+      return cleanup;
+    }
+  }, [draftState?.sessionId, showSetup]);
 
   // Snake draft logic
   function getTeamPicking(pickNum: number, totalTeams: number = 12): number {
@@ -115,7 +124,7 @@ export default function MockDraftPage() {
       if (!res.ok) throw new Error("Failed to start draft");
       const state = await res.json();
       console.log('🚀 Draft start response:', state);
-      console.log('🚀 Initial teams:', state.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+      console.log('🚀 Initial teams:', state.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
       setDraftState({ ...state, setupOptions });
       setShowSetup(false);
       
@@ -156,8 +165,9 @@ export default function MockDraftPage() {
         if (!res.ok) return;
         const roomData = await res.json();
         
-        console.log('📊 MockDraft Poll - picks:', roomData.picks?.length || 0);
-        console.log('📊 MockDraft Poll - room data:', roomData);
+        console.log('🔄 MockDraft Poll - picks:', roomData.picks?.length || 0);
+        console.log('🔄 MockDraft Poll - room data keys:', Object.keys(roomData));
+        console.log('🔄 MockDraft Poll - picks array:', roomData.picks);
         
         setDraftState(prev => {
           if (!prev) return prev;
@@ -177,7 +187,12 @@ export default function MockDraftPage() {
             picks: picksByTeam[team.id] || []
           }));
           
-          console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
+          console.log('🔄 MockDraft updated teams:', updatedTeams.map((t: any) => ({ id: t.id, picks: t.picks.length })));
+          console.log('🔄 MockDraft updated state:', { 
+            totalPicks: updatedTeams.reduce((sum: number, t: any) => sum + t.picks.length, 0),
+            currentTeam: roomData.currentTeam,
+            status: roomData.status 
+          });
           
           return {
             ...prev,
@@ -462,8 +477,8 @@ export default function MockDraftPage() {
                         {Array.from({ length: 12 }, (_, teamIndex) => {
                           const team = teamIndex + 1;
                           
-                          // Look for pick in current draft state
-                          const pick = draftState.teams?.find(t => t.id === team)?.picks?.find(p => p.round === round);
+                          // Look for pick in current draft state  
+                          const pick = draftState.teams?.find((t: any) => t.id === team)?.picks?.find((p: any) => p.round === round);
                           
                           const isCurrentPick = draftState.currentTeam === team && Math.ceil(draftState.currentPick / 12) === round;
                           const isUserTeam = team === draftState.userTeamIndex + 1;
