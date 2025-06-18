@@ -242,6 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(room);
     } catch (error) {
+      console.error('Failed to create draft room:', error);
       res.status(500).json({ message: "Failed to create draft room" });
     }
   });

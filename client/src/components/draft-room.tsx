@@ -133,17 +133,25 @@ export default function DraftRoom() {
             })}
           </div>
           
-          {currentRoom.status !== 'completed' && (
-            <div className="mt-3 text-center">
+          <div className="mt-3 flex items-center justify-center gap-4">
+            {currentRoom.status === 'waiting' && (
+              <Button
+                onClick={() => sendMessage({
+                  type: 'start_draft',
+                  roomCode: currentRoom.roomCode,
+                  userId: draftState.userId,
+                })}
+                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2"
+              >
+                Start Draft
+              </Button>
+            )}
+            {currentRoom.status === 'active' && currentRoom.picks.length > 0 && (
               <div className="text-sm text-gray-400">
-                Last Pick: {currentRoom.picks.length > 0 && (
-                  <>
-                    {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
-                  </>
-                )}
+                Last Pick: {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
 

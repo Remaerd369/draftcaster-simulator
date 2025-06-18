@@ -41,10 +41,21 @@ export default function PlayerPool() {
     .slice(0, 50); // Limit to top 50 for performance
 
   const handlePlayerSelect = (player: Player) => {
-    if (!currentRoom || currentRoom.currentTeam !== draftState.userPosition) {
-      return; // Not user's turn
+    console.log('Player selected:', player);
+    console.log('Current room:', currentRoom);
+    console.log('Draft state:', draftState);
+    
+    if (!currentRoom || currentRoom.status !== 'active') {
+      console.log('Draft not active');
+      return;
+    }
+    
+    if (currentRoom.currentTeam !== draftState.userPosition) {
+      console.log('Not users turn. Current team:', currentRoom.currentTeam, 'User position:', draftState.userPosition);
+      return;
     }
 
+    console.log('Sending pick message...');
     sendMessage({
       type: 'make_pick',
       roomCode: currentRoom.roomCode,
@@ -53,7 +64,7 @@ export default function PlayerPool() {
     });
   };
 
-  const isUserTurn = currentRoom?.currentTeam === draftState.userPosition;
+  const isUserTurn = currentRoom?.currentTeam === draftState.userPosition && currentRoom?.status === 'active';
 
   if (isLoading) {
     return (

@@ -1,0 +1,177 @@
+Mock Draft Simulator Pro
+Welcome, DraftMaster
+Export CSV
+Draft History
+Update ADP
+1
+Round
+1
+Pick
+30
+Seconds
+Team 1
+On the Clock
+N/A
+Strategy Grade
+Pause Draft
+Available Players
+Search players...
+ALL
+QB
+RB
+WR
+TE
+Ja'Marr Chase
+WR
+CIN • ADP: 1.1 • Tier 1
+Saquon Barkley
+RB
+PHI • ADP: 2.7 • Tier 1
+Justin Jefferson
+WR
+MIN • ADP: 3.2 • Tier 1
+Bijan Robinson
+RB
+ATL • ADP: 3.9 • Tier 1
+Jahmyr Gibbs
+RB
+DET • ADP: 5.4 • Tier 1
+CeeDee Lamb
+WR
+DAL • ADP: 5.6 • Tier 1
+Puka Nacua
+WR
+LAR • ADP: 7.8 • Tier 1
+Christian McCaffrey
+RB
+SF • ADP: 8.1 • Tier 1
+Ashton Jeanty
+RB
+LV • ADP: 9.9 • Tier 1
+Amon-Ra St. Brown
+WR
+DET • ADP: 10.6 • Tier 1
+Malik Nabers
+WR
+NYG • ADP: 11.1 • Tier 1
+Derrick Henry
+RB
+BAL • ADP: 11.9 • Tier 1
+Nico Collins
+WR
+HOU • ADP: 12.4 • Tier 1
+Brian Thomas Jr.
+WR
+JAX • ADP: 14.1 • Tier 1
+Brock Bowers
+TE
+LV • ADP: 16.2 • Tier 1
+Ladd McConkey
+WR
+LAC • ADP: 16.7 • Tier 1
+De'Von Achane
+RB
+MIA • ADP: 17.3 • Tier 1
+Drake London
+WR
+ATL • ADP: 17.5 • Tier 1
+Jonathan Taylor
+RB
+IND • ADP: 19.4 • Tier 1
+A.J. Brown
+WR
+PHI • ADP: 19.8 • Tier 1
+Bucky Irving
+RB
+TB • ADP: 22.4 • Tier 1
+Josh Jacobs
+RB
+GB • ADP: 23.1 • Tier 1
+Trey McBride
+TE
+ARI • ADP: 23.9 • Tier 1
+Tee Higgins
+WR
+CIN • ADP: 24.7 • Tier 2
+Rashee Rice
+WR
+KC • ADP: 24.8 • Tier 2
+Josh Allen
+QB
+BUF • ADP: 27.1 • Tier 2
+Garrett Wilson
+WR
+NYJ • ADP: 27.9 • Tier 2
+Chase Brown
+RB
+CIN • ADP: 29.3 • Tier 2
+Terry McLaurin
+WR
+WAS • ADP: 29.3 • Tier 2
+Lamar Jackson
+QB
+BAL • ADP: 29.9 • Tier 2
+Marvin Harrison Jr.
+WR
+ARI • ADP: 30.2 • Tier 2
+Jaxon Smith-Njigba
+WR
+SEA • ADP: 32.3 • Tier 2
+Kyren Williams
+RB
+LAR • ADP: 32.5 • Tier 2
+Davante Adams
+WR
+LAR • ADP: 33.0 • Tier 2
+Tyreek Hill
+WR
+MIA • ADP: 34.5 • Tier 2
+Mike Evans
+WR
+TB • ADP: 36.6 • Tier 2
+Breece Hall
+RB
+NYJ • ADP: 37.4 • Tier 2
+Jayden Daniels
+QB
+WAS • ADP: 37.5 • Tier 2
+James Cook
+RB
+BUF • ADP: 39.4 • Tier 2
+DJ Moore
+WR
+CHI • ADP: 40.9 • Tier 2
+George Kittle
+TE
+SF • ADP: 41.3 • Tier 2
+Xavier Worthy
+WR
+KC • ADP: 43.6 • Tier 2
+DK Metcalf
+WR
+PIT • ADP: 44.9 • Tier 2
+Tetairoa McMillan
+WR
+CAR • ADP: 44.9 • Tier 2
+Joe Burrow
+QB
+CIN • ADP: 45.9 • Tier 2
+Jameson Williams
+WR
+DET • ADP: 46.1 • Tier 2
+Jalen Hurts
+QB
+PHI • ADP: 46.5 • Tier 2
+Omarion Hampton
+RB
+LAC • ADP: 48.3 • Tier 3
+Travis Hunter
+WR
+JAX • ADP: 49.5 • Tier 3
+Courtland Sutton
+WR
+DEN • ADP: 50.5 • Tier 3
+Draft Board
+Strategy Recommendations
+Consider RB here to maintain positional balance
+Next KC stack player: Xavier Worthy (ADP 4.2)
