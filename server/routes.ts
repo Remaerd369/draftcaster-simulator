@@ -220,17 +220,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     timer.interval = setInterval(async () => {
       timer.timeRemaining--;
       
+      // Update room with remaining time
+      const currentRoom = await storage.getDraftRoomByCode(roomCode);
+      if (currentRoom) {
+        await storage.updateDraftRoom(currentRoom.id, {
+          timeRemaining: timer.timeRemaining
+        });
+      }
+      
+      console.log(`⏰ Timer: ${timer.timeRemaining}s remaining for user pick in ${roomCode}`);
+      
+      // Auto-pick when timer expires
       if (timer.timeRemaining <= 0) {
-        // Auto-pick best available player
-        await handleAutoPick(roomCode);
+        console.log(`⏰ Timer expired! Auto-picking for user in room ${roomCode}...`);
         clearInterval(timer.interval!);
         activeTimers.delete(roomCode);
-      } else {
-        // Broadcast time update
-        broadcastToRoom(roomCode, {
-          type: 'timer_update',
-          data: { timeRemaining: timer.timeRemaining }
-        });
+        await handleAutoPick(roomCode);
       }
     }, 1000);
     

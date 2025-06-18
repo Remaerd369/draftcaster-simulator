@@ -1,0 +1,456 @@
+
+Team 1
+1QB 6RB 7WR 1TE
+Team 2
+2QB 6RB 5WR 2TE
+Team 3
+2QB 4RB 6WR 3TE
+Team 4
+1QB 6RB 7WR 0TE
+DraftMaster
+PICKING
+1QB 3RB 10WR 0TE
+Team 6
+1QB 5RB 7WR 1TE
+Team 7
+1QB 4RB 8WR 1TE
+Team 8
+1QB 4RB 8WR 1TE
+Team 9
+1QB 4RB 8WR 1TE
+Team 10
+1QB 4RB 7WR 2TE
+Team 11
+2QB 4RB 7WR 1TE
+Team 12
+1QB 8RB 5WR 0TE
+1
+Chase
+WR • CIN
+Barkley
+RB • PHI
+Jefferson
+WR • MIN
+Robinson
+RB • ATL
+Gibbs
+RB • DET
+Lamb
+WR • DAL
+Lamb
+WR • DAL
+Nacua
+WR • LAR
+McCaffrey
+RB • SF
+McCaffrey
+RB • SF
+Jeanty
+RB • LV
+Jeanty
+RB • LV
+2
+Brown
+WR • DET
+Brown
+WR • DET
+Nabers
+WR • NYG
+Nabers
+WR • NYG
+Henry
+RB • BAL
+Collins
+WR • HOU
+Collins
+WR • HOU
+Jr.
+WR • JAX
+Jr.
+WR • JAX
+Bowers
+TE • LV
+Bowers
+TE • LV
+McConkey
+WR • LAC
+3
+Achane
+RB • MIA
+Achane
+RB • MIA
+London
+WR • ATL
+London
+WR • ATL
+London
+WR • ATL
+Taylor
+RB • IND
+Taylor
+RB • IND
+Brown
+WR • PHI
+Brown
+WR • PHI
+Irving
+RB • TB
+Allen
+QB • BUF
+Allen
+QB • BUF
+4
+Jacobs
+RB • GB
+Jacobs
+RB • GB
+McBride
+TE • ARI
+McBride
+TE • ARI
+McBride
+TE • ARI
+Higgins
+WR • CIN
+Higgins
+WR • CIN
+Rice
+WR • KC
+Jackson
+QB • BAL
+Jackson
+QB • BAL
+Wilson
+WR • NYJ
+Wilson
+WR • NYJ
+5
+Brown
+RB • CIN
+Brown
+RB • CIN
+McLaurin
+WR • WAS
+Jr.
+WR • ARI
+Jr.
+WR • ARI
+Jr.
+WR • ARI
+Smith-Njigba
+WR • SEA
+Smith-Njigba
+WR • SEA
+Williams
+RB • LAR
+Williams
+RB • LAR
+Daniels
+QB • WAS
+Adams
+WR • LAR
+6
+Adams
+WR • LAR
+Hill
+WR • MIA
+Evans
+WR • TB
+Evans
+WR • TB
+Hall
+RB • NYJ
+Hall
+RB • NYJ
+Cook
+RB • BUF
+Moore
+WR • CHI
+Moore
+WR • CHI
+Worthy
+WR • KC
+Metcalf
+WR • PIT
+McMillan
+WR • CAR
+7
+Williams
+WR • DET
+Hampton
+RB • LAC
+Hampton
+RB • LAC
+Hunter
+WR • JAX
+Hunter
+WR • JAX
+Sutton
+WR • DEN
+Smith
+WR • PHI
+Hubbard
+RB • CAR
+Flowers
+WR • BAL
+Flowers
+WR • BAL
+Mixon
+RB • HOU
+Mixon
+RB • HOU
+8
+Kamara
+RB • NO
+Pickens
+WR • DAL
+Pickens
+WR • DAL
+Burrow
+QB • CIN
+Hurts
+QB • PHI
+Hurts
+QB • PHI
+III
+RB • SEA
+III
+RB • SEA
+Waddle
+WR • MIA
+Waddle
+WR • MIA
+Ridley
+WR • TEN
+Harvey
+RB • DEN
+9
+Harvey
+RB • DEN
+Conner
+RB • ARI
+Henderson
+RB • NE
+Henderson
+RB • NE
+Mahomes
+QB • KC
+Mahomes
+QB • KC
+Sr.
+WR • WAS
+Sr.
+WR • WAS
+Jennings
+WR • SF
+Jennings
+WR • SF
+Godwin
+WR • TB
+Montgomery
+RB • DET
+10
+Montgomery
+RB • DET
+Jeudy
+WR • CLE
+Jeudy
+WR • CLE
+Addison
+WR • MIN
+Addison
+WR • MIN
+Odunze
+WR • CHI
+Olave
+WR • NO
+Olave
+WR • NO
+Judkins
+RB • CLE
+Judkins
+RB • CLE
+Meyers
+WR • LV
+Mayfield
+QB • TB
+11
+Sr.
+RB • MIN
+Shakir
+WR • BUF
+Shakir
+WR • BUF
+Swift
+RB • CHI
+Swift
+RB • CHI
+Johnson
+RB • PIT
+Pacheco
+RB • KC
+Kupp
+WR • SEA
+Kupp
+WR • SEA
+Diggs
+WR • NE
+Pearsall
+WR • SF
+Pollard
+RB • TEN
+12
+Pollard
+RB • TEN
+Golden
+WR • GB
+Nix
+QB • DEN
+Jr.
+RB • WAS
+Reed
+WR • GB
+Downs
+WR • IND
+Mooney
+WR • ATL
+Aiyuk
+WR • SF
+Warren
+RB • PIT
+Jr.
+RB • NYG
+Murray
+QB • ARI
+Egbuka
+WR • TB
+13
+Kittle
+TE • SF
+Kittle
+TE • SF
+LaPorta
+TE • DET
+Jr.
+WR • IND
+Jr.
+WR • IND
+Harris
+RB • LAC
+Harris
+RB • LAC
+Mason
+RB • MIN
+Mason
+RB • MIN
+Kelce
+TE • KC
+Kelce
+TE • KC
+Higgins
+WR • HOU
+14
+Higgins
+WR • HOU
+Skattebo
+RB • NYG
+Skattebo
+RB • NYG
+Coleman
+WR • BUF
+Coleman
+WR • BUF
+Hockenson
+TE • MIN
+Hockenson
+TE • MIN
+Bateman
+WR • BAL
+Williams
+RB • DAL
+Goff
+QB • DET
+Charbonnet
+RB • SEA
+Jr.
+RB • JAX
+15
+Harris
+WR • LAC
+Fields
+QB • NYJ
+Smith
+TE • MIA
+#172
+#173
+ON CLOCK
+#174
+#175
+#176
+#177
+#178
+#179
+#180
+16
+#181
+#182
+#183
+#184
+#185
+#186
+#187
+#188
+#189
+#190
+#191
+#192
+17
+#193
+#194
+#195
+#196
+#197
+#198
+#199
+#200
+#201
+#202
+#203
+#204
+18
+#205
+#206
+#207
+#208
+#209
+#210
+#211
+#212
+#213
+#214
+#215
+#216
+19
+#217
+#218
+#219
+#220
+#221
+#222
+#223
+#224
+#225
+#226
+#227
+#228
+20
+#229
+#230
+#231
+#232
+#233
+#234
+#235
+#236
+#237
+#238

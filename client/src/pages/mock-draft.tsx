@@ -488,12 +488,12 @@ export default function MockDraftPage() {
           <div className="flex items-center gap-2">
             {isUserTurn && (
               <div className="flex items-center gap-2">
-                <Badge variant="default" className="bg-green-600 animate-pulse">
-                  YOUR TURN!
+                <Badge variant="default" className="bg-green-600 animate-pulse text-lg px-4 py-2">
+                  YOUR TURN TO PICK!
                 </Badge>
-                {draftState.timeRemaining && (
-                  <Badge variant="outline" className="bg-yellow-100 text-yellow-800">
-                    {draftState.timeRemaining}s
+                {draftState.timeRemaining && draftState.timeRemaining > 0 && (
+                  <Badge variant="outline" className="bg-red-100 text-red-800 text-lg px-3 py-1 animate-pulse">
+                    {draftState.timeRemaining}s LEFT
                   </Badge>
                 )}
               </div>
@@ -712,13 +712,13 @@ export default function MockDraftPage() {
                         size="sm"
                         onClick={() => handleDraftPick(player)}
                         disabled={!isUserTurn}
-                        className={`text-xs ${
+                        className={`text-xs font-bold ${
                           isUserTurn 
-                            ? "bg-green-600 hover:bg-green-700"
+                            ? "bg-green-600 hover:bg-green-700 animate-pulse"
                             : "bg-gray-400 cursor-not-allowed"
                         }`}
                       >
-                        {isUserTurn ? "DRAFT" : "WAIT"}
+                        {isUserTurn ? "DRAFT NOW!" : "WAIT"}
                       </Button>
                     </div>
                   );
