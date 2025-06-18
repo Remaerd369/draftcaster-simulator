@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Pause, Play, Timer } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Pause, Play, Timer, Search } from "lucide-react";
 import PlayerPool from "./player-pool";
 import { DraftGuide } from "./draft-guide";
 import { useDraft } from "@/hooks/use-draft";
@@ -46,84 +47,155 @@ export default function DraftRoom() {
     });
   };
 
-  const userTeam = teams.find((_, index) => index + 1 === draftState.userPosition);
+  const userTeam = teams.find((_, index) => index + 1 === draftState.userPosition) || {
+    id: draftState.userPosition || 1,
+    name: `Team ${draftState.userPosition}`,
+    isUser: true,
+    picks: []
+  };
   const availablePlayers = currentRoom.picks || [];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Fixed Header with Draft Progress */}
-      <div className="sticky top-0 z-10 bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-3">
-          {/* Main Draft Status */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-gray-900 text-white">
+      {/* Top Header - DraftKings Style */}
+      <div className="bg-black border-b border-gray-800">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-6">
               <div>
-                <h1 className="text-xl font-bold">Round {currentRound}</h1>
-                <p className="text-sm text-gray-600">Pick {currentPick} of {totalPicks}</p>
+                <h1 className="text-xl font-bold text-white">Live Draft</h1>
+                <p className="text-sm text-gray-400">NFL Best Ball $15M Millionaire [$2M to 1st] (Tournament)</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Timer className="w-4 h-4 text-blue-600" />
-                <span className="text-lg font-mono font-bold text-blue-600">
-                  {currentRoom.timeRemaining || 30}s
-                </span>
+              <div className="flex items-center gap-4 text-sm">
+                <div className="text-gray-300">
+                  {currentRoom.status === 'completed' ? 'Draft Complete' : `${totalPicks} Rounds • 240 Picks`}
+                </div>
+                {currentRoom.status === 'completed' && (
+                  <div className="px-3 py-1 bg-green-600 text-white rounded font-medium">
+                    The Draft has Ended
+                  </div>
+                )}
               </div>
             </div>
             
-            <div className="flex items-center gap-3">
-              <Badge variant="outline" className="text-sm">
-                Team {currentTeam} On the Clock
-              </Badge>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePauseDraft}
-                className="flex items-center gap-1"
-              >
-                {isDraftPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-                {isDraftPaused ? 'Resume' : 'Pause'}
-              </Button>
-            </div>
-          </div>
-
-          {/* Scrolling Draft Order */}
-          <div className="overflow-x-auto">
-            <div className="flex gap-2 pb-2 min-w-max">
-              {currentRoundOrder.map((teamNum, index) => {
-                const isPicked = index < currentTeamIndex;
-                const isCurrent = index === currentTeamIndex;
-                const isUser = teamNum === draftState.userPosition;
-                
-                return (
-                  <div
-                    key={`${currentRound}-${teamNum}`}
-                    className={`flex-shrink-0 w-16 h-16 border-2 rounded-lg flex flex-col items-center justify-center text-xs font-medium transition-all ${
-                      isPicked 
-                        ? 'border-green-500 bg-green-50 text-green-700' 
-                        : isCurrent 
-                        ? 'border-blue-500 bg-blue-50 text-blue-700 ring-2 ring-blue-200 animate-pulse' 
-                        : 'border-gray-300 bg-gray-50 text-gray-600'
-                    } ${isUser ? 'ring-2 ring-yellow-400' : ''}`}
-                  >
-                    <div className="text-xs opacity-75">{currentRound}.{String(index + 1).padStart(2, '0')}</div>
-                    <div className="text-sm font-bold">T{teamNum}</div>
-                    <div className="text-xs">
-                      {isPicked ? '✓' : isCurrent ? 'NOW' : `+${index - currentTeamIndex}`}
-                    </div>
-                    {isUser && <div className="text-xs text-yellow-600 font-bold">YOU</div>}
+            <div className="flex items-center gap-4">
+              {currentRoom.status !== 'completed' && (
+                <>
+                  {/* Draft Timer - DraftKings Style */}
+                  <div className="flex items-center gap-2 px-4 py-2 bg-red-600 rounded-lg">
+                    <span className="text-2xl font-bold text-white font-mono">
+                      {String(currentRoom.timeRemaining || 30).padStart(2, '0')}
+                    </span>
                   </div>
-                );
-              })}
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePauseDraft}
+                    className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                  >
+                    {isDraftPaused ? 'Resume' : 'Pause'}
+                  </Button>
+                </>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left: Team Boards */}
-          <div className="lg:col-span-2">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      {/* Teams List - DraftKings Style */}
+      <div className="bg-gray-800 border-b border-gray-700">
+        <div className="max-w-7xl mx-auto px-4 py-3">
+          <div className="grid grid-cols-12 gap-2">
+            {teams.map((team: any, index: number) => {
+              const teamNumber = index + 1;
+              const isUserTeam = teamNumber === draftState.userPosition;
+              const isCurrentTeam = teamNumber === currentTeam;
+              
+              return (
+                <div
+                  key={teamNumber}
+                  className={`flex flex-col items-center p-2 rounded-lg transition-all ${
+                    isCurrentTeam 
+                      ? 'bg-blue-600 text-white ring-2 ring-blue-400' 
+                      : isUserTeam 
+                      ? 'bg-yellow-600 text-white'
+                      : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                  }`}
+                >
+                  <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center text-xs font-bold mb-1">
+                    {teamNumber}
+                  </div>
+                  <div className="text-xs font-medium truncate w-full text-center">
+                    {isUserTeam ? 'You' : `Team ${teamNumber}`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          {currentRoom.status !== 'completed' && (
+            <div className="mt-3 text-center">
+              <div className="text-sm text-gray-400">
+                Last Pick: {currentRoom.picks.length > 0 && (
+                  <>
+                    {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content - Left sidebar with user roster info */}
+      <div className="max-w-7xl mx-auto px-4 py-4">
+        <div className="grid grid-cols-12 gap-4">
+          
+          {/* Left Sidebar - User Roster Stats */}
+          <div className="col-span-2">
+            <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 sticky top-4">
+              <h3 className="text-lg font-bold text-white mb-4">Roster</h3>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">QB</span>
+                  <span className="text-white font-bold">4/1</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">RB</span>
+                  <span className="text-white font-bold">6/2</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">WR</span>
+                  <span className="text-white font-bold">8/3</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">TE</span>
+                  <span className="text-white font-bold">2/1</span>
+                </div>
+              </div>
+              
+              <div className="mt-6 space-y-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  Queue
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  Autodraft
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Center - Draft Board */}
+          <div className="col-span-7">
+            <div className="grid grid-cols-3 gap-3">
               {teams.map((team: any, index: number) => {
                 const teamNumber = index + 1;
                 const isUserTeam = teamNumber === draftState.userPosition;
@@ -131,69 +203,67 @@ export default function DraftRoom() {
                 const teamPicks = currentRoom.picks.filter((p: any) => p.team === teamNumber);
 
                 return (
-                  <Card
+                  <div
                     key={teamNumber}
-                    className={`transition-all ${
+                    className={`bg-gray-800 border border-gray-700 rounded-lg p-3 h-80 transition-all ${
                       isCurrentTeam 
-                        ? 'border-blue-500 ring-2 ring-blue-200 shadow-lg' 
+                        ? 'border-blue-500 ring-1 ring-blue-500' 
                         : isUserTeam 
-                        ? 'border-yellow-500 ring-2 ring-yellow-200' 
-                        : 'border-gray-200 hover:border-gray-300'
+                        ? 'border-yellow-500 ring-1 ring-yellow-500' 
+                        : 'border-gray-700'
                     }`}
                   >
-                    <CardHeader className="pb-2">
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-sm font-semibold">
-                          Team {teamNumber}
-                          {isUserTeam && <span className="text-yellow-600 ml-1">(You)</span>}
-                        </CardTitle>
-                        {isCurrentTeam && (
-                          <Badge className="text-xs animate-pulse">Picking</Badge>
-                        )}
+                    {/* Team Header */}
+                    <div className="flex items-center justify-between mb-2 pb-2 border-b border-gray-700">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 bg-gray-600 rounded-full flex items-center justify-center text-xs font-bold">
+                          {teamNumber}
+                        </div>
+                        <div className="text-sm font-medium text-white">
+                          {isUserTeam ? 'You' : `Team ${teamNumber}`}
+                        </div>
                       </div>
-                    </CardHeader>
-                    <CardContent className="pt-0">
-                      <div className="space-y-1 max-h-64 overflow-y-auto">
-                        {teamPicks.length > 0 ? teamPicks.map((pick: any) => (
-                          <div
-                            key={pick.pick}
-                            className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs"
-                          >
-                            <div className="flex-1 min-w-0">
-                              <div className="font-medium truncate">{pick.playerName}</div>
-                              <div className="text-gray-500 text-xs">
-                                {pick.position} - {pick.playerTeam}
-                              </div>
+                      {isCurrentTeam && currentRoom.status !== 'completed' && (
+                        <div className="px-2 py-1 bg-blue-600 text-white text-xs rounded">
+                          PICKING
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Team Picks */}
+                    <div className="space-y-1 h-60 overflow-y-auto">
+                      {teamPicks.length > 0 ? teamPicks.map((pick: any, pickIndex: number) => (
+                        <div
+                          key={pick.pick}
+                          className="flex items-center justify-between p-2 bg-gray-700/50 rounded text-xs"
+                        >
+                          <div className="flex-1 min-w-0">
+                            <div className="font-medium truncate text-white">
+                              {pick.playerName}
                             </div>
-                            <div className="text-xs text-gray-400 ml-2">
-                              {pick.round}.{String(pick.pick % 12 || 12).padStart(2, '0')}
+                            <div className="text-gray-400 text-xs">
+                              {pick.position} {pick.playerTeam}
                             </div>
                           </div>
-                        )) : (
-                          <div className="text-gray-400 text-xs text-center py-6">
-                            No picks yet
+                          <div className="text-xs text-gray-500 ml-2">
+                            {pick.round}.{String(pickIndex + 1).padStart(2, '0')}
                           </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        </div>
+                      )) : (
+                        <div className="text-gray-500 text-xs text-center py-8">
+                          No picks
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Right: Player Pool & Draft Guide */}
-          <div className="space-y-4">
+          {/* Right Panel - Player Pool */}
+          <div className="col-span-3">
             <PlayerPool />
-            
-            <DraftGuide
-              draftPicks={currentRoom.picks}
-              userTeam={userTeam || { id: draftState.userPosition, name: `Team ${draftState.userPosition}`, isUser: true, picks: [] }}
-              availablePlayers={availablePlayers}
-              currentPick={currentPick}
-              isExpanded={isGuideExpanded}
-              onToggle={() => setIsGuideExpanded(!isGuideExpanded)}
-            />
           </div>
         </div>
       </div>

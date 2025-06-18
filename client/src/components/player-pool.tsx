@@ -73,15 +73,15 @@ export default function PlayerPool() {
   }
 
   return (
-    <Card className="sticky top-6">
-      <CardHeader>
-        <CardTitle>Available Players</CardTitle>
+    <div className="bg-gray-800 border border-gray-700 rounded-lg sticky top-6">
+      <div className="p-4 border-b border-gray-700">
+        <h3 className="text-lg font-bold text-white mb-3">Available Players</h3>
         <div className="space-y-3">
           <Input
             placeholder="Search players..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="text-sm"
+            className="bg-gray-700 border-gray-600 text-white placeholder-gray-400"
           />
           <div className="flex flex-wrap gap-1">
             {positions.map(position => (
@@ -90,22 +90,25 @@ export default function PlayerPool() {
                 variant={selectedPosition === position ? "default" : "outline"}
                 size="sm"
                 onClick={() => setSelectedPosition(position)}
-                className="text-xs"
+                className={`text-xs ${
+                  selectedPosition === position 
+                    ? 'bg-blue-600 text-white border-blue-600' 
+                    : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600'
+                }`}
               >
                 {position}
               </Button>
             ))}
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="max-h-96 overflow-y-auto">
-          {filteredPlayers.map(player => (
-            <div
-              key={player.id}
-              className={`player-card p-3 border-b border-border hover:bg-muted/50 cursor-pointer transition-colors ${
-                !isUserTurn ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+      </div>
+      <div className="max-h-96 overflow-y-auto">
+        {filteredPlayers.map(player => (
+          <div
+            key={player.id}
+            className={`player-card p-3 border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer transition-colors ${
+              !isUserTurn ? 'opacity-50 cursor-not-allowed' : ''
+            }`}
               onClick={() => handlePlayerSelect(player)}
             >
               <div className="flex items-center justify-between">
