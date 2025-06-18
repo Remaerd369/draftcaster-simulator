@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dice1 } from "lucide-react";
 import { useDraft } from "@/hooks/use-draft";
+import { useQuery } from "@tanstack/react-query";
 import { DRAFT_STRATEGY_FILTERS, WEEK_17_MATCHUPS } from "@/lib/draft-strategies";
 import TeamStackCards from "./team-stack-cards";
 
@@ -19,8 +20,15 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
   const [selectedMatchupStacks, setSelectedMatchupStacks] = useState<string[]>([]);
   const [selectedTeamStacks, setSelectedTeamStacks] = useState<string[]>([]);
   const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  const [customStacks, setCustomStacks] = useState<Array<{id: string, teamCode: string, playerIds: string[], players: any[]}>>([]);
   
   const { createDraftRoom } = useDraft();
+  
+  // Get player details for custom stacks
+  const { data: allPlayers = [] } = useQuery({
+    queryKey: ['/api/players'],
+    select: (data: any) => data || []
+  });
 
   const handleStart = async () => {
     try {
@@ -75,7 +83,23 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
   const handleCreateCustomStack = (teamCode: string, playerIds: string[]) => {
     // Create a custom stack identifier
     const customStackId = `${teamCode}_custom_${Date.now()}`;
+    
+    // Get player details from the current players data
+    const selectedPlayerObjects = allPlayers.filter((player: any) => 
+      playerIds.includes(player.id.toString())
+    );
+    
+    const newCustomStack = {
+      id: customStackId,
+      teamCode,
+      playerIds,
+      players: selectedPlayerObjects
+    };
+    
+    setCustomStacks(prev => [...prev, newCustomStack]);
     setSelectedTeamStacks(prev => [...prev, customStackId]);
+    
+    console.log('Custom stack created:', newCustomStack);
   };
 
   // Group strategies by category
@@ -237,6 +261,38 @@ export default function EnhancedDraftSetup({ onStart }: DraftSetupModalProps) {
             onPlayerToggle={handlePlayerToggle}
             onCreateCustomStack={handleCreateCustomStack}
           />
+          
+          {/* Display Created Custom Stacks */}
+          {customStacks.length > 0 && (
+            <div className="mt-6 pt-4 border-t">
+              <h4 className="font-semibold mb-3">Your Custom Stacks</h4>
+              <div className="space-y-3">
+                {customStacks.map((stack) => (
+                  <div key={stack.id} className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="font-medium text-green-800">
+                        {stack.teamCode} Custom Stack ({stack.players.length} players)
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setCustomStacks(prev => prev.filter(s => s.id !== stack.id));
+                          setSelectedTeamStacks(prev => prev.filter(id => id !== stack.id));
+                        }}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                    <div className="text-sm text-green-700">
+                      {stack.players.map(player => player.name).join(', ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
 
