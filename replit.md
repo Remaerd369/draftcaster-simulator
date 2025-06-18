@@ -121,3 +121,4 @@ This is a full-stack React and Express application that simulates fantasy footba
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Draft Setup: User prefers detailed setup page with strategy options, team stacks, and Week 17 matchup selections for comprehensive draft preparation.
