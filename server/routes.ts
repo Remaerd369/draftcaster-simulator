@@ -499,12 +499,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const players = await storage.getAllPlayers();
       console.log('📊 Retrieved players count:', players.length);
       
-      // Create teams array
+      // Create teams array - user gets specified position
       const teams = Array.from({ length: 12 }, (_, i) => ({
         id: i + 1,
-        name: i + 1 === draftPosition ? username : `Team ${i + 1}`,
+        name: i === draftPosition - 1 ? username : `Team ${i + 1}`,
         picks: [],
-        isUser: i + 1 === draftPosition
+        isUser: i === draftPosition - 1
       }));
       console.log('👥 Created teams array with user at position:', draftPosition);
 
@@ -566,10 +566,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     // Keep auto-drafting until it's user's turn or draft is complete
     while (currentPickIndex < 240) {
-      const currentTeamIndex = getTeamFromPickIndex(currentPickIndex);
+      const currentTeamIndex = getCurrentTeamIndex(currentPickIndex);
+      
+      console.log(`🔍 Pick ${currentPickIndex + 1}: team ${currentTeamIndex + 1}, user team ${userTeamIndex + 1}`);
       
       // If it's the user's turn, stop
-      if (currentTeamIndex === userTeamIndex + 1) break;
+      if (currentTeamIndex === userTeamIndex) {
+        console.log(`✅ User turn reached at pick ${currentPickIndex + 1}, team ${currentTeamIndex + 1}`);
+        break;
+      }
       
       // Get available players
       const allPlayers = await storage.getAllPlayers();
@@ -585,8 +590,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (availablePlayers.length === 0) break;
 
-      // Calculate team's needs
-      const teamPicks = room.picks.filter(p => p.team === currentTeamIndex);
+      // Calculate team's needs (currentTeamIndex is 0-based, but team IDs in picks are 1-based)
+      const teamPicks = room.picks.filter(p => p.team === currentTeamIndex + 1);
       const positionCounts = {
         QB: teamPicks.filter(p => p.position === 'QB').length,
         RB: teamPicks.filter(p => p.position === 'RB').length,
@@ -627,7 +632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Make the AI pick
-      await handleDraftPick(sessionId, selectedPlayer.id, `ai_team_${currentTeamIndex}`);
+      await handleDraftPick(sessionId, selectedPlayer.id, `ai_team_${currentTeamIndex + 1}`);
       
       // Update for next iteration
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
