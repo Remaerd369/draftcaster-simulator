@@ -174,27 +174,25 @@ export default function DraftRoom() {
               </div>
               
               <div className="mt-6 space-y-2">
-                {/* Draft Position Selection */}
-                {currentRoom.status === 'waiting' && !draftState.userPosition && (
-                  <div className="mb-3">
-                    <label className="text-sm text-gray-300 block mb-2">Select Draft Position:</label>
-                    <select 
-                      onChange={(e) => {
-                        const position = parseInt(e.target.value);
-                        setDraftState((prev: any) => ({ ...prev, userPosition: position }));
-                      }}
-                      className="w-full bg-gray-700 text-white border border-gray-600 rounded px-3 py-2"
-                      defaultValue=""
-                    >
-                      <option value="" disabled>Choose Position</option>
-                      {Array.from({ length: 12 }, (_, i) => (
-                        <option key={i + 1} value={i + 1}>
-                          Team {i + 1}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
+                {/* Draft Position Selection - ALWAYS VISIBLE FOR TESTING */}
+                <div className="mb-3">
+                  <label className="text-sm text-gray-300 block mb-2">🎯 Select Draft Position:</label>
+                  <select 
+                    onChange={(e) => {
+                      const position = parseInt(e.target.value);
+                      setDraftState((prev: any) => ({ ...prev, userPosition: position }));
+                    }}
+                    className="w-full bg-red-700 text-white border border-red-600 rounded px-3 py-2"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>Choose Position</option>
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        Team {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 <Button 
                   variant="outline" 
@@ -204,20 +202,18 @@ export default function DraftRoom() {
                   Queue
                 </Button>
                 
-                {/* Start Draft Button */}
-                {currentRoom.status === 'waiting' && draftState.userPosition && (
-                  <Button
-                    onClick={() => sendMessage({
-                      type: 'start_draft',
-                      roomCode: currentRoom.roomCode,
-                      userId: draftState.userId,
-                    })}
-                    className="w-full bg-green-600 hover:bg-green-700 text-white"
-                    size="sm"
-                  >
-                    Start Draft
-                  </Button>
-                )}
+                {/* Start Draft Button - ALWAYS VISIBLE FOR TESTING */}
+                <Button
+                  onClick={() => sendMessage({
+                    type: 'start_draft',
+                    roomCode: currentRoom.roomCode,
+                    userId: draftState.userId,
+                  })}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white"
+                  size="sm"
+                >
+                  🚀 START DRAFT
+                </Button>
                 
                 {/* Pause/Resume Button */}
                 {currentRoom.status === 'active' && (
