@@ -152,10 +152,8 @@ export default function MockDraftPage() {
 
   console.log('🎯 User turn check:', {
     totalPicks,
-    currentPickIndex,
-    teamPickingNowIndex,
+    nextPickNumber,
     teamPickingNow,
-    userTeamIndex: draftState?.userTeamIndex,
     userTeamNumber,
     isUserTurn,
     status: draftState?.status,
@@ -590,17 +588,19 @@ export default function MockDraftPage() {
                             {round}
                           </div>
                           
-                          {/* Draft slots for each team in snake order */}
-                          {Array.from({ length: 12 }, (_, positionIndex) => {
-                            // Calculate the actual pick number for this slot using snake logic
-                            const overallPickNumber = (round - 1) * 12 + positionIndex + 1;
-                            const teamNumber = getSnakeTeamIndex(overallPickNumber, 12);
-                            const teamIndex = teamNumber - 1; // Convert to 0-based
+                          {/* Draft slots - each slot represents a specific pick number in snake order */}
+                          {Array.from({ length: 12 }, (_, slotIndex) => {
+                            // Calculate the actual pick number for this slot
+                            const pickNumber = (round - 1) * 12 + slotIndex + 1;
+                            
+                            // Determine which team gets this pick using snake logic
+                            const teamForThisPick = getSnakeTeamIndex(pickNumber, 12);
+                            const teamIndex = teamForThisPick - 1; // Convert to 0-based for array access
                             
                             const team = draftState.teams[teamIndex];
-                            // Find pick by overall pick number from allPicks array
-                            const pick = draftState.allPicks?.find((p: any) => p.pick === overallPickNumber);
-                            const isCurrentPick = draftState.currentPick === overallPickNumber;
+                            // Find the actual pick made for this pick number
+                            const pick = draftState.allPicks?.find((p: any) => p.pick === pickNumber);
+                            const isCurrentPick = totalPicks + 1 === pickNumber && isUserTurn;
                             
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
@@ -615,7 +615,7 @@ export default function MockDraftPage() {
                             
                             return (
                               <div
-                                key={`${round}-${teamIndex}`}
+                                key={`round-${round}-pick-${pickNumber}`}
                                 className={`
                                   h-8 border rounded flex flex-col items-center justify-center text-xs p-1
                                   transition-all duration-200
@@ -636,12 +636,12 @@ export default function MockDraftPage() {
                                   <div className="text-center text-gray-400">
                                     {isCurrentPick ? (
                                       <div className="text-yellow-600 font-bold text-xs">
-                                        <div>#{overallPickNumber}</div>
+                                        <div>#{pickNumber}</div>
                                         <div>ON CLOCK</div>
                                       </div>
                                     ) : (
                                       <div className="text-xs">
-                                        #{overallPickNumber}
+                                        #{pickNumber}
                                       </div>
                                     )}
                                   </div>
