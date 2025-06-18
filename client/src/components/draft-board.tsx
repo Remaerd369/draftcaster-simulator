@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Pause, Lightbulb, CheckCircle, Info, Play } from "lucide-react";
 import PlayerPool from "./player-pool";
+import { DraftGuide } from "./draft-guide";
 import { useDraft } from "@/hooks/use-draft";
 import { useWebSocket } from "@/hooks/use-websocket";
 import type { DraftPick } from "@shared/schema";
