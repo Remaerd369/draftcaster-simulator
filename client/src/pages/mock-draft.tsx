@@ -631,10 +631,12 @@ export default function MockDraftPage() {
                             
                             return (
                               <div
+                                id={`pick-${pickNumber}`}
                                 key={`round-${round}-team-${teamNumber}-pick-${pickNumber}`}
                                 className={`
                                   h-16 border border-gray-300 text-xs p-1 overflow-hidden relative
-                                  ${isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
+                                  ${isCurrentPick && isUserTurn ? 'bg-red-200 border-red-500 border-2 animate-pulse' : 
+                                    isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
                                   ${team?.isUser ? 'border-blue-500 border-2' : ''}
                                 `}
                               >
