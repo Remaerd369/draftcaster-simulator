@@ -150,7 +150,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
-    const draftData = {
+    const [newDraft] = await db.insert(drafts).values([{
       userId: draft.userId,
       draftPosition: draft.draftPosition,
       status: draft.status || "active",
@@ -158,14 +158,13 @@ export class DatabaseStorage implements IStorage {
       matchupStacks: draft.matchupStacks || [],
       teamStacks: draft.teamStacks || [],
       picks: draft.picks || [],
+      teams: draft.teams || [],
       grade: draft.grade || null,
       currentRound: draft.currentRound || 1,
       currentPick: draft.currentPick || 1,
       currentTeam: draft.currentTeam || 1,
-      timeRemaining: draft.timeRemaining || 30
-    };
-    
-    const [newDraft] = await db.insert(drafts).values(draftData).returning();
+      timer: draft.timer || 30
+    }]).returning();
     return newDraft;
   }
 

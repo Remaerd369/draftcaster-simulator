@@ -105,7 +105,7 @@ export function DraftGuide({
     }
     
     // Week 17 stack opportunities
-    const w17Opportunities = [];
+    const w17Opportunities: any[] = [];
     userPlayers.forEach(pick => {
       const matchup = WEEK_17_MATCHUPS.find(m => m.teams.includes(pick.playerTeam));
       if (matchup) {

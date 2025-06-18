@@ -13,6 +13,7 @@ export default function DraftBoard() {
   const { draftState, currentRoom } = useDraft();
   const { sendMessage } = useWebSocket();
   const [isDraftPaused, setIsDraftPaused] = useState(false);
+  const [isGuideExpanded, setIsGuideExpanded] = useState(false);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
@@ -219,6 +220,18 @@ export default function DraftBoard() {
           </Card>
         </div>
       </div>
+
+      {/* Draft Guide */}
+      {currentRoom && (
+        <DraftGuide
+          draftPicks={currentRoom.picks || []}
+          userTeam={currentRoom.teams?.find(t => t.isUser) || { id: 1, name: "Your Team", isUser: true, picks: [] }}
+          availablePlayers={[]} // This would come from the player pool
+          currentPick={currentRoom.currentPick || 1}
+          isExpanded={isGuideExpanded}
+          onToggle={() => setIsGuideExpanded(!isGuideExpanded)}
+        />
+      )}
     </div>
   );
 }
