@@ -10,7 +10,8 @@ import { useDraft } from "@/hooks/use-draft";
 import { useWebSocket } from "@/hooks/use-websocket";
 
 export default function DraftRoom() {
-  const { currentRoom, draftState, sendMessage, setDraftState } = useDraft();
+  const draftHook = useDraft();
+  const { currentRoom, draftState, sendMessage, setDraftState } = draftHook;
   const [isDraftPaused, setIsDraftPaused] = useState(false);
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
 
@@ -180,7 +181,9 @@ export default function DraftRoom() {
                   <select 
                     onChange={(e) => {
                       const position = parseInt(e.target.value);
-                      setDraftState((prev: any) => ({ ...prev, userPosition: position }));
+                      if (setDraftState) {
+                        setDraftState((prev: any) => ({ ...prev, userPosition: position }));
+                      }
                     }}
                     className="w-full bg-orange-600 text-white border-4 border-pink-500 rounded px-3 py-2 text-lg"
                     defaultValue=""
