@@ -58,6 +58,8 @@ export function useDraft() {
     }
     return null;
   });
+  
+  const [roomKey, setRoomKey] = useState(0);
   const { addMessageHandler, removeMessageHandler, sendMessage } = useWebSocket();
   const queryClient = useQueryClient();
 
@@ -220,12 +222,12 @@ export function useDraft() {
               const newRoom = {
                 ...updatedRoom,
                 picks: [...(updatedRoom.picks || [])],
-                teams: updatedRoom.teams ? updatedRoom.teams.map(team => ({ ...team })) : [],
+                teams: updatedRoom.teams ? updatedRoom.teams.map((team: any) => ({ ...team })) : [],
                 _forceUpdate: Math.random() // Force re-render
               };
               
               setCurrentRoom(newRoom);
-              setRoomKey(prev => prev + 1);
+              setRoomKey((prev: number) => prev + 1);
             }
             
             localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
@@ -293,6 +295,7 @@ export function useDraft() {
   return {
     draftState,
     currentRoom,
+    roomKey,
     createDraftRoom,
     exportToCSV,
     isCreatingRoom: createRoomMutation.isPending,
