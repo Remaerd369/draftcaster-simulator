@@ -121,8 +121,8 @@ export function useDraft() {
         timeRemaining: 30,
         picks: [],
         teams: draftData.teams,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        createdAt: new Date(),
+        updatedAt: new Date()
       };
       
       setCurrentRoom(mockRoom);
@@ -196,7 +196,9 @@ export function useDraft() {
     }));
 
     console.log('📞 Calling createRoomMutation.mutateAsync');
-    return createRoomMutation.mutateAsync(params);
+    const result = await createRoomMutation.mutateAsync(params);
+    console.log('✅ createRoomMutation completed:', result);
+    return result;
   };
 
   const exportToCSV = () => {

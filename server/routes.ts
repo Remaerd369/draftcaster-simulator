@@ -448,6 +448,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new mock draft session
+  app.post("/api/draft/start", async (req, res) => {
+    console.log('🚀 /api/draft/start called with body:', req.body);
+    
+    try {
+      const { username, draftPosition, setupOptions } = req.body;
+      console.log('📋 Extracted params:', { username, draftPosition, setupOptions });
+      
+      if (!username || !draftPosition || draftPosition < 1 || draftPosition > 12) {
+        console.log('❌ Invalid parameters');
+        return res.status(400).json({ message: "Invalid username or draft position" });
+      }
+
+      const sessionId = generateRoomCode();
+      console.log('🎲 Generated sessionId:', sessionId);
+      
+      const players = await storage.getAllPlayers();
+      console.log('📊 Retrieved players count:', players.length);
+      
+      // Create teams array
+      const teams = Array.from({ length: 12 }, (_, i) => ({
+        id: i + 1,
+        name: i + 1 === draftPosition ? username : `Team ${i + 1}`,
+        picks: [],
+        isUser: i + 1 === draftPosition
+      }));
+      console.log('👥 Created teams array with user at position:', draftPosition);
+
+      const roomData = {
+        roomCode: sessionId,
+        status: 'active' as const,
+        currentRound: 1,
+        currentPick: 1,
+        currentTeam: 1,
+        timeRemaining: 30,
+        picks: [],
+        teams,
+      };
+      
+      console.log('💾 Creating draft room with data:', roomData);
+      const room = await storage.createDraftRoom(roomData);
+      console.log('✅ Draft room created:', room.id);
+      
+      // Auto-draft AI teams until it's the user's turn
+      console.log('🤖 Starting AI auto-drafting until user turn...');
+      await advanceToUserTurn(sessionId, draftPosition - 1);
+      console.log('✅ AI auto-drafting completed');
+      
+      // Get updated room state after AI drafting
+      const updatedRoom = await storage.getDraftRoomByCode(sessionId);
+      const availablePlayers = await getAvailablePlayersForRoom(sessionId);
+      console.log('📊 Final state - picks made:', updatedRoom?.picks.length, 'available players:', availablePlayers.length);
+
+      const response = {
+        sessionId,
+        teams: updatedRoom?.teams || teams,
+        playerPool: availablePlayers,
+        currentPick: updatedRoom?.picks.length || 0,
+        userTeamIndex: draftPosition - 1,
+        status: updatedRoom?.status || 'active',
+        setupOptions
+      };
+      
+      console.log('📤 Sending response with keys:', Object.keys(response));
+      res.json(response);
+    } catch (error) {
+      console.error('❌ Failed to start draft:', error);
+      res.status(500).json({ message: "Failed to start draft" });
+    }
+  });
+
   // Advanced AI drafting to move to user's turn
   async function advanceToUserTurn(sessionId: string, userTeamIndex: number) {
     const room = await storage.getDraftRoomByCode(sessionId);
