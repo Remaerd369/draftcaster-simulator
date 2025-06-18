@@ -59,8 +59,15 @@ const NFL_TEAMS = {
   'WAS': { name: 'Washington Commanders', color: 'bg-red-700' }
 } as const;
 
-export default function TeamStackCards({ selectedStacks, onStackToggle }: TeamStackCardsProps) {
+export default function TeamStackCards({ 
+  selectedStacks, 
+  onStackToggle, 
+  selectedPlayers = [], 
+  onPlayerToggle,
+  onCreateCustomStack 
+}: TeamStackCardsProps) {
   const [selectedTeam, setSelectedTeam] = useState<string | null>(null);
+  const [selectedTeamPlayers, setSelectedTeamPlayers] = useState<Record<string, string[]>>({});
 
   const { data: players = [] } = useQuery<Player[]>({
     queryKey: ['/api/players'],
@@ -73,8 +80,14 @@ export default function TeamStackCards({ selectedStacks, onStackToggle }: TeamSt
   const getPlayersByPosition = (teamCode: string, position: string) => {
     return getTeamPlayers(teamCode)
       .filter(player => player.position === position)
-      .sort((a, b) => a.adp - b.adp)
-      .slice(0, 5); // Top 5 players per position
+      .sort((a, b) => {
+        // Drafted players (ADP > 0) come first, sorted by ADP
+        if (a.adp > 0 && b.adp === 0) return -1;
+        if (a.adp === 0 && b.adp > 0) return 1;
+        if (a.adp > 0 && b.adp > 0) return a.adp - b.adp;
+        // Both undrafted, sort by name
+        return a.name.localeCompare(b.name);
+      });
   };
 
   const isStackSelected = (stackId: string) => {
@@ -83,6 +96,32 @@ export default function TeamStackCards({ selectedStacks, onStackToggle }: TeamSt
 
   const getStackId = (team: string, position: string) => {
     return `${team}_${position}`;
+  };
+
+  const handleTeamPlayerToggle = (teamCode: string, playerId: string) => {
+    setSelectedTeamPlayers(prev => {
+      const teamPlayers = prev[teamCode] || [];
+      const isSelected = teamPlayers.includes(playerId);
+      
+      return {
+        ...prev,
+        [teamCode]: isSelected 
+          ? teamPlayers.filter(id => id !== playerId)
+          : [...teamPlayers, playerId]
+      };
+    });
+  };
+  
+  const handleCreateStack = (teamCode: string) => {
+    const playerIds = selectedTeamPlayers[teamCode] || [];
+    if (playerIds.length > 0 && onCreateCustomStack) {
+      onCreateCustomStack(teamCode, playerIds);
+      // Clear selections for this team
+      setSelectedTeamPlayers(prev => ({
+        ...prev,
+        [teamCode]: []
+      }));
+    }
   };
 
   return (
@@ -161,6 +200,20 @@ export default function TeamStackCards({ selectedStacks, onStackToggle }: TeamSt
                 </TabsContent>
               ))}
             </Tabs>
+            
+            {/* Add Custom Stack Button */}
+            {selectedTeam && (selectedTeamPlayers[selectedTeam] || []).length > 0 && (
+              <div className="mt-4 pt-3 border-t">
+                <Button 
+                  onClick={() => handleCreateStack(selectedTeam)}
+                  className="w-full"
+                  size="sm"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Custom Stack ({(selectedTeamPlayers[selectedTeam] || []).length} players)
+                </Button>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
