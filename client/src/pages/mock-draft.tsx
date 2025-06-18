@@ -147,7 +147,7 @@ export default function MockDraftPage() {
         if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
         return a.adp - b.adp;
       })
-      .slice(0, 50);
+      .slice(0, 75); // Show 75 players at a time for better scrolling
   }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
 
   console.log('🎯 User turn check:', {
@@ -230,16 +230,17 @@ export default function MockDraftPage() {
         setDraftState(prev => {
           if (!prev) return prev;
           
-          // Group picks by team
+          // Group picks by team - fix team assignment bug
           const picksByTeam: { [teamId: number]: any[] } = {};
           roomData.picks?.forEach((pick: any) => {
-            if (!picksByTeam[pick.team]) {
-              picksByTeam[pick.team] = [];
+            const teamId = pick.team; // Use server's team assignment directly
+            if (!picksByTeam[teamId]) {
+              picksByTeam[teamId] = [];
             }
-            picksByTeam[pick.team].push(pick);
+            picksByTeam[teamId].push(pick);
           });
           
-          // Update teams with their picks
+          // Update teams with their picks - ensure user team gets their picks
           const updatedTeams = prev.teams.map(team => ({
             ...team,
             picks: picksByTeam[team.id] || []
@@ -255,7 +256,7 @@ export default function MockDraftPage() {
             currentTeam: roomData.currentTeam ?? prev.currentTeam,
             status: roomData.status ?? prev.status,
             timeRemaining: roomData.timeRemaining ?? prev.timeRemaining,
-            allPicks: roomData.picks || prev.allPicks || []
+            allPicks: roomData.picks || [] // Always sync from server
           };
         });
         

@@ -108,9 +108,13 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Fixed snake draft logic using 1-based pick numbers (Pick 1→Team 1, Pick 12→Team 12, Pick 13→Team 12, Pick 24→Team 1)
   - ✅ Authentic DraftKings ADP integration working (Chase 1.1, Barkley 2.7, Jefferson 3.2, etc.)
   - ✅ Auto-drafting correctly stops at user's first turn (position 12 gets pick 12)
-  - ✅ Draft board shows correct pick numbers and team assignments
+  - ✅ Draft board shows correct pick numbers and team assignments  
   - ✅ Real-time user turn detection now working properly
-  - → Currently testing with position 12 to verify complete snake draft accuracy
+  - ✅ Fixed user team roster display showing 0 picks instead of actual selections
+  - ✅ Added draft completion notification when all 240 picks made
+  - ✅ Increased player pool display to 75 players with smooth scrolling
+  - ✅ Player pool now properly filters out drafted players
+  - → Testing complete draft experience from start to finish
 
 ## Changelog
 

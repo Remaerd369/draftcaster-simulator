@@ -52,14 +52,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
     if (draftedIds.has(player.id)) return;
 
-    // Enforce correct team (snake logic)
-    const currentTeamIndex = getSnakeTeamIndex(room.picks.length);
-    const team = room.teams[currentTeamIndex];
+    // Enforce correct team (snake logic) - use 1-based pick number
+    const pickNumber = room.picks.length + 1; // 1-based pick number
+    const currentTeamNumber = getSnakeTeamIndex(pickNumber, 12); // Returns 1-12
+    const team = room.teams[currentTeamNumber - 1]; // Convert to 0-based index
 
     const pick: DraftPick = {
-      round: Math.floor(room.picks.length / NUM_TEAMS) + 1,
-      pick: room.picks.length + 1,
-      team: currentTeamIndex + 1,
+      round: Math.ceil(pickNumber / NUM_TEAMS),
+      pick: pickNumber,
+      team: currentTeamNumber,
       playerId: player.id,
       playerName: player.name,
       position: player.position,
