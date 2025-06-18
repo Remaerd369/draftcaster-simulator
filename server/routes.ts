@@ -48,6 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             break;
             
           case 'make_pick':
+            console.log('Received make_pick message:', message);
             await handleDraftPick(message.roomCode, message.playerId, message.userId);
             break;
             
@@ -78,10 +79,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   async function handleDraftPick(roomCode: string, playerId: number, userId: string) {
+    console.log('handleDraftPick called with:', { roomCode, playerId, userId });
+    
     const room = await storage.getDraftRoomByCode(roomCode);
     const player = await storage.getPlayerById(playerId);
     
-    if (!room || !player) return;
+    if (!room || !player) {
+      console.log('Room or player not found:', { room: !!room, player: !!player });
+      return;
+    }
+    
+    console.log('Room status:', room.status, 'Current team:', room.currentTeam);
     
     const pick: DraftPick = {
       round: room.currentRound,
@@ -97,6 +105,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const updatedPicks = [...room.picks, pick];
     const { nextRound, nextPick, nextTeam } = calculateNextPick(room.currentRound, room.currentPick, room.currentTeam);
     
+    console.log('Updating room with pick:', pick);
+    console.log('Next pick info:', { nextRound, nextPick, nextTeam });
+    
     await storage.updateDraftRoom(room.id, {
       picks: updatedPicks,
       currentRound: nextRound,
@@ -105,13 +116,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       timeRemaining: 30,
     });
     
-    // Broadcast to all clients in the room
+    // Broadcast updated room state to all clients
+    const updatedRoom = await storage.getDraftRoomByCode(roomCode);
     broadcastToRoom(roomCode, {
-      type: 'pick_made',
-      data: { pick, nextRound, nextPick, nextTeam, timeRemaining: 30 }
+      type: 'room_state',
+      ...updatedRoom
     });
     
-    // Reset timer
+    // Reset timer for next pick
     await startDraftTimer(roomCode);
   }
 

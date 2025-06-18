@@ -10,7 +10,7 @@ import { useDraft } from "@/hooks/use-draft";
 import { useWebSocket } from "@/hooks/use-websocket";
 
 export default function DraftRoom() {
-  const { currentRoom, draftState } = useDraft();
+  const { currentRoom, draftState, setDraftState } = useDraft();
   const { sendMessage } = useWebSocket();
   const [isDraftPaused, setIsDraftPaused] = useState(false);
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
@@ -134,7 +134,24 @@ export default function DraftRoom() {
           </div>
           
           <div className="mt-3 flex items-center justify-center gap-4">
-            {currentRoom.status === 'waiting' && (
+            {currentRoom.status === 'waiting' && !draftState.userPosition && (
+              <div className="flex items-center gap-4">
+                <span className="text-white">Select Your Draft Position:</span>
+                <select 
+                  onChange={(e) => setDraftState(prev => ({ ...prev, userPosition: parseInt(e.target.value) }))}
+                  className="bg-gray-700 text-white border border-gray-600 rounded px-3 py-1"
+                  defaultValue=""
+                >
+                  <option value="" disabled>Choose Position</option>
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <option key={i + 1} value={i + 1}>
+                      Team {i + 1}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {currentRoom.status === 'waiting' && draftState.userPosition && (
               <Button
                 onClick={() => sendMessage({
                   type: 'start_draft',
@@ -143,12 +160,17 @@ export default function DraftRoom() {
                 })}
                 className="bg-green-600 hover:bg-green-700 text-white px-6 py-2"
               >
-                Start Draft
+                Start Draft (You are Team {draftState.userPosition})
               </Button>
             )}
             {currentRoom.status === 'active' && currentRoom.picks.length > 0 && (
               <div className="text-sm text-gray-400">
                 Last Pick: {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
+              </div>
+            )}
+            {currentRoom.status === 'active' && draftState.userPosition && (
+              <div className="text-sm text-gray-300">
+                You are Team {draftState.userPosition} • {currentRoom.currentTeam === draftState.userPosition ? 'YOUR TURN!' : `Team ${currentRoom.currentTeam} is picking`}
               </div>
             )}
           </div>
