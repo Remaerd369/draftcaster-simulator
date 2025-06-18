@@ -146,7 +146,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ...updatedRoom
     });
     
-    // No automatic progression here - let the API endpoints handle advancement
+    // Check turn after pick is made
+    const currentTeamIndex = getCurrentTeamIndex(updatedRoom?.currentPick || 0);
+    const currentTeam = updatedRoom?.teams?.[currentTeamIndex];
+    
+    console.log(`🎯 After pick - Current pick ${updatedRoom?.currentPick}, team ${currentTeamIndex + 1}, isUser: ${currentTeam?.isUser}`);
+    
+    if (currentTeam?.isUser && updatedRoom?.status === 'active') {
+      console.log(`⏸️ USER TURN - Starting 30s timer for pick ${updatedRoom.currentPick + 1}`);
+      // Update room with timer and broadcast user turn
+      await storage.updateDraftRoom(updatedRoom.id, {
+        timeRemaining: 30
+      });
+      broadcastToRoom(roomCode, {
+        type: 'user_turn',
+        timeRemaining: 30,
+        currentPick: updatedRoom.currentPick
+      });
+    } else if (currentTeam && !currentTeam.isUser && updatedRoom?.status === 'active') {
+      console.log(`🤖 AI TURN - Continuing AI drafting for pick ${updatedRoom.currentPick + 1}`);
+      setTimeout(() => {
+        handleAIDrafting(roomCode);
+      }, 500);
+    }
   }
 
   // Snake draft logic based on pick index (0-239)
@@ -548,7 +570,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('📤 Sending response with keys:', Object.keys(response));
       res.json(response);
       
-      // Don't auto-start AI drafting here - let the advanceToUserTurn handle it
+      // Start advancing to user's turn
+      advanceToUserTurn(sessionId, setupOptions.draftPosition - 1);
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });
@@ -576,6 +599,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           currentPick: currentPickIndex,
           timeRemaining: 30
         });
+        
+        // Start the 30-second timer for user
+        startDraftTimer(sessionId);
         return; // STOP HERE - User needs to pick
       }
       

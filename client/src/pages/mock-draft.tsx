@@ -27,6 +27,7 @@ interface DraftState {
   userTeamIndex: number;
   status: string;
   currentTeam: number;
+  timeRemaining?: number;
   setupOptions?: DraftSetupOptions;
 }
 
