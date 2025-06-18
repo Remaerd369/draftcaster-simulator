@@ -30,6 +30,14 @@ export default function PlayerPool() {
       player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       player.team.toLowerCase().includes(searchTerm.toLowerCase())
     )
+    .sort((a, b) => {
+      // Drafted players (ADP > 0) come first, sorted by ADP
+      if (a.adp > 0 && b.adp === 0) return -1;
+      if (a.adp === 0 && b.adp > 0) return 1;
+      if (a.adp > 0 && b.adp > 0) return a.adp - b.adp;
+      // Both undrafted, sort by name
+      return a.name.localeCompare(b.name);
+    })
     .slice(0, 50); // Limit to top 50 for performance
 
   const handlePlayerSelect = (player: Player) => {

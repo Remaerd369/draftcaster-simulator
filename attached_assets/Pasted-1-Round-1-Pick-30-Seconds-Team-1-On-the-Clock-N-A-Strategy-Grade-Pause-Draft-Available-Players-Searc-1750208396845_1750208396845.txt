@@ -1,0 +1,222 @@
+1
+Round
+1
+Pick
+30
+Seconds
+Team 1
+On the Clock
+N/A
+Strategy Grade
+Pause Draft
+Available Players
+Search players...
+ALL
+QB
+RB
+WR
+TE
+Jack Plummer
+QB - CAR
+ADP: 0
+Tier 0
+Cam Grandy
+TE - CIN
+ADP: 0
+Tier 1
+Chris Conley
+WR - FA
+ADP: 0
+Tier 1
+Julius Chestnut
+RB - TEN
+ADP: 0
+Tier 1
+Charlie Woerner
+TE - ATL
+ADP: 0
+Tier 1
+Chris Manhertz
+TE - NYG
+ADP: 0
+Tier 1
+Tyrion Davis-Price
+RB - TEN
+ADP: 0
+Tier 1
+Will Mallory
+TE - IND
+ADP: 0
+Tier 1
+Davis Allen
+TE - LAR
+ADP: 0
+Tier 1
+Travis Homer
+RB - CHI
+ADP: 0
+Tier 1
+Mason Kinsey
+WR - TEN
+ADP: 0
+Tier 1
+Aaron Shampklin
+RB - FA
+ADP: 0
+Tier 1
+Raheem Blackshear
+RB - CAR
+ADP: 0
+Tier 1
+Jody Fortson
+TE - FA
+ADP: 0
+Tier 1
+Dallin Holker
+TE - NO
+ADP: 0
+Tier 1
+Anthony Gould
+WR - IND
+ADP: 0
+Tier 1
+Ihmir Smith-Marsette
+WR - NYG
+ADP: 0
+Tier 1
+Myles Gaskin
+RB - FA
+ADP: 0
+Tier 1
+Brycen Tremayne
+WR - CAR
+ADP: 0
+Tier 1
+Isaiah Williams
+WR - CIN
+ADP: 0
+Tier 1
+David Martin-Robinson
+TE - TEN
+ADP: 0
+Tier 1
+Geoff Swaim
+TE - FA
+ADP: 0
+Tier 1
+Feleipe Franks
+TE - ATL
+ADP: 0
+Tier 1
+Tyler Scott
+WR - CHI
+ADP: 0
+Tier 1
+Josh Johnson
+QB - WAS
+ADP: 0
+Tier 1
+Ross Dwelley
+TE - SF
+ADP: 0
+Tier 1
+Marcedes Lewis
+TE - FA
+ADP: 0
+Tier 1
+Joshua Kelley
+RB - FA
+ADP: 0
+Tier 1
+Darrynton Evans
+RB - BUF
+ADP: 0
+Tier 1
+Reggie Gilliam
+RB - BUF
+ADP: 0
+Tier 1
+Sam Ehlinger
+QB - DEN
+ADP: 0
+Tier 1
+Brett Rypien
+QB - MIN
+ADP: 0
+Tier 1
+Shane Buechele
+QB - BUF
+ADP: 0
+Tier 1
+Kedon Slovis
+QB - HOU
+ADP: 0
+Tier 1
+Jaren Hall
+QB - FA
+ADP: 0
+Tier 1
+Jake Fromm
+QB - FA
+ADP: 0
+Tier 1
+Sam Hartman
+QB - WAS
+ADP: 0
+Tier 1
+Adrian Martinez
+QB - NYJ
+ADP: 0
+Tier 1
+Trevor Siemian
+QB - FA
+ADP: 0
+Tier 1
+Luis Perez
+QB - FA
+ADP: 0
+Tier 1
+Trace McSorley
+QB - FA
+ADP: 0
+Tier 1
+Logan Woodside
+QB - CIN
+ADP: 0
+Tier 1
+Dresser Winn
+QB - FA
+ADP: 0
+Tier 1
+Nate Sudfeld
+QB - FA
+ADP: 0
+Tier 1
+Jake Luton
+QB - FA
+ADP: 0
+Tier 1
+Zack Annexstad
+QB - FA
+ADP: 0
+Tier 1
+Devin Leary
+QB - BAL
+ADP: 0
+Tier 1
+Tanner Mordecai
+QB - SF
+ADP: 0
+Tier 1
+Donovan Smith
+QB - FA
+ADP: 0
+Tier 1
+Max Brosmer
+QB - MIN
+ADP: 0
+Tier 1
+Draft Board
+Strategy Recommendations
+Consider RB here to maintain positional balance
+Next KC stack player: Xavier Worthy (ADP 4.2)
