@@ -4,6 +4,8 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertDraftSchema, insertPlayerSchema, type DraftPick, type DraftTeam } from "@shared/schema";
 import { z } from "zod";
+import { loadPlayersFromCSV } from './csv-parser';
+import path from 'path';
 
 interface WebSocketClient extends WebSocket {
   roomCode?: string;

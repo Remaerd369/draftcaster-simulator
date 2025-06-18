@@ -89,7 +89,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
-    const [newDraft] = await db.insert(drafts).values(draft).returning();
+    const draftData = {
+      userId: draft.userId,
+      draftPosition: draft.draftPosition,
+      status: draft.status || "active",
+      strategies: draft.strategies || [],
+      matchupStacks: draft.matchupStacks || [],
+      teamStacks: draft.teamStacks || [],
+      picks: draft.picks || [],
+      grade: draft.grade || null,
+      currentRound: draft.currentRound || 1,
+      currentPick: draft.currentPick || 1,
+      currentTeam: draft.currentTeam || 1,
+      timeRemaining: draft.timeRemaining || 30
+    };
+    
+    const [newDraft] = await db.insert(drafts).values(draftData).returning();
     return newDraft;
   }
 
@@ -104,9 +119,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateDraft(id: number, data: Partial<InsertDraft>): Promise<Draft | undefined> {
+    const updateData: any = { ...data, updatedAt: new Date() };
+    
+    // Ensure arrays are properly formatted
+    if (data.strategies) updateData.strategies = Array.isArray(data.strategies) ? data.strategies : [];
+    if (data.matchupStacks) updateData.matchupStacks = Array.isArray(data.matchupStacks) ? data.matchupStacks : [];
+    if (data.teamStacks) updateData.teamStacks = Array.isArray(data.teamStacks) ? data.teamStacks : [];
+    if (data.picks) updateData.picks = Array.isArray(data.picks) ? data.picks : [];
+    
     const [updatedDraft] = await db
       .update(drafts)
-      .set({ ...data, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(drafts.id, id))
       .returning();
     return updatedDraft || undefined;
@@ -114,11 +137,15 @@ export class DatabaseStorage implements IStorage {
 
   async deleteDraft(id: number): Promise<boolean> {
     const result = await db.delete(drafts).where(eq(drafts.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount || 0) > 0;
   }
 
   async createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom> {
-    const [newRoom] = await db.insert(draftRooms).values(room).returning();
+    const [newRoom] = await db.insert(draftRooms).values({
+      ...room,
+      picks: room.picks || [],
+      teams: room.teams || []
+    }).returning();
     return newRoom;
   }
 
