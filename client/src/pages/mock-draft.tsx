@@ -111,7 +111,8 @@ export default function MockDraftPage() {
     teamPicking: draftState ? getTeamPicking(draftState.currentPick) : null,
     userTeamIndex: draftState?.userTeamIndex,
     isUserTurn,
-    status: draftState?.status
+    status: draftState?.status,
+    timeRemaining: draftState?.timeRemaining
   });
 
   // --- Draft controls ---
@@ -479,9 +480,16 @@ export default function MockDraftPage() {
           </div>
           <div className="flex items-center gap-2">
             {isUserTurn && (
-              <Badge variant="default" className="bg-green-600">
-                YOUR TURN!
-              </Badge>
+              <div className="flex items-center gap-2">
+                <Badge variant="default" className="bg-green-600 animate-pulse">
+                  YOUR TURN!
+                </Badge>
+                {draftState.timeRemaining && (
+                  <Badge variant="outline" className="bg-yellow-100 text-yellow-800">
+                    {draftState.timeRemaining}s
+                  </Badge>
+                )}
+              </div>
             )}
             <Button variant="outline" size="sm" onClick={handleExport}>
               <Download className="w-4 h-4 mr-2" />
@@ -580,7 +588,7 @@ export default function MockDraftPage() {
                             
                             return (
                               <div
-                                key={`${round}-${actualTeamIndex}`}
+                                key={`${round}-${teamIndex}`}
                                 className={`
                                   h-8 border rounded flex flex-col items-center justify-center text-xs p-1
                                   transition-all duration-200

@@ -548,11 +548,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('📤 Sending response with keys:', Object.keys(response));
       res.json(response);
       
-      // Continue AI drafting after user's turn
-      setTimeout(() => {
-        console.log('🤖 Starting continued AI drafting for room:', sessionId);
-        handleAIDrafting(sessionId);
-      }, 2000);
+      // Don't auto-start AI drafting here - let the advanceToUserTurn handle it
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });
@@ -572,10 +568,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`🔍 Pick ${currentPickIndex + 1}: team ${currentTeamIndex + 1}, user team ${userTeamIndex + 1}`);
       
-      // If it's the user's turn, stop
+      // If it's the user's turn, stop and start timer
       if (currentTeamIndex === userTeamIndex) {
-        console.log(`✅ User turn reached at pick ${currentPickIndex + 1}, team ${currentTeamIndex + 1}`);
-        break;
+        console.log(`⏸️ USER TURN reached at pick ${currentPickIndex + 1}, team ${currentTeamIndex + 1} - STOPPING AI`);
+        // Update the room to indicate user's turn with timer
+        await storage.updateDraftRoom(room.id, {
+          currentPick: currentPickIndex,
+          timeRemaining: 30
+        });
+        return; // STOP HERE - User needs to pick
       }
       
       // Get available players
