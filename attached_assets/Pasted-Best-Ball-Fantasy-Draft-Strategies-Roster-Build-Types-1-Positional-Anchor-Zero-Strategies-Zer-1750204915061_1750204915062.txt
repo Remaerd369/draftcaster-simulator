@@ -1,0 +1,85 @@
+Best Ball/Fantasy Draft Strategies – Roster Build Types
+
+1. Positional Anchor/Zero Strategies
+	•	Zero RB — RBs faded, heavy WRs early
+	•	Hero RB / Anchor RB — one RB early, then mostly WR/TE/QB
+	•	Dual/Double Hero RB — two RBs early, then wait
+	•	Zero WR — WRs faded, heavy RB/TE/QB early
+	•	Zero TE — TE faded until late rounds
+	•	Hero WR — one WR early, then heavy RB/TE
+	•	Zero QB — QB(s) only late
+
+2. Modified/“Bimodal” Strategies
+	•	Bimodal RB — two RBs in first 3 rounds, then WRs
+	•	Hyperfragile — three RBs in first 5 rounds, then stop at 3–4 RBs
+	•	Modified Zero RB — first RB in Rounds 4–6
+
+3. Balanced/Classic Strategies
+	•	Balanced — mix positions in early rounds, no heavy fades
+	•	Robust RB — 3+ RBs in first 5 rounds
+	•	Robust WR — 3+ WRs in first 5 rounds
+
+4. Elite Stacking Structures
+	•	Elite QB Stack — Elite QB stacked with top WR/TE (e.g., Mahomes+Kelce)
+	•	Double Stack — QB with two WRs/TEs from same team
+	•	Bring Back Stack — Stack QB + two WR/TE plus opponent WR/TE from playoff week
+	•	Super Stack — Stack QB with three or more pass-catchers (WR/TE)
+	•	Game Stack — Target both sides of a high-scoring NFL matchup
+	•	Naked QB — QB with no pass-catchers from same team
+
+5. Late Round/Quantity Builds
+	•	Three QB — 3 QBs on roster (late round, typically only in 20-round BBM)
+	•	Three TE — 3 TEs (late round or by necessity)
+	•	Onslaught — 4+ players from one team (often from KC, SF, etc.)
+
+6. Fragile/Quantity at Position
+	•	Fragile RB — 3 RBs total, spend big at RB early, then none late
+	•	Quantity RB — 6–7 RBs, mostly late round
+	•	Fragile WR — 5 WRs, all early picks, then done
+
+7. Advanced/Tournament Approaches
+	•	Elite TE — Spend up on Kelce/Andrews/Pitts/etc. (single elite tight end, then late)
+	•	Double Elite TE — Two TEs early (rare)
+	•	Elite QB — Spend on Hurts/Allen/Mahomes, then wait at QB
+	•	Double Elite QB — Two QBs in top 7 rounds (rare)
+
+8. Late-Round Only Strategies
+	•	Bulldozer — Pure value (best ADP vs rank) every round, no structure
+	•	Upside-Only — Prioritize rookies, suspended, “uncertain role” guys
+	•	Uncorrelated — No stacks, just value
+
+⸻
+
+Roster Construction Shorthand
+
+These are “constructions” detected by most BB tools:
+	•	2QB / 2–3QB — How many QBs taken
+	•	5RB / 4–7RB — Number of RBs
+	•	8WR / 7–9WR — Number of WRs
+	•	2–3TE — Number of TEs
+	•	“Hyperfragile” — 2–3 RBs early, then 7–8 WRs, 2–3 QBs, 2–3 TEs, etc.
+
+Examples:
+	•	2QB-5RB-9WR-2TE
+	•	3QB-4RB-8WR-3TE
+
+⸻
+
+Other Labels
+	•	Autodraft — Bot-drafted or absent user
+	•	Stack-Heavy — Multiple teams “double stack”
+	•	“Naked QB” — QB not stacked with own pass-catcher
+	•	“Onslaught” — 4+ from one NFL offense
+
+⸻
+
+Useful for Your Tracker
+
+When you parse a draft, assign these strategy tags:
+	•	Zero RB, Hero RB, Hyperfragile, Robust RB, Balanced
+	•	Double Stack, Game Stack, Super Stack
+	•	2QB-6RB-8WR-2TE (construction shorthand)
+	•	Elite QB, Late Round QB, Elite TE
+	•	Uncorrelated or Bulldozer
+
+If you want code that auto-detects these strategies by roster shape and draft sequence, let me know and I’ll provide logic/pseudocode.

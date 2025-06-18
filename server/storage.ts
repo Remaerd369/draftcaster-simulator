@@ -28,39 +28,100 @@ export class DatabaseStorage implements IStorage {
   }
 
   private async initializeDefaultPlayers() {
-    const defaultPlayers: InsertPlayer[] = [
-      { name: "Christian McCaffrey", position: "RB", team: "SF", adp: 1.2, tier: 1 },
-      { name: "Tyreek Hill", position: "WR", team: "MIA", adp: 1.8, tier: 1 },
-      { name: "Josh Allen", position: "QB", team: "BUF", adp: 2.1, tier: 1 },
-      { name: "Cooper Kupp", position: "WR", team: "LAR", adp: 2.3, tier: 1 },
-      { name: "Jonathan Taylor", position: "RB", team: "IND", adp: 2.5, tier: 1 },
-      { name: "Davante Adams", position: "WR", team: "LV", adp: 2.7, tier: 1 },
-      { name: "Derrick Henry", position: "RB", team: "TEN", adp: 2.9, tier: 1 },
-      { name: "Stefon Diggs", position: "WR", team: "BUF", adp: 3.1, tier: 1 },
-      { name: "Austin Ekeler", position: "RB", team: "LAC", adp: 3.3, tier: 1 },
-      { name: "Travis Kelce", position: "TE", team: "KC", adp: 3.5, tier: 1 },
-      { name: "Patrick Mahomes", position: "QB", team: "KC", adp: 3.7, tier: 1 },
-      { name: "DeAndre Hopkins", position: "WR", team: "ARI", adp: 3.9, tier: 1 },
-      { name: "Saquon Barkley", position: "RB", team: "NYG", adp: 4.1, tier: 1 },
-      { name: "Xavier Worthy", position: "WR", team: "KC", adp: 4.2, tier: 2 },
-      { name: "Isiah Pacheco", position: "RB", team: "KC", adp: 4.5, tier: 2 },
-      { name: "James Cook", position: "RB", team: "BUF", adp: 4.7, tier: 2 },
-      { name: "Dalton Kincaid", position: "TE", team: "BUF", adp: 4.9, tier: 2 },
-      { name: "Tua Tagovailoa", position: "QB", team: "MIA", adp: 5.1, tier: 2 },
-      { name: "De'Von Achane", position: "RB", team: "MIA", adp: 5.3, tier: 2 },
-      { name: "Mike Gesicki", position: "TE", team: "MIA", adp: 5.5, tier: 2 },
-    ];
-
     try {
       // Check if players already exist
       const existingPlayers = await db.select().from(players).limit(1);
       if (existingPlayers.length === 0) {
-        // Insert default players if none exist
-        await db.insert(players).values(defaultPlayers);
+        // Load real ADP data from CSV
+        await this.loadPlayersFromCSV();
       }
     } catch (error) {
-      console.error('Error initializing default players:', error);
+      console.error('Error initializing players:', error);
     }
+  }
+
+  private async loadPlayersFromCSV() {
+    try {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      const csvPath = path.join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (3)_1750204631865.csv');
+      const csvContent = fs.readFileSync(csvPath, 'utf-8');
+      const lines = csvContent.split('\n');
+      
+      // Skip header row and filter valid data lines
+      const dataLines = lines.slice(1).filter(line => {
+        const trimmed = line.trim();
+        return trimmed && !trimmed.startsWith('ID,Name') && trimmed.length > 10;
+      });
+      
+      const playersData: InsertPlayer[] = [];
+      
+      for (const line of dataLines) {
+        const columns = line.split(',');
+        if (columns.length < 5) continue;
+        
+        const [id, name, position, adp, team] = columns.map(field => field.trim());
+        
+        // Skip lines without proper data or free agents
+        if (!id || !name || !position || !team || team === 'FA' || team === '' || !adp) continue;
+        
+        const playerData: InsertPlayer = {
+          name: name.replace(/"/g, ''), // Remove quotes
+          position,
+          team,
+          adp: parseFloat(adp) || 999,
+          tier: this.calculateTier(parseFloat(adp) || 999)
+        };
+        
+        playersData.push(playerData);
+      }
+      
+      console.log(`Loading ${playersData.length} players from CSV`);
+      
+      // Insert in batches to avoid query limits
+      const batchSize = 50;
+      for (let i = 0; i < playersData.length; i += batchSize) {
+        const batch = playersData.slice(i, i + batchSize);
+        await db.insert(players).values(batch);
+      }
+      
+      console.log(`Successfully loaded ${playersData.length} players from CSV`);
+    } catch (error) {
+      console.error('Error loading players from CSV:', error);
+      // Fall back to basic data if CSV loading fails
+      await this.loadFallbackPlayers();
+    }
+  }
+
+  private calculateTier(adp: number): number {
+    if (adp <= 24) return 1;      // Top 2 rounds
+    if (adp <= 48) return 2;      // Rounds 3-4
+    if (adp <= 72) return 3;      // Rounds 5-6
+    if (adp <= 96) return 4;      // Rounds 7-8
+    if (adp <= 120) return 5;     // Rounds 9-10
+    if (adp <= 144) return 6;     // Rounds 11-12
+    if (adp <= 168) return 7;     // Rounds 13-14
+    if (adp <= 192) return 8;     // Rounds 15-16
+    if (adp <= 216) return 9;     // Rounds 17-18
+    return 10;                    // Rounds 19-20+
+  }
+
+  private async loadFallbackPlayers() {
+    const fallbackPlayers: InsertPlayer[] = [
+      { name: "Ja'Marr Chase", position: "WR", team: "CIN", adp: 1.1, tier: 1 },
+      { name: "Saquon Barkley", position: "RB", team: "PHI", adp: 2.7, tier: 1 },
+      { name: "Justin Jefferson", position: "WR", team: "MIN", adp: 3.2, tier: 1 },
+      { name: "Bijan Robinson", position: "RB", team: "ATL", adp: 3.9, tier: 1 },
+      { name: "Jahmyr Gibbs", position: "RB", team: "DET", adp: 5.4, tier: 1 },
+      { name: "CeeDee Lamb", position: "WR", team: "DAL", adp: 5.6, tier: 1 },
+      { name: "Malik Nabers", position: "WR", team: "NYG", adp: 11.1, tier: 2 },
+      { name: "Amon-Ra St. Brown", position: "WR", team: "DET", adp: 10.6, tier: 2 },
+      { name: "Josh Allen", position: "QB", team: "BUF", adp: 27.1, tier: 3 },
+      { name: "Lamar Jackson", position: "QB", team: "BAL", adp: 29.9, tier: 3 }
+    ];
+    
+    await db.insert(players).values(fallbackPlayers);
   }
 
   async getAllPlayers(): Promise<Player[]> {
