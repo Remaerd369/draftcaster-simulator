@@ -30,6 +30,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return getSnakeTeamIndex(pickIndex) + 1; // 1-based team number
   }
 
+  function getSnakeTeamIndex(pickIndex: number): number {
+    const round = Math.floor(pickIndex / 12);
+    const position = pickIndex % 12;
+    
+    if (round % 2 === 0) {
+      // Even rounds (0,2,4...): picks go 1-12 (teams 0-11)
+      return position;
+    } else {
+      // Odd rounds (1,3,5...): picks go 12-1 (teams 11-0)
+      return 11 - position;
+    }
+  }
+
   function getCurrentPickTeam(room: any): number {
     return getSnakeTeamIndex(room.picks.length);
   }
@@ -174,10 +187,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         teams,
       };
       const room = await storage.createDraftRoom(roomData);
-      // Auto-draft until user's turn using correct snake logic
+      // Auto-draft until it's the user's first turn (position 12 = pick 12)
       const playerPool = await storage.getAllPlayers();
-      const userTeamIndex = draftPosition - 1; // Convert to 0-based
+      const userTeamIndex = draftPosition - 1; // Convert to 0-based (position 12 = index 11)
       
+      console.log(`🎯 User is at position ${draftPosition}, will stop at their first turn`);
+      
+      // Auto-draft until we reach user's first turn
       let pickIndex = 0;
       while (pickIndex < TOTAL_PICKS) {
         const currentTeamIndex = getSnakeTeamIndex(pickIndex);
@@ -190,7 +206,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const currentRoom = await storage.getDraftRoomByCode(sessionId);
         const draftedIds = new Set(currentRoom?.picks.map((p: any) => p.playerId) || []);
-        const availablePlayers = playerPool.filter(p => !draftedIds.has(p.id));
+        const availablePlayers = playerPool.filter((p: any) => !draftedIds.has(p.id));
         if (!availablePlayers.length) break;
         
         // Best available by ADP
@@ -200,6 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return a.adp - b.adp;
         });
         
+        console.log(`🤖 Auto-drafting pick ${pickIndex + 1} for Team ${currentTeamIndex + 1}: ${availablePlayers[0].name}`);
         await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
         pickIndex++;
       }
