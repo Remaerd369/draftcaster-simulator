@@ -267,129 +267,182 @@ export default function MockDraftPage() {
     }).slice(0, 50);
   }, [draftState, searchTerm, selectedPosition]);
 
-  // --- Setup form ---
+  // --- Enhanced Setup form ---
   if (!draftState || showSetup) {
     return (
-      <div className="min-h-screen bg-background p-4">
-        <div className="max-w-4xl mx-auto">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
-                Mock Draft Setup
-              </CardTitle>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 mb-4">Mock Draft Simulator Pro</h1>
+            <p className="text-xl text-gray-600">Professional Fantasy Football Draft Simulator</p>
+          </div>
+
+          <Card className="bg-white shadow-xl border-0">
+            <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">
+              <CardTitle className="text-2xl font-bold text-center">Enhanced Draft Setup</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Username</label>
-                  <Input
-                    value={username}
-                    onChange={e => setUsername(e.target.value)}
-                    placeholder="Enter your name"
-                  />
+            <CardContent className="p-8">
+              <div className="space-y-8">
+                {/* Draft Position */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Draft Position (1-12)
+                    </label>
+                    <select
+                      value={setupOptions.draftPosition}
+                      onChange={(e) => setSetupOptions(prev => ({ ...prev, draftPosition: parseInt(e.target.value) }))}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      {Array.from({ length: 12 }, (_, i) => (
+                        <option key={i + 1} value={i + 1}>
+                          Position {i + 1} {i + 1 <= 3 ? '(Early)' : i + 1 <= 9 ? '(Middle)' : '(Late)'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
+
+                {/* Draft Strategies */}
                 <div>
-                  <label className="block text-sm font-medium mb-2">Draft Position</label>
-                  <select
-                    value={setupOptions.draftPosition}
-                    onChange={e =>
-                      setSetupOptions(prev => ({
-                        ...prev,
-                        draftPosition: Number(e.target.value)
-                      }))
-                    }
-                    className="w-full p-2 border rounded"
-                  >
-                    {Array.from({ length: 12 }, (_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        {i + 1} - {i === 0
-                          ? "1st Pick"
-                          : i === 11
-                            ? "12th Pick"
-                            : `${i + 1}${i === 1 ? "nd" : i === 2 ? "rd" : "th"} Pick`
-                        }
-                      </option>
+                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                    Draft Strategies (Select Multiple)
+                  </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[
+                      { id: 'zero-rb', name: 'Zero RB', description: 'Wait on RBs, prioritize WR/TE early' },
+                      { id: 'anchor-rb', name: 'Anchor RB', description: 'Secure elite RB early, then diversify' },
+                      { id: 'rb-heavy', name: 'RB Heavy', description: 'Load up on RBs in early rounds' },
+                      { id: 'wr-heavy', name: 'WR Heavy', description: 'Prioritize wide receivers early' },
+                      { id: 'balanced', name: 'Balanced', description: 'Even distribution across positions' },
+                      { id: 'late-qb', name: 'Late QB', description: 'Wait until later rounds for QB' }
+                    ].map((strategy) => (
+                      <div key={strategy.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                        <label className="flex items-start space-x-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={setupOptions.enabledStrategies.includes(strategy.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: [...prev.enabledStrategies, strategy.id]
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
+                                }));
+                              }
+                            }}
+                            className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          />
+                          <div>
+                            <div className="font-medium text-gray-900">{strategy.name}</div>
+                            <div className="text-sm text-gray-500">{strategy.description}</div>
+                          </div>
+                        </label>
+                      </div>
                     ))}
-                  </select>
+                  </div>
                 </div>
-              </div>
-              {/* Draft Strategies */}
-              <div>
-                <label className="block text-sm font-medium mb-3">Draft Strategies</label>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                  {AVAILABLE_STRATEGIES.map(strategy => (
-                    <div key={strategy} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={strategy}
-                        checked={setupOptions.enabledStrategies.includes(strategy)}
-                        onCheckedChange={checked => {
-                          setSetupOptions(prev => ({
-                            ...prev,
-                            enabledStrategies: checked
-                              ? [...prev.enabledStrategies, strategy]
-                              : prev.enabledStrategies.filter(s => s !== strategy)
-                          }));
+
+                {/* Team Stacks */}
+                <div>
+                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                    Team Stacks
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    {['BUF', 'CIN', 'DET', 'DAL', 'KC', 'SF', 'MIA', 'MIN', 'PHI', 'LAR'].map((team) => (
+                      <div
+                        key={team}
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 text-center ${
+                          setupOptions.enabledTeamStacks.includes(team)
+                            ? 'border-blue-500 bg-blue-50 shadow-md'
+                            : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
+                        }`}
+                        onClick={() => {
+                          if (setupOptions.enabledTeamStacks.includes(team)) {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                            }));
+                          } else {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                            }));
+                          }
                         }}
-                      />
-                      <label htmlFor={strategy} className="text-sm">{strategy}</label>
-                    </div>
-                  ))}
+                      >
+                        <div className="font-bold text-lg">{team}</div>
+                        <div className="text-sm text-gray-600 mt-1">
+                          {setupOptions.enabledTeamStacks.includes(team) ? 'Selected' : 'Select Stack'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Week 17 Matchups */}
+                <div>
+                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                    Week 17 Championship Matchups
+                  </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {[
+                      { teams: ['BUF', 'NYJ'], projected: 'High Scoring' },
+                      { teams: ['KC', 'DEN'], projected: 'Offensive Showcase' },
+                      { teams: ['DAL', 'PHI'], projected: 'NFC East Battle' },
+                      { teams: ['SF', 'LAR'], projected: 'West Coast Clash' },
+                      { teams: ['MIA', 'NE'], projected: 'AFC East Rivalry' },
+                      { teams: ['CIN', 'BAL'], projected: 'AFC North Showdown' }
+                    ].map((matchup, index) => {
+                      const matchupId = `${matchup.teams[0]}-${matchup.teams[1]}`;
+                      return (
+                        <div key={index} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                          <label className="flex items-start space-x-3 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={setupOptions.enabledW17Matchups.includes(matchupId)}
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setSetupOptions(prev => ({
+                                    ...prev,
+                                    enabledW17Matchups: [...prev.enabledW17Matchups, matchupId]
+                                  }));
+                                } else {
+                                  setSetupOptions(prev => ({
+                                    ...prev,
+                                    enabledW17Matchups: prev.enabledW17Matchups.filter(m => m !== matchupId)
+                                  }));
+                                }
+                              }}
+                              className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            <div>
+                              <div className="font-medium text-gray-900">
+                                {matchup.teams[0]} vs {matchup.teams[1]}
+                              </div>
+                              <div className="text-sm text-gray-500">{matchup.projected}</div>
+                            </div>
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-gray-200">
+                  <Button
+                    onClick={handleStartDraft}
+                    disabled={isLoading}
+                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-lg"
+                  >
+                    {isLoading ? "Starting Draft..." : "Start Advanced Mock Draft"}
+                  </Button>
                 </div>
               </div>
-              {/* Team Stacks */}
-              <div>
-                <label className="block text-sm font-medium mb-3">Team Stacks</label>
-                <div className="grid grid-cols-5 md:grid-cols-10 gap-2">
-                  {POPULAR_TEAMS.map(team => (
-                    <div key={team} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={team}
-                        checked={setupOptions.enabledTeamStacks.includes(team)}
-                        onCheckedChange={checked => {
-                          setSetupOptions(prev => ({
-                            ...prev,
-                            enabledTeamStacks: checked
-                              ? [...prev.enabledTeamStacks, team]
-                              : prev.enabledTeamStacks.filter(t => t !== team)
-                          }));
-                        }}
-                      />
-                      <label htmlFor={team} className="text-sm font-mono">{team}</label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {/* Week 17 Matchups */}
-              <div>
-                <label className="block text-sm font-medium mb-3">Week 17 Matchups</label>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  {W17_MATCHUPS.map(matchup => (
-                    <div key={matchup} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={matchup}
-                        checked={setupOptions.enabledW17Matchups.includes(matchup)}
-                        onCheckedChange={checked => {
-                          setSetupOptions(prev => ({
-                            ...prev,
-                            enabledW17Matchups: checked
-                              ? [...prev.enabledW17Matchups, matchup]
-                              : prev.enabledW17Matchups.filter(m => m !== matchup)
-                          }));
-                        }}
-                      />
-                      <label htmlFor={matchup} className="text-xs font-mono">{matchup}</label>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <Button
-                onClick={handleStartDraft}
-                disabled={isLoading}
-                className="w-full bg-green-600 hover:bg-green-700"
-              >
-                {isLoading ? "Starting Draft..." : "Start Mock Draft"}
-              </Button>
             </CardContent>
           </Card>
         </div>
@@ -436,7 +489,7 @@ export default function MockDraftPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <div className="min-w-[1200px]">
+                <div className="min-w-[900px]">
                   {/* Team Headers */}
                   <div className="grid grid-cols-13 gap-1 bg-gray-50 p-2">
                     <div className="text-xs font-bold text-center">Round</div>
@@ -475,7 +528,7 @@ export default function MockDraftPage() {
                       return (
                         <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
                           {/* Round number */}
-                          <div className="flex items-center justify-center bg-gray-200 text-xs font-bold h-12 rounded">
+                          <div className="flex items-center justify-center bg-gray-200 text-xs font-bold h-8 rounded">
                             {round}
                           </div>
                           
@@ -506,7 +559,7 @@ export default function MockDraftPage() {
                               <div
                                 key={`${round}-${actualTeamIndex}`}
                                 className={`
-                                  h-12 border rounded flex flex-col items-center justify-center text-xs p-1
+                                  h-8 border rounded flex flex-col items-center justify-center text-xs p-1
                                   transition-all duration-200
                                   ${isCurrentPick ? 'border-yellow-400 bg-yellow-100 animate-pulse' : 'border-gray-300'}
                                   ${pick ? getPositionColor(pick.position) : 'bg-gray-50'}
