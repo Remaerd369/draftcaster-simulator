@@ -578,7 +578,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(response);
       
       // Start advancing to user's turn
-      advanceToUserTurn(sessionId, setupOptions.draftPosition - 1);
+      setTimeout(() => {
+        advanceToUserTurn(sessionId, draftPosition - 1);
+      }, 1000);
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });

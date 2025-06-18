@@ -103,13 +103,17 @@ export default function MockDraftPage() {
     }
   }
 
-  // Fix: userTeamIndex is 0-based, but team numbers are 1-based
-  // So user team 11 has userTeamIndex 10, and getTeamPicking returns 1-based team numbers
+  // Calculate if it's user's turn - userTeamIndex is 0-based, getTeamPicking returns 1-based
   const teamPickingNow = draftState ? getTeamPicking(draftState.currentPick) : 0;
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
   const isUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
     draftState.status === "active";
+    
+  // Show enhanced notification when it's user's turn
+  if (isUserTurn && draftState.timeRemaining) {
+    console.log(`🚨 YOUR TURN! ${draftState.timeRemaining}s remaining to pick!`);
+  }
   
   console.log('🎯 User turn check:', {
     currentPick: draftState?.currentPick,
