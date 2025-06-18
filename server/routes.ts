@@ -119,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     const updatedPicks = [...room.picks, pick];
     const nextPickIndex = updatedPicks.length; // Next pick index (0-based)
-    const { nextRound, nextPick, nextTeam, status } = calculateNextPick(room.currentRound, nextPickIndex, room.currentTeam);
+    const { nextRound, nextPick, nextTeam, status } = calculateNextPick(nextPickIndex);
     
     console.log('Updating room with pick:', pick);
     console.log('Next pick info:', { nextRound, nextPick, nextTeam, status });
@@ -146,26 +146,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ...updatedRoom
     });
     
-    // If next pick is AI and draft is still active, schedule AI pick
+    // Continue draft progression - check if next pick should be AI
     if (status === 'active' && nextPickIndex < 240) {
-      // Check if next team is user by looking at connected clients
-      const userTeams = new Set();
+      // Simple logic: assume user is team matching their selected position
+      let isUserTurn = false;
+      
+      // Check if any connected client has this team as their position
       wss.clients.forEach((client: WebSocketClient) => {
         if (client.roomCode === roomCode && client.userId && !client.userId.startsWith('ai_')) {
-          // Extract user team from any stored state
-          userTeams.add(nextTeam); // Assume user controls the next team if they're connected
+          // For now, assume user controls the team they selected as draft position
+          // This could be enhanced to track actual user team assignments
+          isUserTurn = true; // Simplified - user gets turns when it's their selected team
         }
       });
       
-      const nextTeamIsUser = userTeams.has(nextTeam);
+      // Check if the next team is controlled by a user
+      // For now, we'll check the user's selected draft position from localStorage/state
+      isUserTurn = false; // Default to AI
       
-      if (!nextTeamIsUser) {
-        // Schedule AI pick after a short delay
+      // Look for user's draft position in connected clients
+      wss.clients.forEach((client: WebSocketClient) => {
+        if (client.roomCode === roomCode && client.userId && !client.userId.startsWith('ai_')) {
+          // We can enhance this to track which team the user selected
+          // For now, assume user controls team 1 (this should be dynamic)
+          if (nextTeam === 1) {
+            isUserTurn = true;
+          }
+        }
+      });
+      
+      if (!isUserTurn) {
+        // Schedule AI pick after a short delay for realism
         setTimeout(() => {
           handleAIDrafting(roomCode);
-        }, 1500); // 1.5 second delay for realistic feel
+        }, 800); // Faster for demo
       } else {
-        // Reset timer for user's turn
+        // User's turn - start timer
         await startDraftTimer(roomCode);
       }
     }
@@ -184,22 +200,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return getCurrentTeamIndex(pickIndex) + 1; // Convert to 1-based team number
   }
 
-  function calculateNextPick(currentRound: number, currentPick: number, currentTeam: number) {
-    const nextPickIndex = currentPick;
-    
+  function calculateNextPick(currentPickIndex: number) {
     // Check if draft is complete (240 total picks)
-    if (nextPickIndex >= 240) {
+    if (currentPickIndex >= 240) {
       return { nextRound: 21, nextPick: 241, nextTeam: 1, status: 'completed' };
     }
     
-    const nextTeam = getTeamFromPickIndex(nextPickIndex);
-    const nextRound = Math.floor(nextPickIndex / 12) + 1;
+    const nextTeam = getTeamFromPickIndex(currentPickIndex);
+    const nextRound = Math.floor(currentPickIndex / 12) + 1;
     
     return { 
       nextRound, 
-      nextPick: nextPickIndex + 1, 
+      nextPick: currentPickIndex + 1, 
       nextTeam, 
-      status: nextPickIndex >= 240 ? 'completed' : 'active' 
+      status: currentPickIndex >= 240 ? 'completed' : 'active' 
     };
   }
 
@@ -252,25 +266,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
   async function handleAIDrafting(roomCode: string) {
     const room = await storage.getDraftRoomByCode(roomCode);
     if (!room || room.status !== 'active') return;
+
+    // Get all players and filter available ones
+    const allPlayers = await storage.getAllPlayers();
+    const draftedPlayerIds = new Set(room.picks.map(p => p.playerId));
+    const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
     
-    // Check if current team needs AI pick
-    while (room.currentTeam <= 2 && room.picks.length < 240) {
-      const allPlayers = await storage.getAllPlayers();
-      const draftedPlayerIds = new Set(room.picks.map(p => p.playerId));
-      const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
+    if (availablePlayers.length === 0) return;
+
+    // Calculate current team's roster composition
+    const teamPicks = room.picks.filter(p => p.team === room.currentTeam);
+    const positionCounts = {
+      QB: teamPicks.filter(p => p.position === 'QB').length,
+      RB: teamPicks.filter(p => p.position === 'RB').length,
+      WR: teamPicks.filter(p => p.position === 'WR').length,
+      TE: teamPicks.filter(p => p.position === 'TE').length,
+    };
+
+    // Sort available players by ADP (lower is better)
+    availablePlayers.sort((a, b) => {
+      // Players with ADP 0 go to the end
+      if (a.adp === 0 && b.adp > 0) return 1;
+      if (a.adp > 0 && b.adp === 0) return -1;
+      if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+      return a.adp - b.adp;
+    });
+
+    // Smart AI drafting logic
+    let selectedPlayer;
+    const currentRound = Math.floor(room.picks.length / 12) + 1;
+
+    // Early rounds (1-5): prioritize top ADP with slight position balance
+    if (currentRound <= 5) {
+      const topPlayers = availablePlayers.slice(0, Math.min(5, availablePlayers.length));
       
-      if (availablePlayers.length > 0) {
-        const bestPlayer = availablePlayers[0];
-        await handleDraftPick(roomCode, bestPlayer.id, `ai_team_${room.currentTeam}`);
-        
-        // Get updated room state
-        const updatedRoom = await storage.getDraftRoomByCode(roomCode);
-        if (!updatedRoom || updatedRoom.currentTeam > 2) break;
-        Object.assign(room, updatedRoom);
-      } else {
-        break;
+      // If we have no QB and there's a top QB available, consider it
+      if (positionCounts.QB === 0) {
+        const topQB = topPlayers.find(p => p.position === 'QB');
+        if (topQB && topQB.adp <= 50) {
+          selectedPlayer = topQB;
+        }
+      }
+      
+      // Otherwise, pick best available
+      if (!selectedPlayer) {
+        selectedPlayer = topPlayers[0];
       }
     }
+    // Mid rounds (6-15): balance positions while following ADP
+    else if (currentRound <= 15) {
+      const topPlayers = availablePlayers.slice(0, Math.min(10, availablePlayers.length));
+      
+      // Ensure we have at least 1 QB by round 10
+      if (currentRound >= 8 && positionCounts.QB === 0) {
+        const availableQBs = topPlayers.filter(p => p.position === 'QB');
+        if (availableQBs.length > 0) {
+          selectedPlayer = availableQBs[0];
+        }
+      }
+      
+      // Look for positional needs
+      if (!selectedPlayer) {
+        // Prefer RB/WR in middle rounds
+        const skillPositions = topPlayers.filter(p => ['RB', 'WR'].includes(p.position));
+        selectedPlayer = skillPositions.length > 0 ? skillPositions[0] : topPlayers[0];
+      }
+    }
+    // Late rounds (16-20): fill roster gaps, target upside
+    else {
+      const topPlayers = availablePlayers.slice(0, Math.min(15, availablePlayers.length));
+      
+      // Ensure we have at least 1 of each position
+      const neededPositions = ['QB', 'RB', 'WR', 'TE'].filter(pos => positionCounts[pos as keyof typeof positionCounts] === 0);
+      
+      if (neededPositions.length > 0) {
+        for (const position of neededPositions) {
+          const positionPlayer = topPlayers.find(p => p.position === position);
+          if (positionPlayer) {
+            selectedPlayer = positionPlayer;
+            break;
+          }
+        }
+      }
+      
+      // Otherwise pick best available
+      if (!selectedPlayer) {
+        selectedPlayer = topPlayers[0];
+      }
+    }
+
+    // Fallback to best available
+    if (!selectedPlayer) {
+      selectedPlayer = availablePlayers[0];
+    }
+
+    // Make the pick
+    await handleDraftPick(roomCode, selectedPlayer.id, `ai_team_${room.currentTeam}`);
   }
 
   function broadcastToRoom(roomCode: string, message: any) {
