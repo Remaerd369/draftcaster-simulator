@@ -174,13 +174,20 @@ export default function TeamStackCards({
                     {getPlayersByPosition(selectedTeam, position).map(player => (
                       <div
                         key={player.id}
-                        className="flex items-center justify-between p-2 border rounded-lg"
+                        className="flex items-center justify-between p-2 border rounded-lg hover:bg-gray-50 transition-colors"
                       >
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">
-                            {player.position}
-                          </Badge>
-                          <span className="font-medium">{player.name}</span>
+                        <div className="flex items-center gap-3">
+                          <Checkbox
+                            id={`player-${player.id}`}
+                            checked={(selectedTeamPlayers[selectedTeam] || []).includes(player.id.toString())}
+                            onCheckedChange={() => handleTeamPlayerToggle(selectedTeam, player.id.toString())}
+                          />
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs">
+                              {player.position}
+                            </Badge>
+                            <span className="font-medium">{player.name}</span>
+                          </div>
                         </div>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <span>ADP: {player.adp.toFixed(1)}</span>
