@@ -174,21 +174,21 @@ export default function DraftRoom() {
               </div>
               
               <div className="mt-6 space-y-2">
-                {/* Draft Position Selection - ALWAYS VISIBLE FOR TESTING */}
-                <div className="mb-3">
-                  <label className="text-sm text-gray-300 block mb-2">🎯 Select Draft Position:</label>
+                {/* TESTING: Draft Position Selection */}
+                <div className="mb-3 p-4 bg-purple-900 border-4 border-yellow-400 rounded-lg">
+                  <label className="text-xl text-yellow-300 block mb-2 font-bold">DRAFT POSITION:</label>
                   <select 
                     onChange={(e) => {
                       const position = parseInt(e.target.value);
                       setDraftState((prev: any) => ({ ...prev, userPosition: position }));
                     }}
-                    className="w-full bg-red-700 text-white border border-red-600 rounded px-3 py-2"
+                    className="w-full bg-orange-600 text-white border-4 border-pink-500 rounded px-3 py-2 text-lg"
                     defaultValue=""
                   >
-                    <option value="" disabled>Choose Position</option>
+                    <option value="" disabled>CHOOSE YOUR TEAM</option>
                     {Array.from({ length: 12 }, (_, i) => (
                       <option key={i + 1} value={i + 1}>
-                        Team {i + 1}
+                        TEAM {i + 1}
                       </option>
                     ))}
                   </select>
