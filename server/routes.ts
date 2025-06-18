@@ -461,7 +461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid username or draft position" });
       }
 
-      const sessionId = generateRoomCode();
+      const sessionId = Math.random().toString(36).substr(2, 8).toUpperCase();
       console.log('🎲 Generated sessionId:', sessionId);
       
       const players = await storage.getAllPlayers();
