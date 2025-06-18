@@ -10,8 +10,7 @@ import { useDraft } from "@/hooks/use-draft";
 import { useWebSocket } from "@/hooks/use-websocket";
 
 export default function DraftRoom() {
-  const { currentRoom, draftState, setDraftState } = useDraft();
-  const { sendMessage } = useWebSocket();
+  const { currentRoom, draftState, sendMessage, setDraftState } = useDraft();
   const [isDraftPaused, setIsDraftPaused] = useState(false);
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
 

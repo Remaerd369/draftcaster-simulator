@@ -145,5 +145,7 @@ export function useDraft() {
     createDraftRoom,
     exportToCSV,
     isCreatingRoom: createRoomMutation.isPending,
+    sendMessage,
+    setDraftState,
   };
 }

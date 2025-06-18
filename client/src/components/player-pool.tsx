@@ -139,8 +139,11 @@ export default function PlayerPool() {
               {isUserTurn && (
                 <Button
                   size="sm"
-                  onClick={() => handlePlayerSelect(player)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePlayerSelect(player);
+                  }}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs font-bold"
                 >
                   DRAFT
                 </Button>
