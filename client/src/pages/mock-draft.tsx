@@ -88,7 +88,7 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
   
   // Force start polling if we have a session but no polling is running
-  React.useEffect(() => {
+  useEffect(() => {
     if (draftState?.sessionId && !showSetup) {
       console.log('🔥 useEffect: Force starting MockDraft polling for session:', draftState.sessionId);
       const cleanup = startPolling(draftState.sessionId);
