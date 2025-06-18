@@ -595,19 +595,10 @@ export default function MockDraftPage() {
                           
                           {/* Draft slots for each team in snake order */}
                           {Array.from({ length: 12 }, (_, positionIndex) => {
-                            // Teams stay in columns 1-12, but picks snake
-                            let teamIndex;
-                            let overallPickNumber;
-                            
-                            if (round % 2 === 1) {
-                              // Odd rounds (1,3,5...): picks go left to right (1-12)
-                              teamIndex = positionIndex;
-                              overallPickNumber = (round - 1) * 12 + positionIndex + 1;
-                            } else {
-                              // Even rounds (2,4,6...): picks go right to left (12-1) 
-                              teamIndex = 11 - positionIndex;
-                              overallPickNumber = (round - 1) * 12 + positionIndex + 1;
-                            }
+                            // Calculate the actual pick number for this slot using snake logic
+                            const overallPickNumber = (round - 1) * 12 + positionIndex + 1;
+                            const pickIndex = overallPickNumber - 1; // Convert to 0-based
+                            const teamIndex = getSnakeTeamIndex(pickIndex);
                             
                             const team = draftState.teams[teamIndex];
                             // Find pick by overall pick number from allPicks array
