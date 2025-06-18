@@ -56,7 +56,7 @@ export default function DraftRoom() {
   const availablePlayers = currentRoom.picks || [];
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-orange-900 text-white" style={{border: '20px solid lime'}}>
       {/* Top Header - DraftKings Style */}
       <div className="bg-black border-b border-gray-800">
         <div className="max-w-7xl mx-auto px-4 py-4">
