@@ -415,54 +415,126 @@ export default function MockDraftPage() {
         </div>
       </div>
       <div className="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Draft Board */}
+        {/* Draft Board - DraftKings Style Grid */}
         <div className="lg:col-span-2 space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Draft Board</CardTitle>
+              <CardTitle className="flex items-center justify-between">
+                <span>Draft Board</span>
+                <div className="text-sm text-gray-500">
+                  Round {Math.ceil(draftState.currentPick / 12)} • Pick {draftState.currentPick + 1}/240
+                </div>
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {draftState.teams.map((team, index) => {
-                  const isCurrentTeam = getTeamPicking(draftState.currentPick) === index;
-                  return (
-                    <div
-                      key={team.id}
-                      className={`p-3 border rounded-lg ${
-                        team.isUser
-                          ? "border-primary bg-primary/10"
-                          : isCurrentTeam
-                          ? "border-yellow-500 bg-yellow-500/10"
-                          : "border-border"
-                      }`}
-                    >
-                      <div className="text-sm font-medium mb-2">
-                        {team.name}
-                        {isCurrentTeam && (
-                          <Badge variant="outline" className="ml-2 text-xs">
-                            PICKING
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="space-y-1 max-h-32 overflow-y-auto">
-                        {team.picks.length > 0
-                          ? team.picks.map((pick: any, pickIndex: number) => (
-                              <div key={pickIndex} className="text-xs text-muted-foreground">
-                                {pick.playerName} ({pick.position})
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <div className="min-w-[1200px]">
+                  {/* Team Headers */}
+                  <div className="grid grid-cols-13 gap-1 bg-gray-50 p-2">
+                    <div className="text-xs font-bold text-center">Round</div>
+                    {draftState.teams.map((team, index) => {
+                      const isCurrentTeam = getTeamPicking(draftState.currentPick) === index;
+                      const isUserTeam = team.isUser;
+                      return (
+                        <div
+                          key={team.id}
+                          className={`text-center p-2 rounded text-xs font-bold ${
+                            isUserTeam 
+                              ? 'bg-blue-600 text-white' 
+                              : isCurrentTeam
+                              ? 'bg-yellow-500 text-black'
+                              : 'bg-gray-600 text-white'
+                          }`}
+                        >
+                          <div className="truncate">{team.name}</div>
+                          <div className="text-xs mt-1">
+                            {isCurrentTeam && <span className="bg-yellow-200 text-black px-1 rounded">PICKING</span>}
+                            {isUserTeam && !isCurrentTeam && <span>YOU</span>}
+                          </div>
+                          <div className="text-xs mt-1 opacity-75">
+                            {team.picks.filter((p: any) => p.position === "QB").length}QB {team.picks.filter((p: any) => p.position === "RB").length}RB {team.picks.filter((p: any) => p.position === "WR").length}WR {team.picks.filter((p: any) => p.position === "TE").length}TE
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Draft Grid - 20 Rounds */}
+                  <div className="p-2 space-y-1">
+                    {Array.from({ length: 20 }, (_, roundIndex) => {
+                      const round = roundIndex + 1;
+                      
+                      return (
+                        <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
+                          {/* Round number */}
+                          <div className="flex items-center justify-center bg-gray-200 text-xs font-bold h-12 rounded">
+                            {round}
+                          </div>
+                          
+                          {/* Draft slots for each team */}
+                          {Array.from({ length: 12 }, (_, teamIndex) => {
+                            // Snake draft: even rounds go 1-12, odd rounds go 12-1
+                            const actualTeamIndex = round % 2 === 1 ? teamIndex : 11 - teamIndex;
+                            const team = draftState.teams[actualTeamIndex];
+                            
+                            // Find pick for this team in this round
+                            const pick = team?.picks?.find((p: any) => p.round === round);
+                            
+                            const pickNumber = (round - 1) * 12 + teamIndex + 1;
+                            const isCurrentPick = draftState.currentPick === pickNumber - 1;
+                            
+                            // Position colors (DraftKings style)
+                            const getPositionColor = (position: string) => {
+                              switch(position) {
+                                case 'QB': return 'bg-green-500 text-white';
+                                case 'RB': return 'bg-red-500 text-white';
+                                case 'WR': return 'bg-yellow-400 text-black';
+                                case 'TE': return 'bg-blue-500 text-white';
+                                default: return 'bg-gray-300 text-black';
+                              }
+                            };
+                            
+                            return (
+                              <div
+                                key={`${round}-${actualTeamIndex}`}
+                                className={`
+                                  h-12 border rounded flex flex-col items-center justify-center text-xs p-1
+                                  transition-all duration-200
+                                  ${isCurrentPick ? 'border-yellow-400 bg-yellow-100 animate-pulse' : 'border-gray-300'}
+                                  ${pick ? getPositionColor(pick.position) : 'bg-gray-50'}
+                                `}
+                              >
+                                {pick ? (
+                                  <div className="text-center w-full">
+                                    <div className="font-semibold truncate text-xs">
+                                      {pick.playerName.split(' ').pop()}
+                                    </div>
+                                    <div className="text-xs opacity-90">
+                                      {pick.position} • {pick.playerTeam}
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="text-center text-gray-400">
+                                    {isCurrentPick ? (
+                                      <div className="text-yellow-600 font-bold text-xs">
+                                        <div>#{pickNumber}</div>
+                                        <div>ON CLOCK</div>
+                                      </div>
+                                    ) : (
+                                      <div className="text-xs">
+                                        #{pickNumber}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
                               </div>
-                            ))
-                          : <div className="text-xs text-muted-foreground">No picks</div>
-                        }
-                      </div>
-                      <div className="mt-2 text-xs text-muted-foreground">
-                        QB: {team.picks.filter((p: any) => p.position === "QB").length} | 
-                        RB: {team.picks.filter((p: any) => p.position === "RB").length} | 
-                        WR: {team.picks.filter((p: any) => p.position === "WR").length} | 
-                        TE: {team.picks.filter((p: any) => p.position === "TE").length}
-                      </div>
-                    </div>
-                  );
-                })}
+                            );
+                          })}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

@@ -4,7 +4,7 @@
 
 /* Custom grid for draft board */
 .grid-cols-13 {
-  grid-template-columns: 2rem repeat(12, 1fr);
+  grid-template-columns: 3rem repeat(12, 1fr);
 }
 
 :root {
