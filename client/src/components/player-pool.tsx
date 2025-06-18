@@ -40,7 +40,7 @@ export default function PlayerPool() {
     })
     .slice(0, 50); // Limit to top 50 for performance
 
-  const handlePlayerSelect = (player: Player) => {
+  const handlePlayerSelect = async (player: Player) => {
     console.log('Player selected:', player);
     console.log('Current room:', currentRoom);
     console.log('Draft state:', draftState);
@@ -55,13 +55,29 @@ export default function PlayerPool() {
       return;
     }
 
-    console.log('Sending pick message...');
-    sendMessage({
-      type: 'draft_pick',
-      roomCode: currentRoom.roomCode,
-      playerId: player.id,
-      userId: draftState.userId,
-    });
+    console.log('Making draft pick via API...');
+    try {
+      const response = await fetch(`/api/draft/pick`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          roomCode: currentRoom.roomCode,
+          playerId: player.id,
+          userId: draftState.userId
+        })
+      });
+
+      if (response.ok) {
+        console.log('Pick successful!');
+      } else {
+        const errorText = await response.text();
+        console.error('Pick failed:', errorText);
+      }
+    } catch (error) {
+      console.error('Pick error:', error);
+    }
   };
 
   const isUserTurn = currentRoom?.currentTeam === draftState.userPosition && currentRoom?.status === 'active' && draftState.userPosition;
