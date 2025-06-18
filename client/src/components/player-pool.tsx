@@ -109,33 +109,35 @@ export default function PlayerPool() {
             className={`player-card p-3 border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer transition-colors ${
               !isUserTurn ? 'opacity-50 cursor-not-allowed' : ''
             }`}
-              onClick={() => handlePlayerSelect(player)}
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="font-medium text-sm">{player.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {player.position} - {player.team}
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xs font-medium text-primary">
-                    ADP: {player.adp}
-                  </div>
-                  <Badge variant="secondary" className="text-xs">
-                    Tier {player.tier}
+            onClick={() => isUserTurn && handlePlayerSelect(player)}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-white">{player.name}</span>
+                  <Badge 
+                    variant="outline" 
+                    className="text-xs border-gray-600 text-gray-300"
+                  >
+                    {player.position}
                   </Badge>
                 </div>
+                <div className="text-sm text-gray-400 mt-1">
+                  {player.team} • ADP: {player.adp.toFixed(1)} • Tier {player.tier}
+                </div>
               </div>
+              {isUserTurn && (
+                <div className="text-xs text-blue-400 font-medium">CLICK</div>
+              )}
             </div>
-          ))}
-          {filteredPlayers.length === 0 && (
-            <div className="p-4 text-center text-muted-foreground text-sm">
-              No players found
-            </div>
-          )}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        ))}
+        {filteredPlayers.length === 0 && (
+          <div className="p-4 text-center text-gray-500 text-sm">
+            No players found
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
