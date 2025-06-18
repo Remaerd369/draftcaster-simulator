@@ -137,7 +137,9 @@ export function useDraft() {
       console.log('🏠 Mock room created for compatibility:', mockRoom);
       
       // Start polling for real-time updates
-      startPolling(draftData.sessionId);
+      setTimeout(() => {
+        startPolling(draftData.sessionId);
+      }, 100);
     },
     onError: (error) => {
       console.error('❌ Draft start failed:', error);
@@ -192,6 +194,29 @@ export function useDraft() {
       ...prev,
       strategyGrade: grade,
     }));
+  };
+
+  const startPolling = (sessionId: string) => {
+    console.log('🔄 Starting polling for session:', sessionId);
+    const pollInterval = setInterval(async () => {
+      try {
+        const response = await fetch(`/api/draft/rooms/${sessionId}`);
+        if (response.ok) {
+          const updatedRoom = await response.json();
+          console.log('📊 Poll update - picks:', updatedRoom.picks?.length || 0);
+          setCurrentRoom(updatedRoom);
+          localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
+          
+          if (updatedRoom.status === 'completed') {
+            clearInterval(pollInterval);
+          }
+        }
+      } catch (error) {
+        console.error('Polling error:', error);
+      }
+    }, 500);
+
+    return () => clearInterval(pollInterval);
   };
 
   const createDraftRoom = async (params: CreateDraftRoomParams) => {
