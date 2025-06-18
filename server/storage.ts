@@ -133,6 +133,7 @@ export class DatabaseStorage implements IStorage {
 
   async getAllPlayers(): Promise<Player[]> {
     const result = await db.select().from(players).orderBy(players.adp);
+    console.log(`📊 Retrieved ${result.length} players, top 5:`, result.slice(0, 5).map(p => `${p.name} (ADP: ${p.adp})`));
     return result;
   }
 
