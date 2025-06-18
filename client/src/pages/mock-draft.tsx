@@ -102,8 +102,8 @@ export default function MockDraftPage() {
       : teams - posInRound;   // right to left
   }
 
-  // Calculate if it's user's turn using proper snake draft logic
-  const totalPicks = draftState?.teams?.reduce((sum: number, team: any) => sum + (team.picks?.length || 0), 0) || 0;
+  // Calculate if it's user's turn using the server's picks array as source of truth
+  const totalPicks = draftState?.allPicks?.length || 0;
   const nextPickNumber = totalPicks + 1; // 1-based pick number
   const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
@@ -158,7 +158,9 @@ export default function MockDraftPage() {
     isUserTurn,
     status: draftState?.status,
     timeRemaining: draftState?.timeRemaining,
-    availablePlayers: filteredPlayers.length
+    availablePlayers: filteredPlayers.length,
+    picksArrayLength: draftState?.picks?.length,
+    allPicksArrayLength: draftState?.allPicks?.length
   });
 
   // --- Draft controls ---
@@ -606,7 +608,7 @@ export default function MockDraftPage() {
                             if (pickNumber === 0) return null; // No pick for this slot
                             const team = draftState.teams[teamNumber - 1];
                             // Find the actual pick made for this pick number
-                            const pick = draftState.allPicks?.find((p: any) => p.pick === pickNumber);
+                            const pick = draftState?.allPicks?.find((p: any) => p.pick === pickNumber);
                             const isCurrentPick = totalPicks + 1 === pickNumber;
                             
                             // Position colors (DraftKings style)
