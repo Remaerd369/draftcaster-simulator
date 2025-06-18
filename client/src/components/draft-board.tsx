@@ -90,42 +90,97 @@ export default function DraftBoard() {
   };
 
   const renderDraftBoard = () => {
-    if (!currentRoom) return null;
+    if (!currentRoom) {
+      return (
+        <div className="text-center text-gray-500 py-8">
+          Start a draft to see the draft board
+        </div>
+      );
+    }
 
     return (
       <div className="overflow-x-auto">
-        <table className="min-w-full">
-          <thead className="bg-muted">
-            <tr>
-              <th className="px-3 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Round
-              </th>
-              {Array.from({ length: 12 }, (_, i) => (
-                <th key={i + 1} className="px-3 py-2 text-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Team {i + 1}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="bg-background divide-y divide-border">
-            {Array.from({ length: 20 }, (_, round) => (
-              <tr key={round + 1} className="hover:bg-muted/50">
-                <td className="px-3 py-2 whitespace-nowrap text-sm font-medium bg-muted">
-                  {round + 1}
-                </td>
-                {Array.from({ length: 12 }, (_, team) => {
-                  // Snake draft order
-                  const actualTeam = (round + 1) % 2 === 1 ? team + 1 : 12 - team;
+        <div className="min-w-[1000px]">
+          {/* Team Headers */}
+          <div className="grid grid-cols-13 gap-1 mb-2">
+            <div></div> {/* Empty corner */}
+            {Array.from({ length: 12 }, (_, i) => {
+              const teamNum = i + 1;
+              const isUserTeam = teamNum === draftState.userPosition;
+              return (
+                <div
+                  key={`header-${teamNum}`}
+                  className={`text-center font-bold p-2 rounded border text-xs ${
+                    isUserTeam 
+                      ? 'bg-blue-600 text-white border-blue-700' 
+                      : 'bg-gray-700 text-white border-gray-600'
+                  }`}
+                >
+                  <div>{isUserTeam ? 'YOU' : `Team ${teamNum}`}</div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Draft Rows */}
+          {Array.from({ length: 20 }, (_, roundIndex) => {
+            const round = roundIndex + 1;
+            
+            return (
+              <div key={`round-${round}`} className="grid grid-cols-13 gap-1 mb-1">
+                {/* Round number */}
+                <div className="flex items-center justify-center bg-gray-100 rounded border text-xs font-bold">
+                  {round}
+                </div>
+                
+                {/* Draft slots for each team */}
+                {Array.from({ length: 12 }, (_, teamIndex) => {
+                  const team = teamIndex + 1;
+                  const pick = memoizedPicks.find(p => p.team === team && p.round === round);
+                  
+                  const isCurrentPick = currentRoom.currentTeam === team && currentRoom.currentRound === round;
+                  const isUserTeam = team === draftState.userPosition;
+                  
                   return (
-                    <td key={actualTeam} className="px-2 py-2 text-center">
-                      {renderDraftSlot(actualTeam, round + 1)}
-                    </td>
+                    <div
+                      key={`${round}-${team}`}
+                      className={`
+                        h-16 border rounded flex flex-col items-center justify-center text-xs p-1
+                        transition-all duration-200 cursor-pointer
+                        ${isCurrentPick ? 'border-yellow-400 bg-yellow-50 shadow-md animate-pulse' : ''}
+                        ${pick ? 'border-green-400 bg-green-50' : 'border-gray-300 bg-white'}
+                        ${isUserTeam && !pick ? 'border-blue-400 bg-blue-50' : ''}
+                        hover:shadow-sm
+                      `}
+                    >
+                      {pick ? (
+                        <div className="text-center w-full">
+                          <div className="font-semibold text-gray-800 truncate">
+                            {pick.playerName.split(' ').pop()}
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {pick.position} - {pick.playerTeam}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center text-gray-400">
+                          {isCurrentPick ? (
+                            <div className="text-yellow-600 font-bold">
+                              <div>ON CLOCK</div>
+                              <div className="text-xs">{currentRoom.timeRemaining}s</div>
+                            </div>
+                          ) : (
+                            <div className="text-xs opacity-50">-</div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </div>
+            );
+          })}
+        </div>
       </div>
     );
   };
