@@ -169,7 +169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🤖 AI TURN - Continuing AI drafting for pick ${updatedRoom.currentPick + 1}`);
       setTimeout(() => {
         handleAIDrafting(roomCode);
-      }, 500);
+      }, 1200); // Slower for smoother UI
     }
   }
 
@@ -603,15 +603,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If it's the user's turn, stop and start timer
       if (currentTeamIndex === userTeamIndex) {
         console.log(`⏸️ USER TURN reached at pick ${currentPickIndex + 1}, team ${currentTeamIndex + 1} - STOPPING AI`);
-        // Update the room to indicate user's turn with timer
-        await storage.updateDraftRoom(room.id, {
-          currentPick: currentPickIndex,
-          timeRemaining: 30
-        });
-        
-        // Start the 30-second timer for user
-        startDraftTimer(sessionId);
-        return; // STOP HERE - User needs to pick
+        return; // STOP HERE - User needs to pick manually or timer will auto-pick
       }
       
       // Get available players

@@ -29,6 +29,7 @@ interface DraftState {
   currentTeam: number;
   timeRemaining?: number;
   setupOptions?: DraftSetupOptions;
+  allPicks?: any[];
 }
 
 // Week 17 Schedule
@@ -184,9 +185,10 @@ export default function MockDraftPage() {
         if (!res.ok) return;
         const roomData = await res.json();
         
-        console.log('📊 MockDraft Poll - picks:', roomData.picks?.length || 0);
-        console.log('📊 MockDraft Poll - room data:', Object.keys(roomData));
-        console.log('📊 MockDraft Poll - picks detail:', roomData.picks);
+        console.log('📊 Poll - picks:', roomData.picks?.length || 0, 'currentPick:', roomData.currentPick);
+        if (roomData.picks?.length > 0) {
+          console.log('📊 Latest picks:', roomData.picks.slice(-3).map((p: any) => `${p.playerName} (${p.position})`));
+        }
         
         setDraftState(prev => {
           if (!prev) return prev;
@@ -583,7 +585,8 @@ export default function MockDraftPage() {
                             }
                             
                             const team = draftState.teams[teamIndex];
-                            const pick = team?.picks?.find((p: any) => p.round === round);
+                            // Find pick by overall pick number from allPicks array
+                            const pick = draftState.allPicks?.find((p: any) => p.pick === overallPickNumber);
                             const isCurrentPick = draftState.currentPick === overallPickNumber - 1;
                             
                             // Position colors (DraftKings style)
