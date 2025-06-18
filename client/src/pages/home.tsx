@@ -83,10 +83,7 @@ export default function Home() {
 
       {/* Main Content */}
       {showSetup ? (
-        <EnhancedDraftSetup onStart={() => {
-          console.log('🎯 onStart callback triggered - setting showSetup to false');
-          setShowSetup(false);
-        }} />
+        <EnhancedDraftSetup onStart={handleStartDraft} />
       ) : (
         <DraftRoom />
       )}
