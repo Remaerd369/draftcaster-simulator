@@ -56,14 +56,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
             // Update room status to active and start timer
             const roomToStart = await storage.getDraftRoomByCode(message.roomCode);
             if (roomToStart) {
-              await storage.updateDraftRoom(roomToStart.id, { status: "active" });
+              await storage.updateDraftRoom(roomToStart.id, { 
+                status: "active",
+                currentRound: 1,
+                currentPick: 1,
+                currentTeam: 1,
+                timeRemaining: 30
+              });
+              
+              // Auto-pick for AI teams if needed
+              await handleAIDrafting(message.roomCode);
+              
               await startDraftTimer(message.roomCode);
               
               // Broadcast room state update
               const updatedRoom = await storage.getDraftRoomByCode(message.roomCode);
               broadcastToRoom(message.roomCode, {
                 type: 'room_state',
-                data: updatedRoom
+                ...updatedRoom
               });
             }
             break;
@@ -195,6 +205,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (availablePlayers.length > 0) {
       const bestPlayer = availablePlayers[0]; // Best available by ADP
       await handleDraftPick(roomCode, bestPlayer.id, 'auto');
+    }
+  }
+
+  async function handleAIDrafting(roomCode: string) {
+    const room = await storage.getDraftRoomByCode(roomCode);
+    if (!room || room.status !== 'active') return;
+    
+    // Check if current team needs AI pick
+    while (room.currentTeam <= 2 && room.picks.length < 240) {
+      const allPlayers = await storage.getAllPlayers();
+      const draftedPlayerIds = new Set(room.picks.map(p => p.playerId));
+      const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
+      
+      if (availablePlayers.length > 0) {
+        const bestPlayer = availablePlayers[0];
+        await handleDraftPick(roomCode, bestPlayer.id, `ai_team_${room.currentTeam}`);
+        
+        // Get updated room state
+        const updatedRoom = await storage.getDraftRoomByCode(roomCode);
+        if (!updatedRoom || updatedRoom.currentTeam > 2) break;
+        Object.assign(room, updatedRoom);
+      } else {
+        break;
+      }
     }
   }
 

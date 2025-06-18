@@ -138,7 +138,21 @@ export default function DraftRoom() {
               <div className="flex items-center gap-4">
                 <span className="text-white">Select Your Draft Position:</span>
                 <select 
-                  onChange={(e) => setDraftState(prev => ({ ...prev, userPosition: parseInt(e.target.value) }))}
+                  onChange={(e) => {
+                    const position = parseInt(e.target.value);
+                    setDraftState(prev => ({ ...prev, userPosition: position }));
+                    
+                    // Auto-start if position 3 or later is selected
+                    if (position >= 3) {
+                      setTimeout(() => {
+                        sendMessage({
+                          type: 'start_draft',
+                          roomCode: currentRoom.roomCode,
+                          userId: draftState.userId,
+                        });
+                      }, 500);
+                    }
+                  }}
                   className="bg-gray-700 text-white border border-gray-600 rounded px-3 py-1"
                   defaultValue=""
                 >
@@ -151,7 +165,7 @@ export default function DraftRoom() {
                 </select>
               </div>
             )}
-            {currentRoom.status === 'waiting' && draftState.userPosition && (
+            {currentRoom.status === 'waiting' && draftState.userPosition && draftState.userPosition < 3 && (
               <Button
                 onClick={() => sendMessage({
                   type: 'start_draft',
@@ -162,6 +176,11 @@ export default function DraftRoom() {
               >
                 Start Draft (You are Team {draftState.userPosition})
               </Button>
+            )}
+            {currentRoom.status === 'waiting' && draftState.userPosition && draftState.userPosition >= 3 && (
+              <div className="text-green-400 text-sm">
+                Auto-starting draft... AI will pick for Teams 1-{draftState.userPosition - 1}
+              </div>
             )}
             {currentRoom.status === 'active' && currentRoom.picks.length > 0 && (
               <div className="text-sm text-gray-400">

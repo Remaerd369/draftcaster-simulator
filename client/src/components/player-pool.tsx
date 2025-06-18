@@ -117,10 +117,9 @@ export default function PlayerPool() {
         {filteredPlayers.map(player => (
           <div
             key={player.id}
-            className={`player-card p-3 border-b border-gray-700 hover:bg-gray-700/50 cursor-pointer transition-colors ${
-              !isUserTurn ? 'opacity-50 cursor-not-allowed' : ''
+            className={`player-card p-3 border-b border-gray-700 hover:bg-gray-700/50 transition-colors ${
+              !isUserTurn ? 'opacity-50' : ''
             }`}
-            onClick={() => isUserTurn && handlePlayerSelect(player)}
           >
             <div className="flex items-center justify-between">
               <div className="flex-1">
@@ -138,7 +137,13 @@ export default function PlayerPool() {
                 </div>
               </div>
               {isUserTurn && (
-                <div className="text-xs text-blue-400 font-medium">CLICK</div>
+                <Button
+                  size="sm"
+                  onClick={() => handlePlayerSelect(player)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 text-xs"
+                >
+                  DRAFT
+                </Button>
               )}
             </div>
           </div>
