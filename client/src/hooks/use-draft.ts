@@ -210,25 +210,30 @@ export function useDraft() {
             console.log('📊 Poll update - picks:', updatedRoom.picks?.length || 0);
             console.log('📊 Current team:', updatedRoom.currentTeam, 'Current round:', updatedRoom.currentRound);
             
-            // Force state update by creating new object reference
-            const hasPicksChanged = !currentRoom || currentRoom.picks.length !== updatedRoom.picks.length;
-            const hasTeamChanged = !currentRoom || currentRoom.currentTeam !== updatedRoom.currentTeam;
+            // ALWAYS create new object reference - React best practice
+            const newRoom = {
+              ...updatedRoom,
+              picks: [...(updatedRoom.picks || [])], // New array reference
+              teams: updatedRoom.teams ? updatedRoom.teams.map((team: any) => ({ 
+                ...team, 
+                picks: [...(team.picks || [])] // New array for team picks too
+              })) : [],
+              _timestamp: Date.now() // Force re-render with timestamp
+            };
             
-            if (hasPicksChanged || hasTeamChanged) {
-              console.log('🔄 Updating room state - picks changed from', currentRoom?.picks?.length || 0, 'to', updatedRoom.picks?.length || 0);
-              console.log('🔄 Team changed from', currentRoom?.currentTeam || 0, 'to', updatedRoom.currentTeam || 0);
+            const hasActualChanges = !currentRoom || 
+              currentRoom.picks.length !== newRoom.picks.length ||
+              currentRoom.currentTeam !== newRoom.currentTeam ||
+              currentRoom.currentRound !== newRoom.currentRound;
               
-              // Always create a completely new object with new array references
-              const newRoom = {
-                ...updatedRoom,
-                picks: [...(updatedRoom.picks || [])],
-                teams: updatedRoom.teams ? updatedRoom.teams.map((team: any) => ({ ...team })) : [],
-                _forceUpdate: Math.random() // Force re-render
-              };
-              
-              setCurrentRoom(newRoom);
+            if (hasActualChanges) {
+              console.log('🔄 Updating room state - picks changed from', currentRoom?.picks?.length || 0, 'to', newRoom.picks.length);
+              console.log('🔄 Team changed from', currentRoom?.currentTeam || 0, 'to', newRoom.currentTeam);
               setRoomKey((prev: number) => prev + 1);
             }
+            
+            // Always set new room object to trigger re-render
+            setCurrentRoom(newRoom);
             
             localStorage.setItem('currentDraftRoom', JSON.stringify(updatedRoom));
             

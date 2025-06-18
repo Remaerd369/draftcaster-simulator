@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,10 +15,12 @@ export default function DraftBoard() {
   const [isDraftPaused, setIsDraftPaused] = useState(false);
   const [isGuideExpanded, setIsGuideExpanded] = useState(false);
 
-  console.log('🎯 DraftBoard render - currentRoom picks:', currentRoom?.picks?.length || 0);
-  console.log('🎯 DraftBoard render - current team:', currentRoom?.currentTeam);
-  console.log('🎯 DraftBoard render - roomKey:', roomKey);
-  console.log('🎯 DraftBoard render - room object changed:', currentRoom?._forceUpdate);
+  console.log('🎯 DraftBoard render - picks:', currentRoom?.picks?.length || 0, 'team:', currentRoom?.currentTeam, 'key:', roomKey);
+  
+  // Force re-render by using roomKey in a useEffect or useMemo
+  const memoizedPicks = useMemo(() => {
+    return currentRoom?.picks || [];
+  }, [currentRoom?.picks, roomKey]);
 
   const handlePauseDraft = () => {
     setIsDraftPaused(!isDraftPaused);
@@ -50,7 +52,8 @@ export default function DraftBoard() {
   const renderDraftSlot = (team: number, round: number) => {
     if (!currentRoom) return null;
     
-    const pick = currentRoom.picks.find(p => p.team === team && p.round === round);
+    // Use memoized picks to ensure React detects changes
+    const pick = memoizedPicks.find(p => p.team === team && p.round === round);
     const isCurrentPick = currentRoom.currentTeam === team && currentRoom.currentRound === round;
     const isUserTeam = team === draftState.userPosition;
     
