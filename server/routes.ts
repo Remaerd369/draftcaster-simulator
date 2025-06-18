@@ -153,9 +153,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   function getCurrentTeamIndex(pickIndex: number): number {
     const NUM_TEAMS = 12;
     const round = Math.floor(pickIndex / NUM_TEAMS);
-    const inRound = pickIndex % NUM_TEAMS;
-    // Odd rounds (0-indexed) go left-to-right, even go right-to-left (snake)
-    return round % 2 === 0 ? inRound : NUM_TEAMS - 1 - inRound;
+    const positionInRound = pickIndex % NUM_TEAMS;
+    
+    // Round 0,2,4... (1st,3rd,5th...) go 0-11 (teams 1-12)
+    // Round 1,3,5... (2nd,4th,6th...) go 11-0 (teams 12-1) - SNAKE BACK
+    return round % 2 === 0 ? positionInRound : NUM_TEAMS - 1 - positionInRound;
   }
 
   function getTeamFromPickIndex(pickIndex: number): number {

@@ -88,11 +88,18 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
   console.log('📊 MockDraft showSetup:', showSetup);
 
-  // Snake draft logic
+  // Snake draft logic - corrected for proper ordering
   function getTeamPicking(pickNum: number, totalTeams: number = 12): number {
     const round = Math.floor(pickNum / totalTeams);
-    const index = pickNum % totalTeams;
-    return round % 2 === 0 ? index : (totalTeams - 1 - index);
+    const positionInRound = pickNum % totalTeams;
+    
+    // Round 1,3,5... go 1-12 (positions 0-11)
+    // Round 2,4,6... go 12-1 (positions 11-0)
+    if (round % 2 === 0) {
+      return positionInRound; // 0-11 for teams 1-12
+    } else {
+      return totalTeams - 1 - positionInRound; // 11-0 for teams 12-1
+    }
   }
 
   const isUserTurn = !!draftState &&
