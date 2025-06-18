@@ -553,7 +553,9 @@ export default function MockDraftPage() {
                   <div className="grid grid-cols-13 gap-1 bg-gray-50 p-2">
                     <div className="text-xs font-bold text-center">Round</div>
                     {draftState.teams.map((team, index) => {
-                      const isCurrentTeam = getTeamPicking(draftState.currentPick) === index;
+                      const currentPickIndex = totalPicks; // 0-based index for next pick
+                      const currentTeamIndex = getSnakeTeamIndex(currentPickIndex);
+                      const isCurrentTeam = currentTeamIndex === index;
                       const isUserTeam = team.isUser;
                       return (
                         <div

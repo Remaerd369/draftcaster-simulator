@@ -20,18 +20,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // --- Core Utility: Get Team Index for a Pick (Snake) ---
   function getSnakeTeamIndex(pickIndex: number): number {
+    // pickIndex is 0-based
     const round = Math.floor(pickIndex / NUM_TEAMS);
-    const posInRound = pickIndex % NUM_TEAMS;
-    
-    // Round 0 (picks 0-11): Teams 0→11 (forward)
-    // Round 1 (picks 12-23): Teams 11→0 (snake back)
-    // Round 2 (picks 24-35): Teams 0→11 (forward)
-    // Round 3 (picks 36-47): Teams 11→0 (snake back)
-    if (round % 2 === 0) {
-      return posInRound; // Forward: 0→11
-    } else {
-      return NUM_TEAMS - 1 - posInRound; // Snake back: 11→0
-    }
+    const pos = pickIndex % NUM_TEAMS;
+    return round % 2 === 0 ? pos : (NUM_TEAMS - 1 - pos);
+  }
+
+  function getSnakeTeamNumber(pickIndex: number): number {
+    return getSnakeTeamIndex(pickIndex) + 1; // 1-based team number
   }
 
   function getCurrentPickTeam(room: any): number {
@@ -178,23 +174,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         teams,
       };
       const room = await storage.createDraftRoom(roomData);
-      // Auto-draft until user's turn (but don't draft for user)
-      let nextPick = 0;
-      const allPlayers = await storage.getAllPlayers();
+      // Auto-draft until user's turn using correct snake logic
+      const playerPool = await storage.getAllPlayers();
       const userTeamIndex = draftPosition - 1; // Convert to 0-based
       
-      while (nextPick < TOTAL_PICKS) {
-        const currentTeamIndex = getSnakeTeamIndex(nextPick);
+      let pickIndex = 0;
+      while (pickIndex < TOTAL_PICKS) {
+        const currentTeamIndex = getSnakeTeamIndex(pickIndex);
         
-        // Stop auto-drafting when it's the user's turn
+        // Stop when it's user's turn
         if (currentTeamIndex === userTeamIndex) {
-          console.log(`🛑 Stopping auto-draft at pick ${nextPick + 1} - User's turn (Team ${userTeamIndex + 1})`);
+          console.log(`🛑 Stopping auto-draft at pick ${pickIndex + 1} - User's turn (Team ${userTeamIndex + 1})`);
           break;
         }
         
         const currentRoom = await storage.getDraftRoomByCode(sessionId);
         const draftedIds = new Set(currentRoom?.picks.map((p: any) => p.playerId) || []);
-        const availablePlayers = allPlayers.filter(p => !draftedIds.has(p.id));
+        const availablePlayers = playerPool.filter(p => !draftedIds.has(p.id));
         if (!availablePlayers.length) break;
         
         // Best available by ADP
@@ -205,14 +201,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
-        nextPick++;
+        pickIndex++;
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
       if (!updatedRoom) {
         return res.status(404).json({ error: 'Draft room not found' });
       }
       const draftedPlayerIds = new Set(updatedRoom.picks.map((p: any) => p.playerId));
-      const availablePlayers = allPlayers.filter(p => !draftedPlayerIds.has(p.id));
+      const availablePlayers = playerPool.filter((p: any) => !draftedPlayerIds.has(p.id));
       res.json({
         sessionId,
         teams: updatedRoom.teams,
