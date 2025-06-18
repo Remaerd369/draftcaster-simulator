@@ -110,20 +110,27 @@ export function useDraft() {
       localStorage.setItem('draftState', JSON.stringify(updatedDraftState));
       console.log('💾 Updated draft state:', updatedDraftState);
       
-      // Create a mock room structure for compatibility
+      // Create a mock room structure for compatibility  
       const mockRoom = {
         id: Date.now(),
         roomCode: draftData.sessionId,
         status: draftData.status,
-        currentRound: 1,
-        currentPick: 1,
-        currentTeam: 1,
+        currentRound: Math.floor(draftData.currentPick / 12) + 1,
+        currentPick: draftData.currentPick + 1,
+        currentTeam: draftData.currentPick < 240 ? getTeamFromPickIndex(draftData.currentPick) : 1,
         timeRemaining: 30,
-        picks: [],
+        picks: [], // Will be populated by polling
         teams: draftData.teams,
         createdAt: new Date(),
         updatedAt: new Date()
       };
+      
+      // Helper function for snake draft order
+      function getTeamFromPickIndex(pickIndex: number): number {
+        const round = Math.floor(pickIndex / 12);
+        const positionInRound = pickIndex % 12;
+        return round % 2 === 0 ? positionInRound + 1 : 12 - positionInRound;
+      }
       
       setCurrentRoom(mockRoom);
       localStorage.setItem('currentDraftRoom', JSON.stringify(mockRoom));

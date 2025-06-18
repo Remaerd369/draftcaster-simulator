@@ -513,6 +513,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('📤 Sending response with keys:', Object.keys(response));
       res.json(response);
+      
+      // Continue AI drafting after user's turn
+      setTimeout(() => {
+        handleAIDrafting(sessionId);
+      }, 2000);
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });
@@ -599,7 +604,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       currentPickIndex = room.picks.length;
       
       // Small delay to prevent overwhelming the system
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 50));
     }
   }
 

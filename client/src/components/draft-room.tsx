@@ -122,10 +122,12 @@ export default function DraftRoom() {
           {currentRoom.status !== 'completed' && (
             <div className="mt-3 text-center">
               <div className="text-sm text-gray-400">
-                Last Pick: {currentRoom.picks.length > 0 && (
+                Last Pick: {currentRoom.picks && currentRoom.picks.length > 0 ? (
                   <>
                     {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
                   </>
+                ) : (
+                  'Draft starting...'
                 )}
               </div>
             </div>
@@ -144,7 +146,7 @@ export default function DraftRoom() {
               <div className="space-y-3">
                 {(() => {
                   // Calculate user's picks by position
-                  const userPicks = currentRoom.picks.filter((pick: any) => pick.team === draftState.userPosition) || [];
+                  const userPicks = (currentRoom.picks || []).filter((pick: any) => pick.team === draftState.userPosition);
                   const positionCounts = {
                     QB: userPicks.filter((p: any) => p.position === 'QB').length,
                     RB: userPicks.filter((p: any) => p.position === 'RB').length,
@@ -247,8 +249,8 @@ export default function DraftRoom() {
               {teams.map((team: any, index: number) => {
                 const teamNumber = index + 1;
                 const isUserTeam = teamNumber === draftState.userPosition;
-                const isCurrentTeam = teamNumber === currentTeam;
-                const teamPicks = currentRoom.picks.filter((p: any) => p.team === teamNumber);
+                const isCurrentTeam = teamNumber === currentRoom.currentTeam;
+                const teamPicks = (currentRoom.picks || []).filter((p: any) => p.team === teamNumber);
 
                 return (
                   <div
