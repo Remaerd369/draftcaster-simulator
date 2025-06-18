@@ -133,66 +133,17 @@ export default function DraftRoom() {
             })}
           </div>
           
-          <div className="mt-3 flex items-center justify-center gap-4">
-            {currentRoom.status === 'waiting' && !draftState.userPosition && (
-              <div className="flex items-center gap-4">
-                <span className="text-white">Select Your Draft Position:</span>
-                <select 
-                  onChange={(e) => {
-                    const position = parseInt(e.target.value);
-                    setDraftState(prev => ({ ...prev, userPosition: position }));
-                    
-                    // Auto-start if position 3 or later is selected
-                    if (position >= 3) {
-                      setTimeout(() => {
-                        sendMessage({
-                          type: 'start_draft',
-                          roomCode: currentRoom.roomCode,
-                          userId: draftState.userId,
-                        });
-                      }, 500);
-                    }
-                  }}
-                  className="bg-gray-700 text-white border border-gray-600 rounded px-3 py-1"
-                  defaultValue=""
-                >
-                  <option value="" disabled>Choose Position</option>
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <option key={i + 1} value={i + 1}>
-                      Team {i + 1}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-            {currentRoom.status === 'waiting' && draftState.userPosition && draftState.userPosition < 3 && (
-              <Button
-                onClick={() => sendMessage({
-                  type: 'start_draft',
-                  roomCode: currentRoom.roomCode,
-                  userId: draftState.userId,
-                })}
-                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2"
-              >
-                Start Draft (You are Team {draftState.userPosition})
-              </Button>
-            )}
-            {currentRoom.status === 'waiting' && draftState.userPosition && draftState.userPosition >= 3 && (
-              <div className="text-green-400 text-sm">
-                Auto-starting draft... AI will pick for Teams 1-{draftState.userPosition - 1}
-              </div>
-            )}
-            {currentRoom.status === 'active' && currentRoom.picks.length > 0 && (
+          {currentRoom.status !== 'completed' && (
+            <div className="mt-3 text-center">
               <div className="text-sm text-gray-400">
-                Last Pick: {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
+                Last Pick: {currentRoom.picks.length > 0 && (
+                  <>
+                    {currentRoom.picks[currentRoom.picks.length - 1]?.playerName} | {currentRoom.picks[currentRoom.picks.length - 1]?.position} {currentRoom.picks[currentRoom.picks.length - 1]?.playerTeam}
+                  </>
+                )}
               </div>
-            )}
-            {currentRoom.status === 'active' && draftState.userPosition && (
-              <div className="text-sm text-gray-300">
-                You are Team {draftState.userPosition} • {currentRoom.currentTeam === draftState.userPosition ? 'YOUR TURN!' : `Team ${currentRoom.currentTeam} is picking`}
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 
