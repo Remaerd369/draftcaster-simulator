@@ -153,11 +153,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`🎯 After pick - Current pick ${updatedRoom?.currentPick}, team ${currentTeamIndex + 1}, isUser: ${currentTeam?.isUser}`);
     
     if (currentTeam?.isUser && updatedRoom?.status === 'active') {
-      console.log(`⏸️ USER TURN - Starting 30s timer for pick ${updatedRoom.currentPick + 1}`);
-      // Update room with timer and broadcast user turn
+      console.log(`⏸️ USER TURN detected - Starting 30s timer for pick ${updatedRoom.currentPick + 1}`);
+      // Update room with timer 
       await storage.updateDraftRoom(updatedRoom.id, {
         timeRemaining: 30
       });
+      // Start the actual countdown timer
+      startDraftTimer(roomCode);
       broadcastToRoom(roomCode, {
         type: 'user_turn',
         timeRemaining: 30,

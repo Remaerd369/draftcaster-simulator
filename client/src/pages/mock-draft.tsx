@@ -103,17 +103,23 @@ export default function MockDraftPage() {
     }
   }
 
-  const isUserTurn = !!draftState &&
-    getTeamPicking(draftState.currentPick) === draftState.userTeamIndex &&
+  // Fix: userTeamIndex is 0-based, but team numbers are 1-based
+  // So user team 11 has userTeamIndex 10, and getTeamPicking returns 1-based team numbers
+  const teamPickingNow = draftState ? getTeamPicking(draftState.currentPick) : 0;
+  const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
+  const isUserTurn = !!draftState && 
+    teamPickingNow === userTeamNumber && 
     draftState.status === "active";
   
   console.log('🎯 User turn check:', {
     currentPick: draftState?.currentPick,
-    teamPicking: draftState ? getTeamPicking(draftState.currentPick) : null,
+    teamPickingNow,
     userTeamIndex: draftState?.userTeamIndex,
+    userTeamNumber,
     isUserTurn,
     status: draftState?.status,
-    timeRemaining: draftState?.timeRemaining
+    timeRemaining: draftState?.timeRemaining,
+    picksSoFar: draftState?.teams?.reduce((sum: number, t: any) => sum + (t.picks?.length || 0), 0)
   });
 
   // --- Draft controls ---
@@ -133,7 +139,7 @@ export default function MockDraftPage() {
       if (!res.ok) throw new Error("Failed to start draft");
       const state = await res.json();
       console.log('🚀 Draft start response:', state);
-      console.log('🚀 Initial teams:', state.teams?.map(t => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+      console.log('🚀 Initial teams:', state.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
       setDraftState({ ...state, setupOptions });
       setShowSetup(false);
       
