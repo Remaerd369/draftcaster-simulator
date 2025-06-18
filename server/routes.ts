@@ -113,18 +113,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     };
     
     const updatedPicks = [...room.picks, pick];
-    const { nextRound, nextPick, nextTeam } = calculateNextPick(room.currentRound, room.currentPick, room.currentTeam);
+    const { nextRound, nextPick, nextTeam, status } = calculateNextPick(room.currentRound, room.currentPick, room.currentTeam);
     
     console.log('Updating room with pick:', pick);
-    console.log('Next pick info:', { nextRound, nextPick, nextTeam });
+    console.log('Next pick info:', { nextRound, nextPick, nextTeam, status });
     
-    await storage.updateDraftRoom(room.id, {
+    const updateData: any = {
       picks: updatedPicks,
       currentRound: nextRound,
       currentPick: nextPick,
       currentTeam: nextTeam,
       timeRemaining: 30,
-    });
+    };
+    
+    // Mark as completed if draft is done
+    if (status === 'completed') {
+      updateData.status = 'completed';
+    }
+    
+    await storage.updateDraftRoom(room.id, updateData);
     
     // Broadcast updated room state to all clients
     const updatedRoom = await storage.getDraftRoomByCode(roomCode);
@@ -142,24 +149,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     let nextPick = currentPick + 1;
     let nextTeam: number;
     
-    if (currentPick >= 240) { // 20 rounds * 12 teams
-      return { nextRound: 21, nextPick: 241, nextTeam: 1 }; // Draft complete
+    // Check if draft is complete (20 rounds * 12 teams = 240 picks)
+    if (currentPick >= 240) {
+      return { nextRound: 21, nextPick: 241, nextTeam: 1, status: 'completed' };
     }
     
     // Snake draft logic
-    if (currentRound % 2 === 1) { // Odd rounds go 1->12
-      nextTeam = currentTeam === 12 ? 12 : currentTeam + 1;
+    if (currentRound % 2 === 1) { // Odd rounds: 1->2->3->...->12
       if (currentTeam === 12) {
         nextRound++;
+        nextTeam = 12; // Stay at 12 for even round
+      } else {
+        nextTeam = currentTeam + 1;
       }
-    } else { // Even rounds go 12->1
-      nextTeam = currentTeam === 1 ? 1 : currentTeam - 1;
+    } else { // Even rounds: 12->11->10->...->1
       if (currentTeam === 1) {
         nextRound++;
+        nextTeam = 1; // Stay at 1 for next odd round
+      } else {
+        nextTeam = currentTeam - 1;
       }
     }
     
-    return { nextRound, nextPick, nextTeam };
+    return { nextRound, nextPick, nextTeam, status: nextRound > 20 ? 'completed' : 'active' };
   }
 
   async function startDraftTimer(roomCode: string) {

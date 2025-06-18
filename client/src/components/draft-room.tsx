@@ -196,22 +196,33 @@ export default function DraftRoom() {
             <div className="bg-gray-800 border border-gray-700 rounded-lg p-4 sticky top-4">
               <h3 className="text-lg font-bold text-white mb-4">Roster</h3>
               <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">QB</span>
-                  <span className="text-white font-bold">4/1</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">RB</span>
-                  <span className="text-white font-bold">6/2</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">WR</span>
-                  <span className="text-white font-bold">8/3</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400">TE</span>
-                  <span className="text-white font-bold">2/1</span>
-                </div>
+                {(() => {
+                  // Calculate user's picks by position
+                  const userPicks = currentRoom.picks.filter((pick: any) => pick.team === draftState.userPosition) || [];
+                  const positionCounts = {
+                    QB: userPicks.filter((p: any) => p.position === 'QB').length,
+                    RB: userPicks.filter((p: any) => p.position === 'RB').length,
+                    WR: userPicks.filter((p: any) => p.position === 'WR').length,
+                    TE: userPicks.filter((p: any) => p.position === 'TE').length,
+                  };
+                  
+                  // Standard best ball roster requirements (20 total picks)
+                  const maxByPosition = {
+                    QB: 4,
+                    RB: 8,
+                    WR: 8,
+                    TE: 2,
+                  };
+                  
+                  return Object.entries(positionCounts).map(([position, count]) => (
+                    <div key={position} className="flex justify-between items-center">
+                      <span className="text-gray-400">{position}</span>
+                      <span className={`text-white font-bold ${count >= maxByPosition[position as keyof typeof maxByPosition] ? 'text-green-400' : ''}`}>
+                        {maxByPosition[position as keyof typeof maxByPosition]}/{count}
+                      </span>
+                    </div>
+                  ));
+                })()}
               </div>
               
               <div className="mt-4 sm:mt-6 space-y-2">
