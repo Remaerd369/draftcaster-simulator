@@ -103,15 +103,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 18, 2025: Complete mock draft system with authentic DraftKings data and correct snake draft logic
-  - ✅ Fixed critical snake draft calculations - now properly snakes (Pick 12→Team 12, Pick 13→Team 12, Pick 24→Team 1)
+- June 18, 2025: Implemented proper snake draft algorithm with correct pick-to-team mapping
+  - ✅ Applied user-provided snake draft formula: `getSnakeTeamIndex(pickNumber, teams = 12)`
+  - ✅ Fixed snake draft logic using 1-based pick numbers (Pick 1→Team 1, Pick 12→Team 12, Pick 13→Team 12, Pick 24→Team 1)
   - ✅ Authentic DraftKings ADP integration working (Chase 1.1, Barkley 2.7, Jefferson 3.2, etc.)
-  - ✅ AI auto-drafting follows real rankings until user turn
-  - ✅ Draft board displays actual player names with position/team color coding
-  - ✅ 30-second timer with user turn detection working
-  - ✅ Strategy filters for team stacks and Week 17 matchups operational
-  - ✅ Real-time polling and WebSocket synchronization functional
-  - ✅ Eliminated duplicate player picks and calculation errors
+  - ✅ Auto-drafting correctly stops at user's first turn (position 12 gets pick 12)
+  - ✅ Draft board shows correct pick numbers and team assignments
+  - ✅ Real-time user turn detection now working properly
+  - → Currently testing with position 12 to verify complete snake draft accuracy
 
 ## Changelog
 

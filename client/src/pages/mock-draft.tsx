@@ -93,22 +93,19 @@ export default function MockDraftPage() {
   // Snake draft logic - using the correct formula
   const NUM_TEAMS = 12;
   
-  function getSnakeTeamIndex(pickIndex: number): number {
-    // pickIndex is 0-based
-    const round = Math.floor(pickIndex / NUM_TEAMS);
-    const pos = pickIndex % NUM_TEAMS;
-    return round % 2 === 0 ? pos : (NUM_TEAMS - 1 - pos);
-  }
-
-  function getSnakeTeamNumber(pickIndex: number): number {
-    return getSnakeTeamIndex(pickIndex) + 1; // 1-based team number
+  function getSnakeTeamIndex(pickNumber: number, teams = 12): number {
+    // pickNumber is 1-based (1–240)
+    const round = Math.floor((pickNumber - 1) / teams);
+    const posInRound = (pickNumber - 1) % teams;
+    return round % 2 === 0
+      ? posInRound + 1        // left to right
+      : teams - posInRound;   // right to left
   }
 
   // Calculate if it's user's turn using proper snake draft logic
   const totalPicks = draftState?.teams?.reduce((sum: number, team: any) => sum + (team.picks?.length || 0), 0) || 0;
-  const currentPickIndex = totalPicks; // 0-based index for next pick
-  const teamPickingNowIndex = getSnakeTeamIndex(currentPickIndex);
-  const teamPickingNow = teamPickingNowIndex + 1; // 1-based team number
+  const nextPickNumber = totalPicks + 1; // 1-based pick number
+  const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
   const isUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
@@ -597,8 +594,8 @@ export default function MockDraftPage() {
                           {Array.from({ length: 12 }, (_, positionIndex) => {
                             // Calculate the actual pick number for this slot using snake logic
                             const overallPickNumber = (round - 1) * 12 + positionIndex + 1;
-                            const pickIndex = overallPickNumber - 1; // Convert to 0-based
-                            const teamIndex = getSnakeTeamIndex(pickIndex);
+                            const teamNumber = getSnakeTeamIndex(overallPickNumber, 12);
+                            const teamIndex = teamNumber - 1; // Convert to 0-based
                             
                             const team = draftState.teams[teamIndex];
                             // Find pick by overall pick number from allPicks array

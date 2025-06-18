@@ -19,32 +19,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
 
   // --- Core Utility: Get Team Index for a Pick (Snake) ---
-  function getSnakeTeamIndex(pickIndex: number): number {
-    // pickIndex is 0-based
-    const round = Math.floor(pickIndex / NUM_TEAMS);
-    const pos = pickIndex % NUM_TEAMS;
-    return round % 2 === 0 ? pos : (NUM_TEAMS - 1 - pos);
-  }
-
-  function getSnakeTeamNumber(pickIndex: number): number {
-    return getSnakeTeamIndex(pickIndex) + 1; // 1-based team number
-  }
-
-  function getSnakeTeamIndex(pickIndex: number): number {
-    const round = Math.floor(pickIndex / 12);
-    const position = pickIndex % 12;
-    
-    if (round % 2 === 0) {
-      // Even rounds (0,2,4...): picks go 1-12 (teams 0-11)
-      return position;
-    } else {
-      // Odd rounds (1,3,5...): picks go 12-1 (teams 11-0)
-      return 11 - position;
-    }
+  function getSnakeTeamIndex(pickNumber: number, teams = 12): number {
+    // pickNumber is 1-based (1–240)
+    const round = Math.floor((pickNumber - 1) / teams);
+    const posInRound = (pickNumber - 1) % teams;
+    return round % 2 === 0
+      ? posInRound + 1        // left to right
+      : teams - posInRound;   // right to left
   }
 
   function getCurrentPickTeam(room: any): number {
-    return getSnakeTeamIndex(room.picks.length);
+    const nextPickNumber = room.picks.length + 1; // 1-based pick number
+    return getSnakeTeamIndex(nextPickNumber, 12);
   }
 
   // --- WebSocket Real-time Broadcast ---
@@ -98,15 +84,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     // Continue AI drafting only if next pick is not user's turn
     if (updatedRoom && updatedPicks.length < TOTAL_PICKS && updatedRoom.status === 'active') {
-      const nextPickIndex = updatedPicks.length; // 0-based index for next pick
-      const nextTeamIndex = getSnakeTeamIndex(nextPickIndex);
-      const nextTeam = updatedRoom.teams[nextTeamIndex];
+      const nextPickNumber = updatedPicks.length + 1; // 1-based pick number
+      const nextTeamNumber = getSnakeTeamIndex(nextPickNumber, 12);
+      const nextTeam = updatedRoom.teams[nextTeamNumber - 1]; // Convert to 0-based index
       
       if (nextTeam && !nextTeam.isUser) {
-        console.log(`📋 Next pick ${nextPickIndex + 1} is Team ${nextTeamIndex + 1} (AI) - continuing auto-draft`);
+        console.log(`📋 Next pick ${nextPickNumber} is Team ${nextTeamNumber} (AI) - continuing auto-draft`);
         setTimeout(() => handleAIAutoPick(roomCode), 800);
       } else if (nextTeam?.isUser) {
-        console.log(`🎯 Next pick ${nextPickIndex + 1} is Team ${nextTeamIndex + 1} (USER) - waiting for user input`);
+        console.log(`🎯 Next pick ${nextPickNumber} is Team ${nextTeamNumber} (USER) - waiting for user input`);
       }
     }
   }
@@ -194,13 +180,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🎯 User is at position ${draftPosition}, will stop at their first turn`);
       
       // Auto-draft until we reach user's first turn
-      let pickIndex = 0;
-      while (pickIndex < TOTAL_PICKS) {
-        const currentTeamIndex = getSnakeTeamIndex(pickIndex);
+      let pickNumber = 1;
+      while (pickNumber <= TOTAL_PICKS) {
+        const currentTeamNumber = getSnakeTeamIndex(pickNumber, 12);
         
         // Stop when it's user's turn
-        if (currentTeamIndex === userTeamIndex) {
-          console.log(`🛑 Stopping auto-draft at pick ${pickIndex + 1} - User's turn (Team ${userTeamIndex + 1})`);
+        if (currentTeamNumber === draftPosition) {
+          console.log(`🛑 Stopping auto-draft at pick ${pickNumber} - User's turn (Team ${draftPosition})`);
           break;
         }
         
@@ -216,9 +202,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return a.adp - b.adp;
         });
         
-        console.log(`🤖 Auto-drafting pick ${pickIndex + 1} for Team ${currentTeamIndex + 1}: ${availablePlayers[0].name}`);
+        console.log(`🤖 Auto-drafting pick ${pickNumber} for Team ${currentTeamNumber}: ${availablePlayers[0].name}`);
         await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
-        pickIndex++;
+        pickNumber++;
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
       if (!updatedRoom) {
