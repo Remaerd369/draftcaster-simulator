@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Volleyball, Download, History, Upload } from "lucide-react";
 import EnhancedDraftSetup from "@/components/enhanced-draft-setup";
-import DraftBoard from "@/components/draft-board";
+import DraftRoom from "@/components/draft-room";
 import DraftHistoryModal from "@/components/draft-history-modal";
 import ADPUpdateModal from "@/components/adp-update-modal";
 import { useDraft } from "@/hooks/use-draft";
@@ -76,7 +76,10 @@ export default function Home() {
       {showSetup ? (
         <EnhancedDraftSetup onStart={() => setShowSetup(false)} />
       ) : (
-        <DraftBoard />
+        <div className="bg-blue-900 border-8 border-red-500 p-4">
+          <div className="text-white text-xl font-bold mb-4">TESTING: DRAFT ROOM LOADING</div>
+          <DraftRoom />
+        </div>
       )}
 
       {/* Modals */}
