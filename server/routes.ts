@@ -517,7 +517,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Continue AI drafting after user's turn
       setTimeout(() => {
         handleAIDrafting(sessionId);
-      }, 2000);
+      }, 1000);
     } catch (error) {
       console.error('❌ Failed to start draft:', error);
       res.status(500).json({ message: "Failed to start draft" });

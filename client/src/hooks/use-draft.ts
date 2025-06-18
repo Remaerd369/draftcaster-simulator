@@ -135,6 +135,9 @@ export function useDraft() {
       setCurrentRoom(mockRoom);
       localStorage.setItem('currentDraftRoom', JSON.stringify(mockRoom));
       console.log('🏠 Mock room created for compatibility:', mockRoom);
+      
+      // Start polling for real-time updates
+      startPolling(draftData.sessionId);
     },
     onError: (error) => {
       console.error('❌ Draft start failed:', error);
