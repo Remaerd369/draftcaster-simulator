@@ -13,12 +13,40 @@ export interface DraftStrategy {
   };
 }
 
+export const DRAFT_STRATEGY_FILTERS = [
+  // A. Anchor/Fade Strategies
+  'Zero RB', 'Hero RB', 'Double Hero RB', 'Robust RB', 'Modified Zero RB', 'Bimodal RB', 'Hyperfragile',
+  'Zero WR', 'Hero WR', 'Robust WR',
+  'Zero TE', 'Hero TE',
+  'Zero QB', 'Hero QB',
+  
+  // B. Stacking and Game Correlation
+  'Elite QB Stack', 'Double Stack', 'Triple Stack', 'Game Stack', 'Super Stack', 'Bring Back Stack',
+  'Naked QB', 'No Stack / Uncorrelated',
+  
+  // D. Advanced Tournament Types
+  'Elite TE', 'Double Elite TE', 'Elite QB', 'Double Elite QB', 'Onslaught', 'Autodraft', 'Value Hound',
+  
+  // E. Other
+  'Upside-Only', 'Fragile RB', 'Quantity RB', 'Fragile WR', 'Pure Balanced'
+];
+
+export const ROSTER_BUILD_FILTERS = [
+  '2QB-5RB-9WR-2TE', '2QB-6RB-8WR-2TE', '3QB-5RB-8WR-2TE', '2QB-4RB-10WR-2TE',
+  '2QB-5RB-8WR-3TE', '1QB-6RB-9WR-2TE', '2QB-7RB-7WR-2TE', '3QB-4RB-9WR-2TE'
+];
+
+export const STACK_TYPE_FILTERS = [
+  'No Stack', 'Single Stack', 'Double Stack', 'Triple Stack', 'Super Stack', 
+  'Game Stack', 'Bring Back Stack', 'Naked QB', 'Opponent Bring Back'
+];
+
 export const DRAFT_STRATEGIES: DraftStrategy[] = [
-  // 1. Positional Anchor/Zero Strategies
+  // A. Anchor/Fade Strategies
   {
     id: "zero_rb",
     name: "Zero RB",
-    category: "Positional Anchor/Zero",
+    category: "Anchor/Fade",
     description: "RBs faded, heavy WRs early",
     targets: ["WR", "TE", "QB"],
     avoids: ["RB"],
@@ -300,22 +328,29 @@ export const DRAFT_STRATEGIES: DraftStrategy[] = [
 ];
 
 export const WEEK_17_MATCHUPS = [
-  { teams: ["KC", "DEN"], game: "Chiefs @ Broncos", projected: "High scoring" },
-  { teams: ["BUF", "NYJ"], game: "Bills @ Jets", projected: "Medium scoring" },
-  { teams: ["PHI", "DAL"], game: "Eagles @ Cowboys", projected: "High scoring" },
-  { teams: ["DET", "SF"], game: "Lions @ 49ers", projected: "High scoring" },
-  { teams: ["BAL", "CLE"], game: "Ravens @ Browns", projected: "Medium scoring" },
-  { teams: ["MIA", "NE"], game: "Dolphins @ Patriots", projected: "Medium scoring" },
-  { teams: ["ATL", "CAR"], game: "Falcons @ Panthers", projected: "Medium scoring" },
-  { teams: ["TB", "NO"], game: "Buccaneers @ Saints", projected: "Medium scoring" },
-  { teams: ["CIN", "PIT"], game: "Bengals @ Steelers", projected: "Medium scoring" },
-  { teams: ["TEN", "HOU"], game: "Titans @ Texans", projected: "Medium scoring" },
-  { teams: ["IND", "JAX"], game: "Colts @ Jaguars", projected: "Low scoring" },
-  { teams: ["GB", "CHI"], game: "Packers @ Bears", projected: "Medium scoring" },
-  { teams: ["MIN", "WAS"], game: "Vikings @ Commanders", projected: "Medium scoring" },
-  { teams: ["LAR", "SEA"], game: "Rams @ Seahawks", projected: "Medium scoring" },
-  { teams: ["LV", "LAC"], game: "Raiders @ Chargers", projected: "Medium scoring" },
-  { teams: ["ARI", "NYG"], game: "Cardinals @ Giants", projected: "Low scoring" }
+  { home: 'Cowboys', away: 'Commanders', teams: ['DAL', 'WAS'], projected: "High scoring" },
+  { home: 'Lions', away: 'Vikings', teams: ['DET', 'MIN'], projected: "High scoring" },
+  { home: 'Broncos', away: 'Chiefs', teams: ['DEN', 'KC'], projected: "High scoring" },
+  { home: 'Steelers', away: 'Browns', teams: ['PIT', 'CLE'], projected: "Medium scoring" },
+  { home: 'Jaguars', away: 'Colts', teams: ['JAX', 'IND'], projected: "Low scoring" },
+  { home: 'Buccaneers', away: 'Dolphins', teams: ['TB', 'MIA'], projected: "Medium scoring" },
+  { home: 'Patriots', away: 'Jets', teams: ['NE', 'NYJ'], projected: "Medium scoring" },
+  { home: 'Saints', away: 'Titans', teams: ['NO', 'TEN'], projected: "Medium scoring" },
+  { home: 'Eagles', away: 'Bills', teams: ['PHI', 'BUF'], projected: "High scoring" },
+  { home: 'Bears', away: '49ers', teams: ['CHI', 'SF'], projected: "High scoring" },
+  { home: 'Rams', away: 'Falcons', teams: ['LAR', 'ATL'], projected: "Medium scoring" },
+  { home: 'Seahawks', away: 'Panthers', teams: ['SEA', 'CAR'], projected: "Medium scoring" },
+  { home: 'Cardinals', away: 'Bengals', teams: ['ARI', 'CIN'], projected: "Medium scoring" },
+  { home: 'Ravens', away: 'Packers', teams: ['BAL', 'GB'], projected: "High scoring" },
+  { home: 'Texans', away: 'Chargers', teams: ['HOU', 'LAC'], projected: "Medium scoring" },
+  { home: 'Giants', away: 'Raiders', teams: ['NYG', 'LV'], projected: "Low scoring" }
+];
+
+export const WEEK_17_OPPOSING_PAIRS = [
+  ['DAL', 'WAS'], ['DET', 'MIN'], ['DEN', 'KC'], ['PIT', 'CLE'],
+  ['JAX', 'IND'], ['TB', 'MIA'], ['NE', 'NYJ'], ['NO', 'TEN'],
+  ['PHI', 'BUF'], ['CHI', 'SF'], ['LAR', 'ATL'], ['SEA', 'CAR'],
+  ['ARI', 'CIN'], ['BAL', 'GB'], ['HOU', 'LAC'], ['NYG', 'LV']
 ];
 
 export function detectStrategy(picks: any[], totalRounds: number = 20): string[] {

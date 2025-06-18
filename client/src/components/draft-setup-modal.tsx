@@ -3,144 +3,273 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dice1 } from "lucide-react";
 import { useDraft } from "@/hooks/use-draft";
+import { DRAFT_STRATEGIES, WEEK_17_MATCHUPS } from "@/lib/draft-strategies";
+import TeamStackCards from "./team-stack-cards";
 
 interface DraftSetupModalProps {
   onStart: () => void;
 }
 
-const strategies = [
-  { id: "zero-rb", label: "Zero RB Strategy" },
-  { id: "anchor-rb", label: "Anchor RB Strategy" },
-  { id: "4wr-early", label: "4 WR before Round 7" },
-  { id: "rb-heavy", label: "RB Heavy (3+ RBs early)" },
-];
-
-const matchupStacks = [
-  { id: "min-det", label: "MIN vs DET" },
-  { id: "gb-bal", label: "GB vs BAL" },
-  { id: "buf-ne", label: "BUF vs NE" },
-  { id: "kc-den", label: "KC vs DEN" },
-  { id: "dal-phi", label: "DAL vs PHI" },
-  { id: "mia-nyj", label: "MIA vs NYJ" },
-];
-
-const teamStacks = [
-  // AFC East
-  { id: "buf", team: "Buffalo Bills", abbr: "BUF", players: { QB: "Josh Allen", RB: "James Cook", WR: "Stefon Diggs", TE: "Dalton Kincaid" } },
-  { id: "mia", team: "Miami Dolphins", abbr: "MIA", players: { QB: "Tua Tagovailoa", RB: "De'Von Achane", WR: "Tyreek Hill", TE: "Mike Gesicki" } },
-  { id: "ne", team: "New England Patriots", abbr: "NE", players: { QB: "Mac Jones", RB: "Rhamondre Stevenson", WR: "DeVante Parker", TE: "Hunter Henry" } },
-  { id: "nyj", team: "New York Jets", abbr: "NYJ", players: { QB: "Aaron Rodgers", RB: "Breece Hall", WR: "Garrett Wilson", TE: "Tyler Conklin" } },
-  
-  // AFC North
-  { id: "bal", team: "Baltimore Ravens", abbr: "BAL", players: { QB: "Lamar Jackson", RB: "Derrick Henry", WR: "Zay Flowers", TE: "Mark Andrews" } },
-  { id: "cin", team: "Cincinnati Bengals", abbr: "CIN", players: { QB: "Joe Burrow", RB: "Joe Mixon", WR: "Ja'Marr Chase", TE: "Tee Higgins" } },
-  { id: "cle", team: "Cleveland Browns", abbr: "CLE", players: { QB: "Deshaun Watson", RB: "Nick Chubb", WR: "Amari Cooper", TE: "David Njoku" } },
-  { id: "pit", team: "Pittsburgh Steelers", abbr: "PIT", players: { QB: "Russell Wilson", RB: "Najee Harris", WR: "George Pickens", TE: "Pat Freiermuth" } },
-  
-  // AFC South
-  { id: "hou", team: "Houston Texans", abbr: "HOU", players: { QB: "C.J. Stroud", RB: "Joe Mixon", WR: "Nico Collins", TE: "Dalton Schultz" } },
-  { id: "ind", team: "Indianapolis Colts", abbr: "IND", players: { QB: "Anthony Richardson", RB: "Jonathan Taylor", WR: "Michael Pittman Jr.", TE: "Kylen Granson" } },
-  { id: "jax", team: "Jacksonville Jaguars", abbr: "JAX", players: { QB: "Trevor Lawrence", RB: "Travis Etienne", WR: "Calvin Ridley", TE: "Evan Engram" } },
-  { id: "ten", team: "Tennessee Titans", abbr: "TEN", players: { QB: "Will Levis", RB: "Tony Pollard", WR: "DeAndre Hopkins", TE: "Chig Okonkwo" } },
-  
-  // AFC West
-  { id: "den", team: "Denver Broncos", abbr: "DEN", players: { QB: "Bo Nix", RB: "Javonte Williams", WR: "Courtland Sutton", TE: "Greg Dulcich" } },
-  { id: "kc", team: "Kansas City Chiefs", abbr: "KC", players: { QB: "Patrick Mahomes", RB: "Isiah Pacheco", WR: "Xavier Worthy", TE: "Travis Kelce" } },
-  { id: "lv", team: "Las Vegas Raiders", abbr: "LV", players: { QB: "Gardner Minshew", RB: "Alexander Mattison", WR: "Davante Adams", TE: "Brock Bowers" } },
-  { id: "lac", team: "Los Angeles Chargers", abbr: "LAC", players: { QB: "Justin Herbert", RB: "J.K. Dobbins", WR: "Keenan Allen", TE: "Daiyan Henley" } },
-  
-  // NFC East
-  { id: "dal", team: "Dallas Cowboys", abbr: "DAL", players: { QB: "Dak Prescott", RB: "Ezekiel Elliott", WR: "CeeDee Lamb", TE: "Jake Ferguson" } },
-  { id: "nyg", team: "New York Giants", abbr: "NYG", players: { QB: "Daniel Jones", RB: "Saquon Barkley", WR: "Malik Nabers", TE: "Darren Waller" } },
-  { id: "phi", team: "Philadelphia Eagles", abbr: "PHI", players: { QB: "Jalen Hurts", RB: "Kenneth Gainwell", WR: "A.J. Brown", TE: "Dallas Goedert" } },
-  { id: "was", team: "Washington Commanders", abbr: "WAS", players: { QB: "Jayden Daniels", RB: "Brian Robinson Jr.", WR: "Terry McLaurin", TE: "Zach Ertz" } },
-  
-  // NFC North
-  { id: "chi", team: "Chicago Bears", abbr: "CHI", players: { QB: "Caleb Williams", RB: "D'Andre Swift", WR: "DJ Moore", TE: "Cole Kmet" } },
-  { id: "det", team: "Detroit Lions", abbr: "DET", players: { QB: "Jared Goff", RB: "Jahmyr Gibbs", WR: "Amon-Ra St. Brown", TE: "Sam LaPorta" } },
-  { id: "gb", team: "Green Bay Packers", abbr: "GB", players: { QB: "Jordan Love", RB: "Josh Jacobs", WR: "Jayden Reed", TE: "Tucker Kraft" } },
-  { id: "min", team: "Minnesota Vikings", abbr: "MIN", players: { QB: "Sam Darnold", RB: "Aaron Jones", WR: "Justin Jefferson", TE: "T.J. Hockenson" } },
-  
-  // NFC South
-  { id: "atl", team: "Atlanta Falcons", abbr: "ATL", players: { QB: "Kirk Cousins", RB: "Bijan Robinson", WR: "Drake London", TE: "Kyle Pitts" } },
-  { id: "car", team: "Carolina Panthers", abbr: "CAR", players: { QB: "Bryce Young", RB: "Chuba Hubbard", WR: "Diontae Johnson", TE: "Ja'Tavion Sanders" } },
-  { id: "no", team: "New Orleans Saints", abbr: "NO", players: { QB: "Derek Carr", RB: "Alvin Kamara", WR: "Chris Olave", TE: "Juwan Johnson" } },
-  { id: "tb", team: "Tampa Bay Buccaneers", abbr: "TB", players: { QB: "Baker Mayfield", RB: "Rachaad White", WR: "Mike Evans", TE: "Cade Otton" } },
-  
-  // NFC West
-  { id: "ari", team: "Arizona Cardinals", abbr: "ARI", players: { QB: "Kyler Murray", RB: "James Conner", WR: "Marvin Harrison Jr.", TE: "Trey McBride" } },
-  { id: "lar", team: "Los Angeles Rams", abbr: "LAR", players: { QB: "Matthew Stafford", RB: "Kyren Williams", WR: "Cooper Kupp", TE: "Colby Parkinson" } },
-  { id: "sf", team: "San Francisco 49ers", abbr: "SF", players: { QB: "Brock Purdy", RB: "Christian McCaffrey", WR: "Deebo Samuel", TE: "George Kittle" } },
-  { id: "sea", team: "Seattle Seahawks", abbr: "SEA", players: { QB: "Geno Smith", RB: "Kenneth Walker III", WR: "DK Metcalf", TE: "Noah Fant" } },
-];
+// Group strategies by category
+const strategiesByCategory = DRAFT_STRATEGIES.reduce((acc, strategy) => {
+  if (!acc[strategy.category]) {
+    acc[strategy.category] = [];
+  }
+  acc[strategy.category].push(strategy);
+  return acc;
+}, {} as Record<string, typeof DRAFT_STRATEGIES>);
 
 export default function DraftSetupModal({ onStart }: DraftSetupModalProps) {
-  const [selectedPosition, setSelectedPosition] = useState<number | null>(null);
+  const [draftPosition, setDraftPosition] = useState<number>(1);
   const [selectedStrategies, setSelectedStrategies] = useState<string[]>([]);
-  const [selectedMatchups, setSelectedMatchups] = useState<string[]>([]);
-  const [selectedStacks, setSelectedStacks] = useState<string[]>([]);
+  const [selectedMatchupStacks, setSelectedMatchupStacks] = useState<string[]>([]);
+  const [selectedTeamStacks, setSelectedTeamStacks] = useState<string[]>([]);
+  
   const { createDraftRoom } = useDraft();
 
-  const handlePositionSelect = (position: number) => {
-    setSelectedPosition(position);
-  };
-
-  const handleRandomPosition = () => {
-    const randomPos = Math.floor(Math.random() * 12) + 1;
-    setSelectedPosition(randomPos);
-  };
-
-  const handleStrategyChange = (strategyId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedStrategies([...selectedStrategies, strategyId]);
-    } else {
-      setSelectedStrategies(selectedStrategies.filter(id => id !== strategyId));
+  const handleStart = async () => {
+    try {
+      await createDraftRoom({
+        draftPosition,
+        strategies: selectedStrategies,
+        matchupStacks: selectedMatchupStacks,
+        teamStacks: selectedTeamStacks
+      });
+      onStart();
+    } catch (error) {
+      console.error('Error creating draft room:', error);
     }
   };
 
-  const handleMatchupChange = (matchupId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedMatchups([...selectedMatchups, matchupId]);
-    } else {
-      setSelectedMatchups(selectedMatchups.filter(id => id !== matchupId));
-    }
+  const randomizePosition = () => {
+    setDraftPosition(Math.floor(Math.random() * 12) + 1);
   };
 
-  const handleStackChange = (stackId: string, checked: boolean) => {
-    if (checked) {
-      setSelectedStacks([...selectedStacks, stackId]);
-    } else {
-      setSelectedStacks(selectedStacks.filter(id => id !== stackId));
-    }
+  const toggleStrategy = (strategyId: string) => {
+    setSelectedStrategies(prev => 
+      prev.includes(strategyId) 
+        ? prev.filter(id => id !== strategyId)
+        : [...prev, strategyId]
+    );
   };
 
-  const handleStartDraft = async () => {
-    if (!selectedPosition) {
-      return;
-    }
-
-    await createDraftRoom({
-      draftPosition: selectedPosition,
-      strategies: selectedStrategies,
-      matchupStacks: selectedMatchups,
-      teamStacks: selectedStacks,
-    });
-
-    onStart();
+  const toggleMatchupStack = (matchupId: string) => {
+    setSelectedMatchupStacks(prev => 
+      prev.includes(matchupId) 
+        ? prev.filter(id => id !== matchupId)
+        : [...prev, matchupId]
+    );
   };
 
-  const resetFilters = () => {
-    setSelectedPosition(null);
-    setSelectedStrategies([]);
-    setSelectedMatchups([]);
-    setSelectedStacks([]);
+  const toggleTeamStack = (stackId: string) => {
+    setSelectedTeamStacks(prev => 
+      prev.includes(stackId) 
+        ? prev.filter(id => id !== stackId)
+        : [...prev, stackId]
+    );
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <Card className="max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="space-y-6 max-h-[80vh] overflow-y-auto">
+      {/* Draft Position Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Draft Position</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4">
+            <Label htmlFor="position">Position: {draftPosition}</Label>
+            <Button variant="outline" size="sm" onClick={randomizePosition}>
+              <Dice1 className="w-4 h-4 mr-2" />
+              Randomize
+            </Button>
+          </div>
+          <div className="grid grid-cols-6 gap-2">
+            {Array.from({ length: 12 }, (_, i) => i + 1).map(pos => (
+              <Button
+                key={pos}
+                variant={draftPosition === pos ? "default" : "outline"}
+                size="sm"
+                onClick={() => setDraftPosition(pos)}
+              >
+                {pos}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Strategy Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Draft Strategies</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="positional" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="positional">Positional</TabsTrigger>
+              <TabsTrigger value="balanced">Balanced</TabsTrigger>
+              <TabsTrigger value="stacking">Stacking</TabsTrigger>
+              <TabsTrigger value="advanced">Advanced</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="positional" className="space-y-3">
+              <h4 className="font-semibold">Positional Anchor/Zero Strategies</h4>
+              {strategiesByCategory["Positional Anchor/Zero"]?.map(strategy => (
+                <div key={strategy.id} className="flex items-start space-x-2">
+                  <Checkbox
+                    id={strategy.id}
+                    checked={selectedStrategies.includes(strategy.id)}
+                    onCheckedChange={() => toggleStrategy(strategy.id)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={strategy.id} className="font-medium">
+                      {strategy.name}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {strategy.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="balanced" className="space-y-3">
+              <h4 className="font-semibold">Balanced/Classic Strategies</h4>
+              {strategiesByCategory["Balanced/Classic"]?.map(strategy => (
+                <div key={strategy.id} className="flex items-start space-x-2">
+                  <Checkbox
+                    id={strategy.id}
+                    checked={selectedStrategies.includes(strategy.id)}
+                    onCheckedChange={() => toggleStrategy(strategy.id)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={strategy.id} className="font-medium">
+                      {strategy.name}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {strategy.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+              
+              <h4 className="font-semibold mt-4">Modified/Bimodal Strategies</h4>
+              {strategiesByCategory["Modified/Bimodal"]?.map(strategy => (
+                <div key={strategy.id} className="flex items-start space-x-2">
+                  <Checkbox
+                    id={strategy.id}
+                    checked={selectedStrategies.includes(strategy.id)}
+                    onCheckedChange={() => toggleStrategy(strategy.id)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={strategy.id} className="font-medium">
+                      {strategy.name}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {strategy.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="stacking" className="space-y-3">
+              <h4 className="font-semibold">Elite Stacking Structures</h4>
+              {strategiesByCategory["Elite Stacking"]?.map(strategy => (
+                <div key={strategy.id} className="flex items-start space-x-2">
+                  <Checkbox
+                    id={strategy.id}
+                    checked={selectedStrategies.includes(strategy.id)}
+                    onCheckedChange={() => toggleStrategy(strategy.id)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={strategy.id} className="font-medium">
+                      {strategy.name}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {strategy.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </TabsContent>
+
+            <TabsContent value="advanced" className="space-y-3">
+              <h4 className="font-semibold">Advanced/Tournament Approaches</h4>
+              {strategiesByCategory["Advanced/Tournament"]?.map(strategy => (
+                <div key={strategy.id} className="flex items-start space-x-2">
+                  <Checkbox
+                    id={strategy.id}
+                    checked={selectedStrategies.includes(strategy.id)}
+                    onCheckedChange={() => toggleStrategy(strategy.id)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor={strategy.id} className="font-medium">
+                      {strategy.name}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                      {strategy.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+
+      {/* Week 17 Matchup Stacks */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Week 17 Matchup Stacks</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {WEEK_17_MATCHUPS.map(matchup => (
+            <div key={matchup.game} className="flex items-start space-x-2">
+              <Checkbox
+                id={matchup.game}
+                checked={selectedMatchupStacks.includes(matchup.game)}
+                onCheckedChange={() => toggleMatchupStack(matchup.game)}
+              />
+              <div className="space-y-1">
+                <Label htmlFor={matchup.game} className="font-medium">
+                  {matchup.game}
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  {matchup.projected}
+                </p>
+              </div>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+
+      {/* Team Stacks */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Team Stacks</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <TeamStackCards
+            selectedStacks={selectedTeamStacks}
+            onStackToggle={toggleTeamStack}
+          />
+        </CardContent>
+      </Card>
+
+      {/* Start Draft Button */}
+      <div className="flex justify-end">
+        <Button onClick={handleStart} size="lg" className="px-8">
+          Start Mock Draft
+        </Button>
+      </div>
+    </div>
+  );
+}
         <CardHeader>
           <CardTitle className="text-2xl">Draft Setup & Strategy</CardTitle>
           <p className="text-muted-foreground">Configure your draft settings and strategy filters</p>
