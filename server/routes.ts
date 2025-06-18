@@ -136,6 +136,234 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // CSV Export endpoint
+  app.get("/api/draft/export/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const room = await storage.getDraftRoomByCode(sessionId);
+      
+      if (!room) {
+        return res.status(404).json({ error: "Draft not found" });
+      }
+
+      // Generate CSV data
+      const csvHeader = "Round,Pick,Team,Player,Position,NFL Team,ADP,Timestamp\n";
+      const csvRows = room.picks.map((pick: any) => {
+        const player = room.playerPool?.find((p: any) => p.id === pick.playerId);
+        return [
+          pick.round,
+          pick.pick,
+          pick.team,
+          `"${pick.playerName}"`,
+          pick.position,
+          pick.playerTeam,
+          player?.adp || 'N/A',
+          pick.timestamp
+        ].join(',');
+      }).join('\n');
+
+      const csvContent = csvHeader + csvRows;
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', `attachment; filename="draft_${sessionId}.csv"`);
+      res.send(csvContent);
+    } catch (error) {
+      console.error('Export error:', error);
+      res.status(500).json({ error: "Export failed" });
+    }
+  });
+
+  // Draft grading endpoint
+  app.get("/api/draft/grade/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const room = await storage.getDraftRoomByCode(sessionId);
+      
+      if (!room) {
+        return res.status(404).json({ error: "Draft not found" });
+      }
+
+      // Find user team
+      const userTeam = room.teams.find((t: any) => t.isUser);
+      if (!userTeam) {
+        return res.status(404).json({ error: "User team not found" });
+      }
+
+      // Get user picks
+      const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id);
+      
+      // Calculate grade based on strategy and value
+      const grade = calculateDraftGrade(userPicks, room.playerPool || []);
+      
+      res.json(grade);
+    } catch (error) {
+      console.error('Grading error:', error);
+      res.status(500).json({ error: "Grading failed" });
+    }
+  });
+
+  // User team data endpoint  
+  app.get("/api/draft/team/:sessionId", async (req, res) => {
+    try {
+      const { sessionId } = req.params;
+      const room = await storage.getDraftRoomByCode(sessionId);
+      
+      if (!room) {
+        return res.status(404).json({ error: "Draft not found" });
+      }
+
+      const userTeam = room.teams.find((t: any) => t.isUser);
+      if (!userTeam) {
+        return res.status(404).json({ error: "User team not found" });
+      }
+
+      const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id);
+      
+      // Calculate roster construction
+      const rosterconstruction = {
+        QB: userPicks.filter(p => p.position === 'QB').length,
+        RB: userPicks.filter(p => p.position === 'RB').length,
+        WR: userPicks.filter(p => p.position === 'WR').length,
+        TE: userPicks.filter(p => p.position === 'TE').length,
+      };
+
+      res.json({
+        picks: userPicks,
+        rosterconstruction
+      });
+    } catch (error) {
+      console.error('Team data error:', error);
+      res.status(500).json({ error: "Failed to get team data" });
+    }
+  });
+
+  // Helper function to calculate draft grade
+  function calculateDraftGrade(userPicks: any[], playerPool: any[]) {
+    let score = 0;
+    const breakdown = {
+      strategyAdherence: 0,
+      valueGrabbed: 0,
+      positionBalance: 0,
+      adpAccuracy: 0
+    };
+
+    // Strategy adherence (25 points) - balanced early rounds
+    const earlyPicks = userPicks.filter(p => p.round <= 6);
+    const earlyRBWR = earlyPicks.filter(p => ['RB', 'WR'].includes(p.position)).length;
+    breakdown.strategyAdherence = Math.min(25, (earlyRBWR / earlyPicks.length) * 25);
+
+    // Value grabbed (25 points) - picks vs ADP
+    let valuePoints = 0;
+    userPicks.forEach(pick => {
+      const player = playerPool.find(p => p.id === pick.playerId);
+      if (player?.adp && player.adp > 0) {
+        const expectedPick = player.adp;
+        const actualPick = pick.pick;
+        if (actualPick > expectedPick) {
+          valuePoints += Math.min(3, (actualPick - expectedPick) / 10);
+        }
+      }
+    });
+    breakdown.valueGrabbed = Math.min(25, valuePoints);
+
+    // Position balance (25 points)
+    const positions = {
+      QB: userPicks.filter(p => p.position === 'QB').length,
+      RB: userPicks.filter(p => p.position === 'RB').length,
+      WR: userPicks.filter(p => p.position === 'WR').length,
+      TE: userPicks.filter(p => p.position === 'TE').length,
+    };
+    
+    let balanceScore = 0;
+    if (positions.QB >= 1 && positions.QB <= 3) balanceScore += 6;
+    if (positions.RB >= 4 && positions.RB <= 8) balanceScore += 6;
+    if (positions.WR >= 6 && positions.WR <= 10) balanceScore += 7;
+    if (positions.TE >= 1 && positions.TE <= 3) balanceScore += 6;
+    breakdown.positionBalance = balanceScore;
+
+    // ADP efficiency (25 points)
+    const adpHits = userPicks.filter(pick => {
+      const player = playerPool.find(p => p.id === pick.playerId);
+      return player?.adp && Math.abs(pick.pick - player.adp) <= 24; // Within 2 rounds
+    }).length;
+    breakdown.adpAccuracy = Math.min(25, (adpHits / userPicks.length) * 25);
+
+    score = breakdown.strategyAdherence + breakdown.valueGrabbed + breakdown.positionBalance + breakdown.adpAccuracy;
+
+    // Generate overall grade
+    let overall = 'F';
+    if (score >= 95) overall = 'A+';
+    else if (score >= 90) overall = 'A';
+    else if (score >= 85) overall = 'A-';
+    else if (score >= 80) overall = 'B+';
+    else if (score >= 75) overall = 'B';
+    else if (score >= 70) overall = 'B-';
+    else if (score >= 65) overall = 'C+';
+    else if (score >= 60) overall = 'C';
+    else if (score >= 55) overall = 'C-';
+    else if (score >= 50) overall = 'D';
+
+    // Generate feedback
+    const strengths = [];
+    const improvements = [];
+    
+    if (breakdown.strategyAdherence > 20) strengths.push("Excellent strategy adherence in early rounds");
+    else improvements.push("Consider focusing on RB/WR in early rounds");
+    
+    if (breakdown.valueGrabbed > 20) strengths.push("Great value picks throughout the draft");
+    else improvements.push("Look for players falling below their ADP");
+    
+    if (breakdown.positionBalance > 20) strengths.push("Well-balanced roster construction");
+    else improvements.push("Better position balance needed");
+
+    // Best picks (value grabs)
+    const bestPicks = userPicks
+      .map(pick => {
+        const player = playerPool.find(p => p.id === pick.playerId);
+        return {
+          ...pick,
+          value: player?.adp ? pick.pick - player.adp : 0
+        };
+      })
+      .filter(pick => pick.value > 12)
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 3)
+      .map(pick => ({
+        player: pick.playerName,
+        position: pick.position,
+        round: pick.round,
+        value: `${pick.value > 24 ? 'Steal' : 'Good Value'}`
+      }));
+
+    // Questionable picks
+    const questionablePicks = userPicks
+      .map(pick => {
+        const player = playerPool.find(p => p.id === pick.playerId);
+        return {
+          ...pick,
+          value: player?.adp ? pick.pick - player.adp : 0
+        };
+      })
+      .filter(pick => pick.value < -24)
+      .slice(0, 3)
+      .map(pick => ({
+        player: pick.playerName,
+        position: pick.position,
+        round: pick.round,
+        reason: 'Drafted significantly ahead of ADP'
+      }));
+
+    return {
+      overall,
+      score: Math.round(score),
+      breakdown,
+      strengths,
+      improvements,
+      bestPicks,
+      questionablePicks
+    };
+  }
+
   // API ROUTES
   app.get("/api/players", async (req, res) => {
     try { 
@@ -188,6 +416,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Stop when it's user's turn
         if (currentTeamNumber === draftPosition) {
           console.log(`🛑 Stopping auto-draft at pick ${pickNumber} - User's turn (Team ${draftPosition})`);
+          // Update room to show it's user's turn
+          await storage.updateDraftRoom(room.id, {
+            currentPick: pickNumber,
+            currentTeam: draftPosition,
+            status: "active"
+          });
           break;
         }
         

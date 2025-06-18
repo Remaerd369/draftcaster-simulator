@@ -269,19 +269,25 @@ export default function MockDraftPage() {
   }
 
   async function handleExport() {
-    if (!draftState) return;
+    if (!draftState?.sessionId) return;
     try {
-      const res = await fetch(`/api/draft/export?sessionId=${draftState.sessionId}&format=csv`);
+      const res = await fetch(`/api/draft/export/${draftState.sessionId}`);
       const csvData = await res.text();
       const blob = new Blob([csvData], { type: "text/csv" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `draft_${draftState.sessionId}.csv`;
+      a.download = `draft_${draftState.sessionId}_${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      console.error(error);
+      console.error('Export failed:', error);
+    }
+  }
+
+  function navigateToReview() {
+    if (draftState?.sessionId) {
+      window.location.href = `/draft-review/${draftState.sessionId}`;
     }
   }
 
@@ -697,6 +703,23 @@ export default function MockDraftPage() {
                   ))}
                 </div>
               </div>
+              
+              {/* Draft completion notification */}
+              {draftState?.status === 'completed' && (
+                <div className="mb-4 p-4 bg-green-100 border border-green-400 rounded-lg">
+                  <div className="text-green-800 font-bold text-lg mb-2">🎉 Draft Complete!</div>
+                  <div className="text-green-700 mb-3">All 240 picks have been made. Review your draft performance and export your results.</div>
+                  <div className="flex gap-2">
+                    <Button onClick={handleExport} variant="outline" size="sm">
+                      📊 Export CSV
+                    </Button>
+                    <Button onClick={navigateToReview} size="sm">
+                      📈 Review Draft Grade
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {filteredPlayers.map(player => {
                   const highlights = getPlayerHighlights(player);
