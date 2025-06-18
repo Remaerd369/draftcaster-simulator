@@ -19,7 +19,14 @@ export default function DraftRoom() {
     return (
       <div className="text-center p-8 bg-red-800 border-4 border-yellow-400">
         <p className="text-white text-xl font-bold">TESTING: No active draft room found</p>
-        <p className="text-gray-300 mt-2">Debug: {JSON.stringify({ draftState, hasRoom: !!currentRoom })}</p>
+        <p className="text-gray-300 mt-2">Debug: {JSON.stringify({ 
+          draftState, 
+          hasRoom: !!currentRoom,
+          localStorage: typeof window !== 'undefined' ? {
+            draftState: !!localStorage.getItem('draftState'),
+            currentRoom: !!localStorage.getItem('currentDraftRoom')
+          } : 'unavailable'
+        })}</p>
         <Button 
           onClick={async () => {
             console.log('Manual room creation attempt via API');

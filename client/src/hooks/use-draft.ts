@@ -22,16 +22,42 @@ interface CreateDraftRoomParams {
 }
 
 export function useDraft() {
-  const [draftState, setDraftState] = useState<DraftState>({
-    userId: `user_${Math.random().toString(36).substr(2, 9)}`,
-    userPosition: null,
-    strategies: [],
-    matchupStacks: [],
-    teamStacks: [],
-    strategyGrade: "N/A",
+  const [draftState, setDraftState] = useState<DraftState>(() => {
+    // Try to restore draft state from localStorage
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('draftState');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch {
+          // Fall back to default
+        }
+      }
+    }
+    return {
+      userId: `user_${Math.random().toString(36).substr(2, 9)}`,
+      userPosition: null,
+      strategies: [],
+      matchupStacks: [],
+      teamStacks: [],
+      strategyGrade: "N/A",
+    };
   });
   
-  const [currentRoom, setCurrentRoom] = useState<DraftRoom | null>(null);
+  const [currentRoom, setCurrentRoom] = useState<DraftRoom | null>(() => {
+    // Try to restore room from localStorage
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('currentDraftRoom');
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch {
+          return null;
+        }
+      }
+    }
+    return null;
+  });
   const { addMessageHandler, removeMessageHandler, sendMessage } = useWebSocket();
   const queryClient = useQueryClient();
 
@@ -45,14 +71,17 @@ export function useDraft() {
       const room = await response.json();
       console.log('Room data:', room);
       
-      // Immediately set the room state
+      // Immediately set the room state and persist to localStorage
       setCurrentRoom(room);
+      localStorage.setItem('currentDraftRoom', JSON.stringify(room));
       
-      // Update draft state with user position
-      setDraftState(prev => ({
-        ...prev,
-        userPosition: prev.userPosition || 1
-      }));
+      // Update draft state with user position and persist
+      const updatedDraftState = {
+        ...draftState,
+        userPosition: draftState.userPosition || 1
+      };
+      setDraftState(updatedDraftState);
+      localStorage.setItem('draftState', JSON.stringify(updatedDraftState));
       
       // Join the room via WebSocket
       console.log('Sending join_room message');
@@ -73,6 +102,7 @@ export function useDraft() {
     // Handle WebSocket messages
     addMessageHandler('room_state', (data: DraftRoom) => {
       setCurrentRoom(data);
+      localStorage.setItem('currentDraftRoom', JSON.stringify(data));
     });
 
     addMessageHandler('pick_made', (data: any) => {
