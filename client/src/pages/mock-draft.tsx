@@ -333,23 +333,37 @@ export default function MockDraftPage() {
     // Team Stack
     const isTeamStack = enabledTeamStacks.includes(playerTeam);
 
-    // Week 17 Stack
+    // Week 17 Stack - Updated to handle new format "TEAM vs TEAM"
     const isW17Stack = enabledW17Matchups.some(matchup => {
-      const [home, away] = matchup.split("@");
-      return [home, away].map(x => x.trim()).includes(playerTeam);
+      if (!matchup) return false;
+      
+      // Handle both "TEAM vs TEAM" and "TEAM@TEAM" formats
+      let teams = [];
+      if (matchup.includes(" vs ")) {
+        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
+      } else if (matchup.includes("@")) {
+        teams = matchup.split("@").map(t => (t || "").trim().toUpperCase());
+      } else {
+        return false;
+      }
+      
+      return teams.includes(playerTeam);
     });
 
     // Has Teammate on User Team
-    const hasTeammate = userTeam.picks.some((pick: any) =>
-      ((pick.playerTeam || pick.team || "").toUpperCase().trim() === playerTeam) &&
-      pick.position !== player.position
-    );
+    const hasTeammate = userTeam.picks.some((pick: any) => {
+      if (!pick) return false;
+      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+      return pickTeam === playerTeam && pick.position !== player.position;
+    });
 
     // Has Opposing W17 Player
     const opposingTeam = getOpposingTeamW17(playerTeam);
-    const hasOpposingPlayer = userTeam.picks.some((pick: any) =>
-      (pick.playerTeam || pick.team || "").toUpperCase().trim() === opposingTeam
-    );
+    const hasOpposingPlayer = userTeam.picks.some((pick: any) => {
+      if (!pick) return false;
+      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+      return pickTeam === opposingTeam;
+    });
 
     return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
   }
