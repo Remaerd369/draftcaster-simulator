@@ -445,35 +445,260 @@ export default function MockDraftPage() {
                   <label className="block text-lg font-semibold text-gray-800 mb-4">
                     Team Stacks
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    {['BUF', 'CIN', 'DET', 'DAL', 'KC', 'SF', 'MIA', 'MIN', 'PHI', 'LAR'].map((team) => (
-                      <div
-                        key={team}
-                        className={`p-4 border-2 rounded-lg cursor-pointer transition-all duration-200 text-center ${
-                          setupOptions.enabledTeamStacks.includes(team)
-                            ? 'border-blue-500 bg-blue-50 shadow-md'
-                            : 'border-gray-200 hover:border-blue-300 hover:bg-gray-50'
-                        }`}
-                        onClick={() => {
-                          if (setupOptions.enabledTeamStacks.includes(team)) {
-                            setSetupOptions(prev => ({
-                              ...prev,
-                              enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
-                            }));
-                          } else {
-                            setSetupOptions(prev => ({
-                              ...prev,
-                              enabledTeamStacks: [...prev.enabledTeamStacks, team]
-                            }));
-                          }
-                        }}
-                      >
-                        <div className="font-bold text-lg">{team}</div>
-                        <div className="text-sm text-gray-600 mt-1">
-                          {setupOptions.enabledTeamStacks.includes(team) ? 'Selected' : 'Select Stack'}
-                        </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Select teams to prioritize stacking QB + skill players from the same team
+                  </p>
+                  
+                  {/* AFC Conference */}
+                  <div className="mb-6">
+                    <h4 className="text-md font-medium text-blue-700 mb-3">AFC Conference</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      {/* AFC East */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">AFC East</h5>
+                        {['BUF', 'MIA', 'NYJ', 'NE'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                      
+                      {/* AFC North */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">AFC North</h5>
+                        {['BAL', 'CIN', 'CLE', 'PIT'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* AFC South */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">AFC South</h5>
+                        {['HOU', 'IND', 'JAX', 'TEN'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* AFC West */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">AFC West</h5>
+                        {['KC', 'LAC', 'DEN', 'LV'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* NFC Conference */}
+                  <div>
+                    <h4 className="text-md font-medium text-red-700 mb-3">NFC Conference</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      {/* NFC East */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">NFC East</h5>
+                        {['DAL', 'PHI', 'NYG', 'WAS'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* NFC North */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">NFC North</h5>
+                        {['DET', 'GB', 'MIN', 'CHI'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* NFC South */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">NFC South</h5>
+                        {['ATL', 'NO', 'TB', 'CAR'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                      
+                      {/* NFC West */}
+                      <div className="space-y-2">
+                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">NFC West</h5>
+                        {['SF', 'LAR', 'SEA', 'ARI'].map((team) => (
+                          <div
+                            key={team}
+                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                              setupOptions.enabledTeamStacks.includes(team)
+                                ? 'border-blue-500 bg-blue-50'
+                                : 'border-gray-200 hover:border-blue-300'
+                            }`}
+                            onClick={() => {
+                              if (setupOptions.enabledTeamStacks.includes(team)) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: prev.enabledTeamStacks.filter(t => t !== team)
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledTeamStacks: [...prev.enabledTeamStacks, team]
+                                }));
+                              }
+                            }}
+                          >
+                            {team}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -482,47 +707,62 @@ export default function MockDraftPage() {
                   <label className="block text-lg font-semibold text-gray-800 mb-4">
                     Week 17 Championship Matchups
                   </label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <p className="text-sm text-gray-600 mb-4">
+                    Target players from high-scoring Week 17 matchups for championship potential
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {[
-                      { teams: ['BUF', 'NYJ'], projected: 'High Scoring' },
-                      { teams: ['KC', 'DEN'], projected: 'Offensive Showcase' },
-                      { teams: ['DAL', 'PHI'], projected: 'NFC East Battle' },
-                      { teams: ['SF', 'LAR'], projected: 'West Coast Clash' },
-                      { teams: ['MIA', 'NE'], projected: 'AFC East Rivalry' },
-                      { teams: ['CIN', 'BAL'], projected: 'AFC North Showdown' }
-                    ].map((matchup, index) => {
-                      const matchupId = `${matchup.teams[0]}-${matchup.teams[1]}`;
-                      return (
-                        <div key={index} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
-                          <label className="flex items-start space-x-3 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={setupOptions.enabledW17Matchups.includes(matchupId)}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setSetupOptions(prev => ({
-                                    ...prev,
-                                    enabledW17Matchups: [...prev.enabledW17Matchups, matchupId]
-                                  }));
-                                } else {
-                                  setSetupOptions(prev => ({
-                                    ...prev,
-                                    enabledW17Matchups: prev.enabledW17Matchups.filter(m => m !== matchupId)
-                                  }));
-                                }
-                              }}
-                              className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            <div>
-                              <div className="font-medium text-gray-900">
-                                {matchup.teams[0]} vs {matchup.teams[1]}
-                              </div>
-                              <div className="text-sm text-gray-500">{matchup.projected}</div>
+                      { teams: 'BUF vs NYJ', label: 'AFC East Rivalry', note: 'High-scoring potential' },
+                      { teams: 'MIA vs CLE', label: 'Cross-conference', note: 'Weather factor' },
+                      { teams: 'NE vs LAC', label: 'Patriots vs Chargers', note: 'Offensive showcase' },
+                      { teams: 'BAL vs HOU', label: 'AFC Contenders', note: 'Playoff implications' },
+                      { teams: 'CIN vs PIT', label: 'AFC North Rivalry', note: 'Divisional showdown' },
+                      { teams: 'JAX vs IND', label: 'AFC South Battle', note: 'Division title stakes' },
+                      { teams: 'TEN vs LV', label: 'Wild Card Race', note: 'Playoff positioning' },
+                      { teams: 'KC vs DEN', label: 'AFC West Clash', note: 'Mahomes vs Broncos' },
+                      { teams: 'DAL vs PHI', label: 'NFC East Title', note: 'Championship implications' },
+                      { teams: 'NYG vs WAS', label: 'NFC East Rivalry', note: 'Season finale' },
+                      { teams: 'DET vs MIN', label: 'NFC North Battle', note: 'Division crown' },
+                      { teams: 'GB vs CHI', label: 'Historic Rivalry', note: 'Divisional pride' },
+                      { teams: 'ATL vs CAR', label: 'NFC South', note: 'Regional rivalry' },
+                      { teams: 'NO vs TB', label: 'NFC South Title', note: 'Dome vs Tampa' },
+                      { teams: 'SF vs ARI', label: 'NFC West Rivalry', note: 'California vs Arizona' },
+                      { teams: 'LAR vs SEA', label: 'NFC West Championship', note: 'Division title game' }
+                    ].map((matchup, index) => (
+                      <div key={index} className="border border-gray-200 rounded-lg p-3 hover:border-blue-300 transition-colors">
+                        <label className="flex items-start space-x-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={setupOptions.enabledW17Matchups.includes(matchup.teams)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledW17Matchups: [...prev.enabledW17Matchups, matchup.teams]
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledW17Matchups: prev.enabledW17Matchups.filter(m => m !== matchup.teams)
+                                }));
+                              }
+                            }}
+                            className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-medium text-gray-900">
+                              {matchup.teams}
                             </div>
-                          </label>
-                        </div>
-                      );
-                    })}
+                            <div className="text-xs text-blue-600 font-medium">
+                              {matchup.label}
+                            </div>
+                            <div className="text-xs text-gray-500 mt-1">
+                              {matchup.note}
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
