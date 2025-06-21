@@ -712,22 +712,22 @@ export default function MockDraftPage() {
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {[
-                      { teams: 'BUF vs NYJ', label: 'AFC East Rivalry', note: 'High-scoring potential' },
-                      { teams: 'MIA vs CLE', label: 'Cross-conference', note: 'Weather factor' },
-                      { teams: 'NE vs LAC', label: 'Patriots vs Chargers', note: 'Offensive showcase' },
-                      { teams: 'BAL vs HOU', label: 'AFC Contenders', note: 'Playoff implications' },
-                      { teams: 'CIN vs PIT', label: 'AFC North Rivalry', note: 'Divisional showdown' },
-                      { teams: 'JAX vs IND', label: 'AFC South Battle', note: 'Division title stakes' },
-                      { teams: 'TEN vs LV', label: 'Wild Card Race', note: 'Playoff positioning' },
+                      { teams: 'WAS vs DAL', label: 'NFC East Rivalry', note: 'Division title implications' },
+                      { teams: 'MIN vs DET', label: 'NFC North Battle', note: 'Division crown at stake' },
                       { teams: 'KC vs DEN', label: 'AFC West Clash', note: 'Mahomes vs Broncos' },
-                      { teams: 'DAL vs PHI', label: 'NFC East Title', note: 'Championship implications' },
-                      { teams: 'NYG vs WAS', label: 'NFC East Rivalry', note: 'Season finale' },
-                      { teams: 'DET vs MIN', label: 'NFC North Battle', note: 'Division crown' },
-                      { teams: 'GB vs CHI', label: 'Historic Rivalry', note: 'Divisional pride' },
-                      { teams: 'ATL vs CAR', label: 'NFC South', note: 'Regional rivalry' },
-                      { teams: 'NO vs TB', label: 'NFC South Title', note: 'Dome vs Tampa' },
-                      { teams: 'SF vs ARI', label: 'NFC West Rivalry', note: 'California vs Arizona' },
-                      { teams: 'LAR vs SEA', label: 'NFC West Championship', note: 'Division title game' }
+                      { teams: 'CLE vs PIT', label: 'AFC North Rivalry', note: 'Divisional showdown' },
+                      { teams: 'IND vs JAX', label: 'AFC South Battle', note: 'Division title stakes' },
+                      { teams: 'MIA vs TB', label: 'Cross-Conference', note: 'High-scoring potential' },
+                      { teams: 'NYJ vs NE', label: 'AFC East Rivalry', note: 'Season finale rivalry' },
+                      { teams: 'TEN vs NO', label: 'Cross-Conference', note: 'Offensive showcase' },
+                      { teams: 'BUF vs PHI', label: 'Cross-Conference', note: 'Elite offenses clash' },
+                      { teams: 'SF vs CHI', label: 'Cross-Conference', note: 'Weather factor' },
+                      { teams: 'ATL vs LAR', label: 'Cross-Conference', note: 'High-scoring potential' },
+                      { teams: 'CAR vs SEA', label: 'Cross-Conference', note: 'Playoff positioning' },
+                      { teams: 'CIN vs ARI', label: 'Cross-Conference', note: 'Offensive firepower' },
+                      { teams: 'GB vs BAL', label: 'Cross-Conference', note: 'Elite QBs face off' },
+                      { teams: 'HOU vs LAC', label: 'Cross-Conference', note: 'Young stars showcase' },
+                      { teams: 'LV vs NYG', label: 'Cross-Conference', note: 'Wild card implications' }
                     ].map((matchup, index) => (
                       <div key={index} className="border border-gray-200 rounded-lg p-3 hover:border-blue-300 transition-colors">
                         <label className="flex items-start space-x-3 cursor-pointer">
