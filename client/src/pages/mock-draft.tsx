@@ -917,9 +917,7 @@ export default function MockDraftPage() {
                 )}
               </div>
             )}
-            <Button className="modern-button" size="sm" onClick={handleSaveAndExit}>
-              Save & Exit
-            </Button>
+
             <Button className="modern-button" size="sm" onClick={handleExport}>
               Export CSV
             </Button>
