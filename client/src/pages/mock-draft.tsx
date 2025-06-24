@@ -1101,6 +1101,7 @@ export default function MockDraftPage() {
                             // Find the actual pick made for this pick number
                             const pick = draftState?.allPicks?.find((p: any) => p.pick === pickNumber);
                             const isCurrentPick = totalPicks + 1 === pickNumber;
+                            const isUserTeam = team?.isUser;
                             
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
@@ -1119,9 +1120,9 @@ export default function MockDraftPage() {
                                 key={`round-${round}-team-${teamNumber}-pick-${pickNumber}`}
                                 className={`
                                   h-16 border border-gray-300 text-xs p-1 overflow-hidden relative
-                                  ${isCurrentPick && isUserTurn ? 'bg-red-200 border-red-500 border-2 animate-pulse' : 
+                                  ${isCurrentPick && isUserTeam ? 'bg-red-200 border-red-500 border-2 animate-pulse' : 
                                     isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
-                                  ${team?.isUser ? 'border-blue-500 border-2' : ''}
+                                  ${isUserTeam ? 'border-blue-500 border-2' : ''}
                                 `}
                               >
                                 {/* Pick number in top left */}
@@ -1147,8 +1148,8 @@ export default function MockDraftPage() {
                                 ) : (
                                   <div className="mt-6 text-center text-[10px]">
                                     {isCurrentPick ? (
-                                      <div className="font-bold text-primary animate-pulse">
-                                        {isUserTeam ? "YOUR PICK!" : "PICKING"}
+                                      <div className="font-bold text-red-600 animate-pulse">
+                                        {isUserTeam ? "YOUR PICK!" : "ON CLOCK"}
                                       </div>
                                     ) : (
                                       <div className="text-gray-400">Available</div>
