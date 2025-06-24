@@ -1140,15 +1140,15 @@ export default function MockDraftPage() {
                                     <div className={`font-bold text-[10px] ${getPositionColor(pick.position)}`}>
                                       {pick.playerName}
                                     </div>
-                                    <div className="text-[9px] text-gray-600">
+                                    <div className="text-[9px] text-gray-400">
                                       {pick.position} - {pick.playerTeam}
                                     </div>
                                   </div>
                                 ) : (
                                   <div className="mt-6 text-center text-[10px]">
                                     {isCurrentPick ? (
-                                      <div className="font-bold text-red-600 animate-pulse">
-                                        {isUserTurn ? "YOUR PICK!" : "ON CLOCK"}
+                                      <div className="font-bold text-primary animate-pulse">
+                                        {isUserTeam ? "YOUR PICK!" : "PICKING"}
                                       </div>
                                     ) : (
                                       <div className="text-gray-400">Available</div>
