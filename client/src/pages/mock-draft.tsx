@@ -611,6 +611,32 @@ export default function MockDraftPage() {
           }
           break;
           
+        case 'double-hero-rb':
+          const doubleRbCount = allUserPicks.filter(p => p.position === 'RB').length;
+          if (player.position === 'RB' && doubleRbCount < 2 && currentRound <= 4) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Double Hero: Elite RB target",
+              color: "green",
+              priority: 1
+            });
+          } else if (player.position === 'RB' && doubleRbCount >= 2 && currentRound <= 7) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Double Hero: Focus WRs now",
+              color: "orange",
+              priority: 1
+            });
+          } else if (player.position === 'WR' && doubleRbCount >= 2 && currentRound <= 7) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Double Hero: Stack WRs",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+          
         case 'robust-rb':
           if (player.position === 'RB' && currentRound <= 5) {
             strategyGuidance.push({
@@ -633,6 +659,25 @@ export default function MockDraftPage() {
           }
           break;
           
+        case '4wr-early':
+          const wrCount = allUserPicks.filter(p => p.position === 'WR').length;
+          if (player.position === 'WR' && wrCount < 4 && currentRound <= 6) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ 4WR Early: Perfect pick",
+              color: "green",
+              priority: 1
+            });
+          } else if (player.position === 'RB' && wrCount < 4 && currentRound <= 6) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ 4WR Early: Need more WRs",
+              color: "orange",
+              priority: 1
+            });
+          }
+          break;
+          
         case 'late-qb':
           if (player.position === 'QB' && currentRound <= 8) {
             strategyGuidance.push({
@@ -646,6 +691,26 @@ export default function MockDraftPage() {
               type: "StrategyFit",
               text: "✅ Late QB: Good QB timing",
               color: "green",
+              priority: 1
+            });
+          }
+          break;
+          
+        case 'hyperfragile':
+          const hyperRbCount = allUserPicks.filter(p => p.position === 'RB').length;
+          const hyperWrCount = allUserPicks.filter(p => p.position === 'WR').length;
+          if (player.position === 'WR' && currentRound <= 8) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Hyperfragile: WR focus",
+              color: "green",
+              priority: 1
+            });
+          } else if (player.position === 'RB' && hyperRbCount >= 2 && currentRound <= 8) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Hyperfragile: Minimize RBs",
+              color: "orange",
               priority: 1
             });
           }
