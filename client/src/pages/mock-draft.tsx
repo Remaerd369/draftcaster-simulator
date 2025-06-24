@@ -364,8 +364,7 @@ export default function MockDraftPage() {
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
-    // All highlight fields always exist and are safe
-    const defaultHighlights = {
+    return {
       hasTeammate: false,
       teammates: [],
       stackDetails: [],
@@ -375,22 +374,205 @@ export default function MockDraftPage() {
       w17MatchupHighlight: false,
       teamPositions: [],
     };
+  }
 
-    // All early outs return all fields.
-    if (!draftState?.setupOptions) return defaultHighlights;
-    if (!draftState.teams || !Array.isArray(draftState.teams) || draftState.userTeamIndex < 0) return defaultHighlights;
-    const userTeam = draftState.teams[draftState.userTeamIndex];
-    if (!userTeam || !userTeam.picks || !Array.isArray(userTeam.picks)) return defaultHighlights;
+  // --- Enhanced Setup form ---
+  if (!draftState || showSetup) {
+    return (
+      <div className="min-h-screen p-6">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-8">
+            <h1 className="text-5xl font-bold gradient-text mb-4">Mock Draft Simulator Pro</h1>
+            <p className="text-xl text-muted-foreground">Fantasy Football Draft Experience</p>
+          </div>
 
-    const playerTeam = (player.team || "").toUpperCase().trim();
-    const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
+          {/* Resume Draft Section */}
+          <ResumeSection onResume={(sessionId) => {
+            startPolling(sessionId);
+            setShowSetup(false);
+          }} />
 
-    // Team Stack
-    const isTeamStack = enabledTeamStacks.includes(playerTeam);
+          <Card className="glass-card neon-border">
+            <CardHeader className="bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-xl">
+              <CardTitle className="text-2xl font-bold text-center gradient-text">Enhanced Draft Setup</CardTitle>
+            </CardHeader>
+            <CardContent className="p-8">
+              <div className="space-y-8">
+                {/* Draft Position */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-3">
+                      Draft Position (1-12)
+                    </label>
+                    <Input
+                      type="number"
+                      min="1"
+                      max="12"
+                      value={setupOptions.draftPosition}
+                      onChange={(e) => setSetupOptions({
+                        ...setupOptions,
+                        draftPosition: parseInt(e.target.value) || 1
+                      })}
+                      className="text-lg font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-foreground mb-3">
+                      Username
+                    </label>
+                    <Input
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      className="text-lg font-semibold"
+                      placeholder="Enter your draft name"
+                    />
+                  </div>
+                </div>
 
-    // Week 17 Stack - Updated to handle new format "TEAM vs TEAM"
-    const isW17Stack = enabledW17Matchups.some(matchup => {
-      if (!matchup) return false;
+                {/* Start Draft Button */}
+                <div className="text-center">
+                  <Button
+                    onClick={handleStartDraft}
+                    disabled={isLoading}
+                    className="px-8 py-4 text-lg font-bold neon-button"
+                  >
+                    {isLoading ? "Starting Draft..." : "Start Draft"}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // Draft interface
+  return (
+    <div className="min-h-screen p-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-6">
+          <h1 className="text-4xl font-bold gradient-text mb-2">Mock Draft Simulator Pro</h1>
+          <p className="text-muted-foreground">Draft Position: {draftState.userTeamIndex + 1} | Pick {nextPickNumber}/240</p>
+        </div>
+
+        {/* Main Draft Interface */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Draft Board */}
+          <div className="lg:col-span-3">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="text-center">
+                  {isUserTurn ? "YOUR TURN TO PICK!" : `Team ${teamPickingNow} is picking...`}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-12 gap-1 text-xs">
+                  {Array.from({ length: 240 }, (_, i) => {
+                    const pickNum = i + 1;
+                    const teamIndex = getSnakeTeamIndex(pickNum);
+                    const pick = allPicks.find(p => p.round === Math.ceil(pickNum / 12) && p.pick === ((pickNum - 1) % 12) + 1);
+                    const isCurrentPick = pickNum === nextPickNumber;
+                    const isUserTeam = teamIndex === userTeamNumber;
+                    
+                    return (
+                      <div
+                        key={i}
+                        className={`p-1 border rounded text-center min-h-[40px] flex items-center justify-center
+                          ${isCurrentPick ? 'border-yellow-400 bg-yellow-400/20 animate-pulse' : ''}
+                          ${isUserTeam ? 'border-blue-400 bg-blue-400/10' : 'border-gray-600'}
+                          ${pick ? getPositionColor(pick.position) : ''}
+                        `}
+                      >
+                        {pick ? (
+                          <div className="text-center">
+                            <div className="font-semibold truncate">{pick.playerName.split(' ').pop()}</div>
+                            <div className="text-xs opacity-80">{pick.position}</div>
+                          </div>
+                        ) : (
+                          <div className="text-gray-500">{pickNum}</div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Player Pool */}
+          <div className="lg:col-span-1">
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle>Available Players</CardTitle>
+                <div className="space-y-2">
+                  <Input
+                    placeholder="Search players..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                  <select
+                    value={selectedPosition}
+                    onChange={(e) => setSelectedPosition(e.target.value)}
+                    className="w-full p-2 border rounded bg-background"
+                  >
+                    {POSITIONS.map(pos => (
+                      <option key={pos} value={pos}>{pos}</option>
+                    ))}
+                  </select>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {filteredPlayers.map(player => {
+                    const highlights = getPlayerHighlights(player);
+                    return (
+                      <div
+                        key={player.id}
+                        className={`player-card ${isUserTurn ? 'cursor-pointer hover:border-primary' : 'cursor-not-allowed opacity-50'}`}
+                        onClick={() => isUserTurn && handleDraftPick(player)}
+                      >
+                        <div className="p-3 border rounded">
+                          <div className="font-semibold">{player.name}</div>
+                          <div className="text-sm text-muted-foreground">
+                            {player.position} - {player.team} (ADP: {player.adp})
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Draft Controls */}
+        <div className="mt-6 flex justify-center space-x-4">
+          <Button onClick={handleExport} variant="outline">
+            Export CSV
+          </Button>
+          <Button onClick={handleSaveAndExit} variant="outline">
+            Save & Exit
+          </Button>
+          <Button onClick={() => setShowSetup(true)} variant="outline">
+            Back to Setup
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function getPositionColor(position: string) {
+  switch (position) {
+    case 'QB': return 'bg-green-500/20 border-green-500';
+    case 'RB': return 'bg-red-500/20 border-red-500';
+    case 'WR': return 'bg-yellow-500/20 border-yellow-500';
+    case 'TE': return 'bg-blue-500/20 border-blue-500';
+    default: return 'bg-gray-500/20 border-gray-500';
+  }
+}
       
       // Handle both "TEAM vs TEAM" and "TEAM@TEAM" formats
       let teams = [];

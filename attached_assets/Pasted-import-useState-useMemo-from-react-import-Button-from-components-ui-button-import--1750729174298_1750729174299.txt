@@ -1,0 +1,319 @@
+import { useState, useMemo } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import ResumeSection from "@/components/ResumeSection";
+import type { Player } from "@shared/schema";
+
+// --- Constants ---
+const W17_SCHEDULE: Record<string, string> = { WAS: "DAL", DAL: "WAS", MIN: "DET", DET: "MIN", KC: "DEN", DEN: "KC", CLE: "PIT", PIT: "CLE", IND: "JAX", JAX: "IND", MIA: "TB", TB: "MIA", NYJ: "NE", NE: "NYJ", TEN: "NO", NO: "TEN", BUF: "PHI", PHI: "BUF", SF: "CHI", CHI: "SF", ATL: "LAR", LAR: "ATL", CAR: "SEA", SEA: "CAR", CIN: "ARI", ARI: "CIN", GB: "BAL", BAL: "GB", HOU: "LAC", LAC: "HOU", LV: "NYG", NYG: "LV" };
+const POSITIONS = ["ALL", "QB", "RB", "WR", "TE"];
+
+const STRATEGY_GROUPS = [
+  {
+    label: "Core Draft Strategies",
+    options: [
+      { id: 'zero-rb', name: 'Zero RB', description: 'Load up on WRs early, draft RBs late' },
+      { id: 'hero-rb', name: 'Hero RB (Anchor RB)', description: 'Draft one stud RB early, fill rest with WRs/TEs' },
+      { id: 'double-hero-rb', name: 'Double Hero RB', description: 'Draft two stud RBs early, then hammer WRs/TEs' },
+      { id: 'robust-rb', name: 'Robust RB', description: 'Multiple RBs early, then WRs/TEs' },
+      { id: 'hyperfragile', name: 'Hyperfragile', description: 'Three RBs in first 6 rounds, then none until very late' },
+      { id: 'bimodal-rb', name: 'Bimodal RB', description: 'Two RBs in first three rounds, then focus on WR/TE' },
+      { id: 'late-qb', name: 'Late Round QB', description: 'Punt QB and select late for value' },
+      { id: 'elite-qb', name: 'Elite QB', description: 'Prioritize elite QBs early for positional advantage' },
+      { id: 'late-te', name: 'Late Round TE', description: 'Punt TE and select late for value' },
+      { id: 'elite-te', name: 'Elite TE', description: 'Prioritize elite TEs early for positional advantage' }
+    ]
+  },
+  {
+    label: "Wide Receiver-Heavy Strategies",
+    options: [
+      { id: '4wr-early', name: '4WR Early (Quad WR Start)', description: 'Draft 4+ WRs in first 6-7 rounds, maximize elite WR scoring' },
+      { id: '5wr-start', name: '5WR Start', description: 'Take 5 WRs in first 7 rounds for dominant WR depth' },
+      { id: '6wr-by-9', name: '6WR by Round 9', description: 'Very aggressive WR build, all RBs are late picks' },
+      { id: 'hero-rb-wr', name: 'Hero RB (WR Anchor)', description: 'Take 1 RB early, then hammer WR for next 4-6 rounds' },
+      { id: 'wr-avalanche', name: 'WR Avalanche', description: 'WRs every round (8+ in first 10), force opponents off RBs' },
+      { id: 'anchor-wr', name: 'Anchor WR', description: 'Single elite WR in rounds 1-2, then prioritize RB/QB/TE' },
+      { id: 'double-hero-wr', name: 'Double Hero WR', description: 'Two elite WRs in first 2 rounds, build out other positions' }
+    ]
+  },
+  {
+    label: "Correlation & Stacking Strategies",
+    options: [
+      { id: 'team-stack', name: 'Team Stacks', description: 'Multiple players from same NFL team (QB + WR + RB/TE)' },
+      { id: 'game-stack', name: 'Game Stacks', description: 'Players from both teams in specific NFL game' },
+      { id: 'bring-back', name: 'Bring-backs', description: 'Opposing WR/RB/TE with your primary stack for shootout upside' },
+      { id: 'week17-stack', name: 'Week 17 Finals Stack', description: 'Game stacks specifically for Week 17 championship' },
+      { id: 'onslaught-stack', name: 'Onslaught Stack', description: 'Loading up 4-5+ players from elite offense' },
+      { id: 'skinny-stack', name: 'Skinny Stack', description: 'QB + 1 pass catcher from same team' },
+      { id: 'double-stack', name: 'Double Stack', description: 'QB + 2 pass catchers from same team' },
+      { id: 'super-stack', name: 'Super Stack', description: 'QB + 3+ pass catchers from same team' },
+      { id: 'backdoor-stack', name: 'Backdoor Stack', description: 'Late-round QB with late-round WRs/TEs (cheap stack)' },
+      { id: 'handcuffing', name: 'Handcuffing', description: 'Drafting starter and backup from same team' },
+      { id: 'anti-correlation', name: 'Anti-Correlation', description: 'Avoid players competing for touches/snaps' },
+      { id: 'unique-construction', name: 'Unique Construction', description: 'Build rare roster combinations in contest' }
+    ]
+  }
+];
+
+const AFC = { East: ['BUF', 'MIA', 'NYJ', 'NE'], North: ['BAL', 'CIN', 'CLE', 'PIT'], South: ['HOU', 'IND', 'JAX', 'TEN'], West: ['KC', 'LAC', 'DEN', 'LV'] };
+const NFC = { East: ['DAL', 'PHI', 'NYG', 'WAS'], North: ['DET', 'GB', 'MIN', 'CHI'], South: ['ATL', 'NO', 'TB', 'CAR'], West: ['SF', 'LAR', 'SEA', 'ARI'] };
+
+// --- Helpers ---
+function getOpposingTeamW17(team: string): string | null {
+  return W17_SCHEDULE[team?.toUpperCase()] || null;
+}
+
+function toggleArray(arr: string[], val: string) {
+  return arr.includes(val) ? arr.filter(x => x !== val) : [...arr, val];
+}
+
+// --- Component ---
+export default function MockDraftPage() {
+  const [draftState, setDraftState] = useState<any>(null);
+  const [username, setUsername] = useState("DraftMaster");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedPosition, setSelectedPosition] = useState("ALL");
+  const [isLoading, setIsLoading] = useState(false);
+  const [showSetup, setShowSetup] = useState(true);
+  const [setupOptions, setSetupOptions] = useState<any>({
+    draftPosition: 1,
+    enabledStrategies: [],
+    enabledTeamStacks: [],
+    enabledW17Matchups: []
+  });
+
+  // --- Memoized Player Pool ---
+  const filteredPlayers = useMemo(() => {
+    const pool = draftState?.playerPool || [];
+    if (!pool.length) return [];
+    const draftedIds = new Set(
+      (draftState?.teams || []).flatMap((team: any) => (team?.picks || []).map((pick: any) => pick.playerId))
+    );
+    return pool.filter(p => p && !draftedIds.has(p.id))
+      .filter(p => !searchTerm || (p.name?.toLowerCase().includes(searchTerm.toLowerCase()) || p.team?.toLowerCase().includes(searchTerm.toLowerCase())))
+      .filter(p => selectedPosition === "ALL" || p.position === selectedPosition)
+      .sort((a, b) => (a.adp || 999) - (b.adp || 999))
+      .slice(0, 75);
+  }, [draftState, searchTerm, selectedPosition]);
+
+  // --- Draft Logic ---
+  const allPicks = draftState?.allPicks || [];
+  const totalPicks = allPicks.length;
+  const nextPickNumber = totalPicks + 1;
+  const NUM_TEAMS = 12;
+  const getSnakeTeamIndex = (pickNumber: number) => {
+    const round = Math.floor((pickNumber - 1) / NUM_TEAMS);
+    const posInRound = (pickNumber - 1) % NUM_TEAMS;
+    return round % 2 === 0 ? posInRound + 1 : NUM_TEAMS - posInRound;
+  };
+  const teamPickingNow = getSnakeTeamIndex(nextPickNumber);
+  const userTeamNumber = draftState?.userTeamIndex + 1 || 0;
+  const isUserTurn = draftState && teamPickingNow === userTeamNumber && draftState.status === "active" && totalPicks < 240;
+
+  // --- Draft API Calls ---
+  async function handleStartDraft() {
+    setIsLoading(true);
+    try {
+      const res = await fetch("/api/draft/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, draftPosition: setupOptions.draftPosition, setupOptions }),
+      });
+      const state = await res.json();
+      setDraftState({ ...state, setupOptions });
+      setShowSetup(false);
+      setTimeout(() => startPolling(state.sessionId), 100);
+    } finally { setIsLoading(false); }
+  }
+
+  async function handleDraftPick(player: Player) {
+    if (!draftState || !isUserTurn) return;
+    await fetch("/api/draft/pick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ roomCode: draftState.sessionId, playerId: player.id, userId: "user" }),
+    });
+  }
+
+  function startPolling(sessionId: string) {
+    const pollInterval = setInterval(async () => {
+      const res = await fetch(`/api/draft/rooms/${sessionId}`);
+      const roomData = await res.json();
+      setDraftState((prev: any) => {
+        if (!prev) return prev;
+        const picksByTeam = {} as Record<number, any[]>;
+        (roomData.picks || []).forEach((pick: any) => {
+          if (!picksByTeam[pick.team]) picksByTeam[pick.team] = [];
+          picksByTeam[pick.team].push(pick);
+        });
+        const updatedTeams = prev.teams.map((team: any) => ({
+          ...team,
+          picks: picksByTeam[team.id] || []
+        }));
+        return { ...prev, teams: updatedTeams, ...roomData, allPicks: roomData.picks || [] };
+      });
+      if (roomData.status === "completed") clearInterval(pollInterval);
+    }, 1000);
+    return () => clearInterval(pollInterval);
+  }
+
+  async function handleExport() {
+    if (!draftState?.sessionId) return;
+    const res = await fetch(`/api/draft/export/${draftState.sessionId}`);
+    const csvData = await res.text();
+    const url = URL.createObjectURL(new Blob([csvData], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `draft_${draftState.sessionId}_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // --- Player Highlights (same as before, but wrap array fields) ---
+  function getPlayerHighlights(player: Player) {
+    // ... same logic as before, or copy your latest
+    // (for brevity, not pasted here—see your last working version!)
+    return {};
+  }
+
+  // --- Strategy Selection UI Helper ---
+  function StrategySelector({ group }: { group: typeof STRATEGY_GROUPS[number] }) {
+    return (
+      <div>
+        <label className="block text-lg font-semibold text-foreground mb-4">{group.label}</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {group.options.map((strategy) => (
+            <div key={strategy.id} className="glass-card p-3 hover:border-primary/50 transition-all duration-300">
+              <label className="flex items-start space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={setupOptions.enabledStrategies.includes(strategy.id)}
+                  onChange={() =>
+                    setSetupOptions((prev: any) => ({
+                      ...prev,
+                      enabledStrategies: toggleArray(prev.enabledStrategies, strategy.id)
+                    }))
+                  }
+                  className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium text-white">{strategy.name}</div>
+                  <div className="text-xs text-gray-300 mt-1">{strategy.description}</div>
+                </div>
+              </label>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // --- Team Stack Badge ---
+  function TeamStackSection({ conf, label }: { conf: Record<string, string[]>, label: string }) {
+    return (
+      <div>
+        <h4 className="text-md font-medium mb-3">{label}</h4>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {Object.entries(conf).map(([div, teams]) => (
+            <div key={div} className="space-y-2">
+              <h5 className="text-sm font-semibold border-b pb-1">{div}</h5>
+              {teams.map((team) => (
+                <div
+                  key={team}
+                  className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors
+                  ${setupOptions.enabledTeamStacks.includes(team)
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-blue-300'
+                  }`}
+                  onClick={() => setSetupOptions((prev: any) => ({
+                    ...prev,
+                    enabledTeamStacks: toggleArray(prev.enabledTeamStacks, team)
+                  }))}
+                >
+                  {team}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // --- Week 17 Matchup Checkbox Helper ---
+  const WEEK17_MATCHUPS = [
+    "WAS vs DAL", "MIN vs DET", "KC vs DEN", "CLE vs PIT", "IND vs JAX",
+    "MIA vs TB", "NYJ vs NE", "TEN vs NO", "BUF vs PHI", "SF vs CHI",
+    "ATL vs LAR", "CAR vs SEA", "CIN vs ARI", "GB vs BAL", "HOU vs LAC", "LV vs NYG"
+  ];
+
+  // --- Render ---
+  if (!draftState || showSetup) {
+    return (
+      <div className="min-h-screen p-6">
+        <div className="max-w-6xl mx-auto">
+          <h1 className="text-5xl font-bold gradient-text mb-4 text-center">Mock Draft Simulator Pro</h1>
+          <ResumeSection onResume={sessionId => { startPolling(sessionId); setShowSetup(false); }} />
+          <Card className="glass-card neon-border">
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold text-center gradient-text">Enhanced Draft Setup</CardTitle>
+            </CardHeader>
+            <CardContent className="p-8 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium mb-3">Draft Position (1-12)</label>
+                  <select
+                    value={setupOptions.draftPosition}
+                    onChange={e => setSetupOptions((prev: any) => ({ ...prev, draftPosition: +e.target.value }))}
+                    className="modern-input w-full"
+                  >
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <option key={i + 1} value={i + 1}>
+                        Position {i + 1}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              {STRATEGY_GROUPS.map((group) => <StrategySelector key={group.label} group={group} />)}
+              <TeamStackSection conf={AFC} label="AFC Conference" />
+              <TeamStackSection conf={NFC} label="NFC Conference" />
+              <div>
+                <label className="block text-lg font-semibold mb-4">Week 17 Championship Matchups</label>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {WEEK17_MATCHUPS.map(matchup => (
+                    <div key={matchup} className={`glass-card p-3 cursor-pointer ${setupOptions.enabledW17Matchups.includes(matchup) ? 'border-primary bg-primary/20 text-white' : 'hover:border-primary/50'}`}>
+                      <label className="flex items-start space-x-3 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={setupOptions.enabledW17Matchups.includes(matchup)}
+                          onChange={() => setSetupOptions((prev: any) => ({
+                            ...prev,
+                            enabledW17Matchups: toggleArray(prev.enabledW17Matchups, matchup)
+                          }))}
+                          className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-medium">{matchup}</div>
+                        </div>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="pt-6 border-t">
+                <Button onClick={handleStartDraft} disabled={isLoading} className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold py-4 px-8 rounded-lg text-lg">
+                  {isLoading ? "Starting Draft..." : "Start Advanced Mock Draft"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  // --- Draft Room (player pool rendering not changed) ---
+  // ... paste your "draft room" UI here ...
+}
