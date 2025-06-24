@@ -9,21 +9,21 @@
 
   :root {
     --background: 214 32% 6%;
-    --foreground: 210 40% 98%;
+    --foreground: 0 0% 98%;
     --card: 214 32% 8%;
-    --card-foreground: 210 40% 98%;
+    --card-foreground: 0 0% 98%;
     --popover: 214 32% 8%;
-    --popover-foreground: 210 40% 98%;
+    --popover-foreground: 0 0% 98%;
     --primary: 263 70% 60%;
-    --primary-foreground: 210 40% 98%;
+    --primary-foreground: 0 0% 98%;
     --secondary: 214 32% 12%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary-foreground: 0 0% 98%;
     --muted: 214 32% 12%;
-    --muted-foreground: 214 20% 65%;
+    --muted-foreground: 0 0% 75%;
     --accent: 214 32% 14%;
-    --accent-foreground: 210 40% 98%;
+    --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 50%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive-foreground: 0 0% 98%;
     --border: 214 32% 14%;
     --input: 214 32% 14%;
     --ring: 263 70% 60%;
@@ -31,13 +31,13 @@
     
     /* Position colors */
     --qb-bg: 34 89% 74%;
-    --qb-text: 214 32% 6%;
+    --qb-text: 0 0% 0%;
     --rb-bg: 0 84% 60%;
-    --rb-text: 210 40% 98%;
+    --rb-text: 0 0% 98%;
     --wr-bg: 217 91% 60%;
-    --wr-text: 210 40% 98%;
+    --wr-text: 0 0% 98%;
     --te-bg: 142 76% 36%;
-    --te-text: 210 40% 98%;
+    --te-text: 0 0% 98%;
     
     /* Glass effect */
     --glass-bg: rgba(255, 255, 255, 0.05);
@@ -46,8 +46,9 @@
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply font-sans antialiased;
     background: radial-gradient(ellipse at top, hsl(263 70% 8%) 0%, hsl(214 32% 6%) 50%, hsl(214 32% 4%) 100%);
+    color: hsl(0 0% 98%);
     min-height: 100vh;
   }
 }
@@ -63,6 +64,7 @@
     backdrop-filter: blur(16px);
     border: 1px solid var(--glass-border);
     box-shadow: 0 8px 32px var(--glass-shadow);
+    color: hsl(0 0% 98%);
   }
   
   .position-badge {
@@ -147,6 +149,7 @@
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    color: hsl(0 0% 98%);
   }
   
   .neon-border {
@@ -156,13 +159,15 @@
 
   .strategy-badge {
     @apply glass-card px-3 py-1 text-xs font-medium rounded-full;
-    @apply border border-primary text-primary;
-    @apply transition-all duration-300;
+    @apply border transition-all duration-300;
     border-color: hsla(var(--primary), 0.3);
+    color: hsl(var(--primary));
+    background-color: hsla(var(--primary), 0.1);
   }
   
   .strategy-badge:hover {
-    background-color: hsla(var(--primary), 0.1);
+    background-color: hsla(var(--primary), 0.2);
+    border-color: hsla(var(--primary), 0.5);
   }
 
   .team-stack-badge {

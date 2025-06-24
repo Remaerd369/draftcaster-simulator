@@ -350,12 +350,94 @@ export default function MockDraftPage() {
       return teams.includes(playerTeam);
     });
 
-    // Has Teammate on User Team
-    const hasTeammate = userTeam.picks.some((pick: any) => {
+    // Get all teammates already drafted
+    const teammates = userTeam.picks.filter((pick: any) => {
       if (!pick) return false;
       const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
-      return pickTeam === playerTeam && pick.position !== player.position;
+      return pickTeam === playerTeam;
     });
+
+    const hasTeammate = teammates.length > 0;
+
+    // Build detailed stack information
+    const stackDetails = [];
+    const teamPositions = teammates.map((pick: any) => pick.position);
+    
+    // If this is a QB, show what skill positions they would stack with
+    if (player.position === 'QB' && teammates.length > 0) {
+      const skillPositions = teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position));
+      if (skillPositions.length > 0) {
+        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+          acc[pick.position] = (acc[pick.position] || 0) + 1;
+          return acc;
+        }, {});
+        
+        const stackString = Object.entries(positionCounts)
+          .map(([pos, count]) => `${count}${pos}`)
+          .join(',');
+        stackDetails.push(`QB+${stackString}`);
+      }
+    }
+
+    // If this is a skill position, show QB stack potential
+    if (['WR', 'RB', 'TE'].includes(player.position)) {
+      const qbOnTeam = teammates.find((pick: any) => pick.position === 'QB');
+      if (qbOnTeam) {
+        const skillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
+        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+          acc[pick.position] = (acc[pick.position] || 0) + 1;
+          return acc;
+        }, {});
+        
+        const stackString = Object.entries(positionCounts)
+          .map(([pos, count]) => `${count}${pos}`)
+          .join(',');
+        stackDetails.push(`QB+${stackString}`);
+      } else {
+        // Show what the stack would be if they draft a QB later
+        const skillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
+        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+          acc[pick.position] = (acc[pick.position] || 0) + 1;
+          return acc;
+        }, {});
+        
+        const stackString = Object.entries(positionCounts)
+          .map(([pos, count]) => `${count}${pos}`)
+          .join(',');
+        stackDetails.push(`Stack: ${stackString}`);
+      }
+    }
+
+    // Handcuff detection for RBs
+    let handcuffInfo = null;
+    if (player.position === 'RB') {
+      const starterOnTeam = teammates.find((pick: any) => 
+        pick.position === 'RB' && 
+        pick.adp && pick.adp < player.adp // Lower ADP = higher priority starter
+      );
+      
+      if (starterOnTeam) {
+        handcuffInfo = {
+          type: 'handcuff',
+          starterName: starterOnTeam.playerName
+        };
+      } else {
+        // Check if this RB has potential handcuffs available
+        const potentialHandcuffs = availablePlayers.filter((p: Player) => 
+          p.position === 'RB' && 
+          p.team === player.team && 
+          p.id !== player.id &&
+          p.adp && player.adp && p.adp > player.adp
+        );
+        
+        if (potentialHandcuffs.length > 0) {
+          handcuffInfo = {
+            type: 'starter',
+            handcuffsAvailable: potentialHandcuffs.length
+          };
+        }
+      }
+    }
 
     // Has Opposing W17 Player
     const opposingTeam = getOpposingTeamW17(playerTeam);
@@ -365,7 +447,16 @@ export default function MockDraftPage() {
       return pickTeam === opposingTeam;
     });
 
-    return { isTeamStack, isW17Stack, hasTeammate, hasOpposingPlayer, opposingTeam };
+    return { 
+      isTeamStack, 
+      isW17Stack, 
+      hasTeammate, 
+      hasOpposingPlayer, 
+      opposingTeam,
+      stackDetails,
+      handcuffInfo,
+      teamPositions
+    };
   }
 
   // --- Enhanced Setup form ---
