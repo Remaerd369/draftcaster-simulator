@@ -325,45 +325,24 @@ export default function MockDraftPage() {
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
-    if (!draftState?.setupOptions) return {};
+    if (!draftState?.setupOptions) return { stackBadges: [] };
+    
     const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
     const userTeam = draftState.teams[draftState.userTeamIndex];
     const playerTeam = (player.team || "").toUpperCase().trim();
+    const stackBadges: any[] = [];
 
-    // Team Stack
-    const isTeamStack = enabledTeamStacks.includes(playerTeam);
-
-    // Week 17 Stack - Updated to handle new format "TEAM vs TEAM"
-    const isW17Stack = enabledW17Matchups.some(matchup => {
-      if (!matchup) return false;
-      
-      // Handle both "TEAM vs TEAM" and "TEAM@TEAM" formats
-      let teams = [];
-      if (matchup.includes(" vs ")) {
-        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
-      } else if (matchup.includes("@")) {
-        teams = matchup.split("@").map(t => (t || "").trim().toUpperCase());
-      } else {
-        return false;
-      }
-      
-      return teams.includes(playerTeam);
-    });
-
-    // Get all teammates already drafted
-    const teammates = userTeam.picks.filter((pick: any) => {
+    // Get all user's drafted picks
+    const userPicks = userTeam.picks || [];
+    
+    // Get teammates (same team picks)
+    const teammates = userPicks.filter((pick: any) => {
       if (!pick) return false;
       const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
       return pickTeam === playerTeam;
     });
 
-    const hasTeammate = teammates.length > 0;
-
-    // Build detailed stack information
-    const stackDetails = [];
-    const teamPositions = teammates.map((pick: any) => pick.position);
-    
-    // If this is a QB, show what skill positions they would stack with
+    // 1. QB/SKILL POSITION STACK DETECTION
     if (player.position === 'QB' && teammates.length > 0) {
       const skillPositions = teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position));
       if (skillPositions.length > 0) {
@@ -372,90 +351,191 @@ export default function MockDraftPage() {
           return acc;
         }, {});
         
-        const stackString = Object.entries(positionCounts)
+        const stackParts = Object.entries(positionCounts)
           .map(([pos, count]) => `${count}${pos}`)
           .join(',');
-        stackDetails.push(`QB+${stackString}`);
+        
+        stackBadges.push({
+          type: "QBStack",
+          text: `Stack: QB+${stackParts}`,
+          color: "gradient-blue-green",
+          icon: "🎯",
+          priority: 1
+        });
       }
     }
-
-    // If this is a skill position, show QB stack potential
+    
+    // For skill positions, check QB stack potential
     if (['WR', 'RB', 'TE'].includes(player.position)) {
       const qbOnTeam = teammates.find((pick: any) => pick.position === 'QB');
       if (qbOnTeam) {
-        const skillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
-        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+        // Include this player in the stack calculation
+        const allSkillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
+        const positionCounts = allSkillPositions.reduce((acc: any, pick: any) => {
           acc[pick.position] = (acc[pick.position] || 0) + 1;
           return acc;
         }, {});
         
-        const stackString = Object.entries(positionCounts)
+        const stackParts = Object.entries(positionCounts)
           .map(([pos, count]) => `${count}${pos}`)
           .join(',');
-        stackDetails.push(`QB+${stackString}`);
-      } else {
-        // Show what the stack would be if they draft a QB later
-        const skillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
-        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+          
+        stackBadges.push({
+          type: "QBStack",
+          text: `Stack: QB+${stackParts}`,
+          color: "gradient-blue-green", 
+          icon: "🎯",
+          priority: 1
+        });
+      } else if (teammates.length > 0) {
+        // Show non-QB stack potential
+        const allSkillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
+        const positionCounts = allSkillPositions.reduce((acc: any, pick: any) => {
           acc[pick.position] = (acc[pick.position] || 0) + 1;
           return acc;
         }, {});
         
-        const stackString = Object.entries(positionCounts)
+        const stackParts = Object.entries(positionCounts)
           .map(([pos, count]) => `${count}${pos}`)
           .join(',');
-        stackDetails.push(`Stack: ${stackString}`);
+          
+        stackBadges.push({
+          type: "TeamStack",
+          text: `Stack: ${stackParts}`,
+          color: "gradient-purple",
+          icon: "⚡",
+          priority: 4
+        });
       }
     }
 
-    // Handcuff detection for RBs
-    let handcuffInfo = null;
+    // 2. HANDCUFF DETECTION (RB pairs)
     if (player.position === 'RB') {
-      const starterOnTeam = teammates.find((pick: any) => 
-        pick.position === 'RB' && 
-        pick.adp && pick.adp < player.adp // Lower ADP = higher priority starter
-      );
+      const rbTeammates = teammates.filter((pick: any) => pick.position === 'RB');
       
-      if (starterOnTeam) {
-        handcuffInfo = {
-          type: 'handcuff',
-          starterName: starterOnTeam.playerName
-        };
-      } else {
-        // Check if this RB has potential handcuffs available
-        const potentialHandcuffs = filteredPlayers.filter((p: Player) => 
-          p.position === 'RB' && 
-          p.team === player.team && 
-          p.id !== player.id &&
-          p.adp && player.adp && p.adp > player.adp
-        );
+      if (rbTeammates.length > 0) {
+        // Find starter (lowest ADP)
+        const starter = rbTeammates.reduce((lowest: any, current: any) => {
+          return (current.adp && (!lowest.adp || current.adp < lowest.adp)) ? current : lowest;
+        }, rbTeammates[0]);
         
-        if (potentialHandcuffs.length > 0) {
-          handcuffInfo = {
-            type: 'starter',
-            handcuffsAvailable: potentialHandcuffs.length
-          };
+        if (starter && player.adp && starter.adp < player.adp) {
+          // This player is the handcuff
+          stackBadges.push({
+            type: "Handcuff",
+            text: `Handcuff: ${starter.playerName?.split(' ').pop() || starter.playerName}+${player.name.split(' ').pop()}`,
+            color: "amber",
+            icon: "🔗",
+            priority: 3
+          });
+        } else if (starter && player.adp && starter.adp > player.adp) {
+          // This player is the starter
+          stackBadges.push({
+            type: "Handcuff", 
+            text: `Handcuff: ${player.name.split(' ').pop()}+${starter.playerName?.split(' ').pop() || starter.playerName}`,
+            color: "amber",
+            icon: "🔗",
+            priority: 3
+          });
         }
       }
     }
 
-    // Has Opposing W17 Player
-    const opposingTeam = getOpposingTeamW17(playerTeam);
-    const hasOpposingPlayer = userTeam.picks.some((pick: any) => {
-      if (!pick) return false;
-      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
-      return pickTeam === opposingTeam;
-    });
+    // 3. WEEK 17 PLAYOFF MATCHUP DETECTION
+    const w17OpposingTeams = enabledW17Matchups.map(matchup => {
+      if (!matchup) return null;
+      let teams = [];
+      if (matchup.includes(" vs ")) {
+        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
+      } else if (matchup.includes("@")) {
+        teams = matchup.split("@").map(t => (t || "").trim().toUpperCase());
+      }
+      
+      if (teams.includes(playerTeam)) {
+        const opposingTeam = teams.find(t => t !== playerTeam);
+        return { matchup, opposingTeam };
+      }
+      return null;
+    }).filter(Boolean);
 
+    if (w17OpposingTeams.length > 0) {
+      w17OpposingTeams.forEach(({ matchup, opposingTeam }) => {
+        const hasOpposingPlayer = userPicks.some((pick: any) => {
+          if (!pick) return false;
+          const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+          return pickTeam === opposingTeam;
+        });
+        
+        if (hasOpposingPlayer) {
+          stackBadges.push({
+            type: "Week17",
+            text: `Week 17: ${playerTeam} vs ${opposingTeam}`,
+            color: "gold",
+            icon: "🏆", 
+            priority: 2
+          });
+        } else {
+          stackBadges.push({
+            type: "Week17Eligible",
+            text: `Week 17: vs ${opposingTeam}`,
+            color: "gold-faded",
+            icon: "🏆",
+            priority: 5
+          });
+        }
+      });
+    }
+
+    // 4. GAME STACK DETECTION (2+ players from each team in same game)
+    const gameStacks = enabledW17Matchups.map(matchup => {
+      if (!matchup) return null;
+      let teams = [];
+      if (matchup.includes(" vs ")) {
+        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
+      }
+      
+      if (teams.length === 2) {
+        const team1Count = userPicks.filter((pick: any) => {
+          const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+          return pickTeam === teams[0];
+        }).length;
+        
+        const team2Count = userPicks.filter((pick: any) => {
+          const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim(); 
+          return pickTeam === teams[1];
+        }).length;
+        
+        // Game stack requires 2+ from each team
+        if (team1Count >= 2 && team2Count >= 2 && teams.includes(playerTeam)) {
+          return {
+            type: "GameStack",
+            text: `Game Stack: ${teams[0]} x ${teams[1]}`,
+            color: "red",
+            icon: "🔥",
+            priority: 2
+          };
+        }
+      }
+      return null;
+    }).filter(Boolean);
+
+    stackBadges.push(...gameStacks);
+
+    // Sort badges by priority (lower number = higher priority)
+    stackBadges.sort((a, b) => a.priority - b.priority);
+
+    // Legacy compatibility
+    const isTeamStack = enabledTeamStacks.includes(playerTeam);
+    const isW17Stack = stackBadges.some(badge => badge.type === "Week17" || badge.type === "Week17Eligible");
+    const hasTeammate = teammates.length > 0;
+    
     return { 
-      isTeamStack, 
+      stackBadges,
+      isTeamStack,
       isW17Stack, 
-      hasTeammate, 
-      hasOpposingPlayer, 
-      opposingTeam,
-      stackDetails,
-      handcuffInfo,
-      teamPositions
+      hasTeammate,
+      stackDetails: stackBadges.map(badge => badge.text),
+      teamPositions: teammates.map((pick: any) => pick.position)
     };
   }
 
@@ -996,17 +1076,41 @@ export default function MockDraftPage() {
                             <span className="text-primary">ADP {player.adp}</span>
                           )}
                         </div>
-                        {/* Strategy highlights */}
-                        {highlights.stackDetails.length > 0 && (
+                        {/* Advanced Stack Badges */}
+                        {highlights.stackBadges && highlights.stackBadges.length > 0 && (
                           <div className="flex flex-wrap gap-1">
-                            {highlights.stackDetails.slice(0, 2).map((detail, index) => (
-                              <span
-                                key={index}
-                                className="strategy-badge text-xs"
-                              >
-                                {detail}
-                              </span>
-                            ))}
+                            {highlights.stackBadges.slice(0, 3).map((badge, index) => {
+                              // Badge styling based on type
+                              const getBadgeStyle = (color: string) => {
+                                switch (color) {
+                                  case "gradient-blue-green":
+                                    return "bg-gradient-to-r from-blue-500/90 to-green-500/90 text-white border border-blue-400/30";
+                                  case "amber":
+                                    return "bg-gradient-to-r from-amber-500/90 to-orange-500/90 text-white border border-amber-400/30";
+                                  case "gold":
+                                    return "bg-gradient-to-r from-yellow-500/90 to-yellow-600/90 text-black border border-yellow-400/30";
+                                  case "gold-faded":
+                                    return "bg-gradient-to-r from-yellow-500/60 to-yellow-600/60 text-yellow-200 border border-yellow-400/20";
+                                  case "red":
+                                    return "bg-gradient-to-r from-red-500/90 to-pink-500/90 text-white border border-red-400/30";
+                                  case "gradient-purple":
+                                    return "bg-gradient-to-r from-purple-500/90 to-indigo-500/90 text-white border border-purple-400/30";
+                                  default:
+                                    return "bg-primary/20 text-primary border border-primary/30";
+                                }
+                              };
+
+                              return (
+                                <span
+                                  key={index}
+                                  className={`text-xs px-2 py-1 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)}`}
+                                  title={badge.text}
+                                >
+                                  <span className="mr-1">{badge.icon}</span>
+                                  {badge.text.length > 20 ? badge.text.substring(0, 18) + '...' : badge.text}
+                                </span>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
