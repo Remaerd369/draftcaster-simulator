@@ -102,17 +102,24 @@
   .draft-cell {
     @apply relative overflow-hidden transition-all duration-300 ease-in-out;
     @apply glass-card rounded-lg min-h-16;
-    @apply hover:shadow-xl hover:scale-[1.02] hover:border-primary/30;
+    @apply hover:shadow-xl hover:scale-[1.02];
+  }
+  
+  .draft-cell:hover {
+    border-color: hsla(var(--primary), 0.3);
   }
   
   .draft-cell.user-turn {
-    @apply bg-primary/20 border-primary/50 shadow-xl;
+    @apply shadow-xl;
+    background-color: hsla(var(--primary), 0.2);
+    border-color: hsla(var(--primary), 0.5);
     animation: pulse-glow 2s ease-in-out infinite;
     box-shadow: 0 0 30px hsla(var(--primary), 0.4);
   }
   
   .draft-cell.picked {
-    @apply bg-accent/50 border-accent/30;
+    background-color: hsla(var(--accent), 0.5);
+    border-color: hsla(var(--accent), 0.3);
   }
   
   @keyframes pulse-glow {
@@ -126,12 +133,13 @@
   
   .player-card {
     @apply glass-card rounded-xl p-4 transition-all duration-300 cursor-pointer;
-    @apply hover:shadow-2xl hover:scale-[1.02] hover:border-primary/30;
+    @apply hover:shadow-2xl hover:scale-[1.02];
   }
   
   .player-card:hover {
     transform: translateY(-4px) scale(1.01);
     box-shadow: 0 20px 40px var(--glass-shadow);
+    border-color: hsla(var(--primary), 0.3);
   }
   
   .gradient-text {
@@ -148,33 +156,54 @@
 
   .strategy-badge {
     @apply glass-card px-3 py-1 text-xs font-medium rounded-full;
-    @apply border border-primary/30 text-primary;
-    @apply hover:bg-primary/10 transition-all duration-300;
+    @apply border border-primary text-primary;
+    @apply transition-all duration-300;
+    border-color: hsla(var(--primary), 0.3);
+  }
+  
+  .strategy-badge:hover {
+    background-color: hsla(var(--primary), 0.1);
   }
 
   .team-stack-badge {
     @apply glass-card px-2 py-1 text-xs font-bold rounded-md;
-    @apply border border-accent/30 text-accent-foreground;
-    @apply hover:bg-accent/20 transition-all duration-300;
+    @apply border border-accent text-accent-foreground;
+    @apply transition-all duration-300;
+    border-color: hsla(var(--accent), 0.3);
+  }
+  
+  .team-stack-badge:hover {
+    background-color: hsla(var(--accent), 0.2);
   }
 
   .modern-button {
     @apply glass-card px-6 py-3 rounded-xl font-semibold transition-all duration-300;
-    @apply border border-primary/30 text-primary;
-    @apply hover:bg-primary/10 hover:border-primary/50 hover:shadow-lg;
-    @apply active:scale-95;
+    @apply border border-primary text-primary;
+    @apply hover:shadow-lg active:scale-95;
+    border-color: hsla(var(--primary), 0.3);
+  }
+  
+  .modern-button:hover {
+    background-color: hsla(var(--primary), 0.1);
+    border-color: hsla(var(--primary), 0.5);
   }
 
   .modern-button.primary {
     @apply bg-primary text-primary-foreground border-primary;
-    @apply hover:bg-primary/90 hover:shadow-xl;
+    @apply hover:shadow-xl;
     box-shadow: 0 4px 20px hsla(var(--primary), 0.3);
+  }
+  
+  .modern-button.primary:hover {
+    background-color: hsla(var(--primary), 0.9);
   }
 
   .modern-input {
-    @apply glass-card px-4 py-3 rounded-xl border border-border/50;
-    @apply focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-primary/20;
-    @apply transition-all duration-300;
+    @apply glass-card px-4 py-3 rounded-xl border;
+    @apply focus:outline-none focus:ring-2 transition-all duration-300;
+    border-color: hsla(var(--border), 0.5);
+    focus:border-color: hsla(var(--primary), 0.5);
+    focus:ring-color: hsla(var(--primary), 0.2);
   }
 
   .timer-critical {

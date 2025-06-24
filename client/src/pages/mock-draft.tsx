@@ -847,8 +847,8 @@ export default function MockDraftPage() {
               <div className="overflow-x-auto">
                 <div className="min-w-[900px]">
                   {/* Team Headers */}
-                  <div className="grid grid-cols-13 gap-1 bg-gray-50 p-2">
-                    <div className="text-xs font-bold text-center">Round</div>
+                  <div className="grid grid-cols-13 gap-1 glass-card p-2">
+                    <div className="text-xs font-bold text-center text-foreground">Round</div>
                     {draftState.teams.map((team, index) => {
                       const currentPickIndex = totalPicks; // 0-based index for next pick
                       const currentTeamIndex = getSnakeTeamIndex(currentPickIndex);
@@ -857,21 +857,24 @@ export default function MockDraftPage() {
                       return (
                         <div
                           key={team.id}
-                          className={`text-center p-2 rounded text-xs font-bold ${
+                          className={`text-center p-2 rounded-lg text-xs font-bold glass-card ${
                             isUserTeam 
-                              ? 'bg-blue-600 text-white' 
+                              ? 'border-primary bg-primary/20 text-primary' 
                               : isCurrentTeam
-                              ? 'bg-yellow-500 text-black'
-                              : 'bg-gray-600 text-white'
+                              ? 'border-accent bg-accent/20 text-accent-foreground'
+                              : 'border-border/30 text-foreground'
                           }`}
                         >
                           <div className="truncate">{team.name}</div>
                           <div className="text-xs mt-1">
-                            {isCurrentTeam && <span className="bg-yellow-200 text-black px-1 rounded">PICKING</span>}
-                            {isUserTeam && !isCurrentTeam && <span>YOU</span>}
+                            {isCurrentTeam && <span className="strategy-badge">PICKING</span>}
+                            {isUserTeam && !isCurrentTeam && <span className="team-stack-badge">YOU</span>}
                           </div>
-                          <div className="text-xs mt-1 opacity-75">
-                            {team.picks.filter((p: any) => p.position === "QB").length}QB {team.picks.filter((p: any) => p.position === "RB").length}RB {team.picks.filter((p: any) => p.position === "WR").length}WR {team.picks.filter((p: any) => p.position === "TE").length}TE
+                          <div className="text-xs mt-1 opacity-75 space-x-1">
+                            <span className="position-badge position-qb">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="position-badge position-rb">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="position-badge position-wr">{team.picks.filter((p: any) => p.position === "WR").length}</span>
+                            <span className="position-badge position-te">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
                         </div>
                       );
@@ -886,7 +889,7 @@ export default function MockDraftPage() {
                       return (
                         <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
                           {/* Round number */}
-                          <div className="flex items-center justify-center bg-gray-200 text-xs font-bold h-8 rounded">
+                          <div className="flex items-center justify-center glass-card text-xs font-bold h-16 rounded-lg gradient-text">
                             {round}
                           </div>
                           
