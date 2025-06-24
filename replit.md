@@ -121,7 +121,7 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Updated draft setup with all 32 NFL teams organized by division
   - ✅ Corrected Week 17 championship matchups using authentic W17_SCHEDULE data
   - ✅ All 16 Week 17 matchups now accurate with strategic context and game implications
-  - ✅ Updated to latest DraftKings ADP data (June 23, 2025) with 1,254 players
+  - ✅ Updated to latest DraftKings ADP data (June 23, 2025) with complete 450-player dataset
   - → Draft simulator now fully functional with comprehensive and current NFL data
 
 ## Changelog
