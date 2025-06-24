@@ -423,7 +423,7 @@ export default function MockDraftPage() {
         };
       } else {
         // Check if this RB has potential handcuffs available
-        const potentialHandcuffs = availablePlayers.filter((p: Player) => 
+        const potentialHandcuffs = filteredPlayers.filter((p: Player) => 
           p.position === 'RB' && 
           p.team === player.team && 
           p.id !== player.id &&
