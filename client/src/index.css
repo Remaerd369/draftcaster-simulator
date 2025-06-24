@@ -202,8 +202,11 @@
     @apply glass-card px-4 py-3 rounded-xl border;
     @apply focus:outline-none focus:ring-2 transition-all duration-300;
     border-color: hsla(var(--border), 0.5);
-    focus:border-color: hsla(var(--primary), 0.5);
-    focus:ring-color: hsla(var(--primary), 0.2);
+  }
+  
+  .modern-input:focus {
+    border-color: hsla(var(--primary), 0.5);
+    ring-color: hsla(var(--primary), 0.2);
   }
 
   .timer-critical {
