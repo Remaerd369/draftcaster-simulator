@@ -326,12 +326,13 @@ export default function MockDraftPage() {
 
   // COMPREHENSIVE ADVANCED STACK & STRATEGY DETECTION SYSTEM
   function getPlayerHighlights(player: Player) {
-    if (!draftState) return { stackBadges: [], strategyBadges: [] };
+    if (!draftState) return { stackBadges: [], strategyBadges: [], strategyGuidance: [] };
     
     const userTeam = draftState.teams[draftState.userTeamIndex];
     const playerTeam = (player.team || "").toUpperCase().trim();
     const stackBadges: any[] = [];
     const strategyBadges: any[] = [];
+    const strategyGuidance: any[] = [];
 
     // Get all user's drafted picks sorted by round
     const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
@@ -565,12 +566,101 @@ export default function MockDraftPage() {
       });
     }
 
+    // 6. STRATEGY GUIDANCE (based on selected strategies)
+    const allUserPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
+    const getPickRound = (pickNumber: number) => Math.ceil(pickNumber / 12);
+    const currentRound = getPickRound(draftState.currentPick);
+    const selectedStrategies = draftState.setupOptions?.enabledStrategies || [];
+
+    selectedStrategies.forEach((strategyId: string) => {
+      switch (strategyId) {
+        case 'zero-rb':
+          if (player.position === 'RB' && currentRound <= 5) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Zero RB: Avoid RBs early",
+              color: "orange",
+              priority: 1
+            });
+          } else if (player.position === 'WR' && currentRound <= 5) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Zero RB: Perfect WR pick",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+          
+        case 'hero-rb':
+          const rbCount = allUserPicks.filter(p => p.position === 'RB').length;
+          if (player.position === 'RB' && rbCount === 0 && currentRound <= 3) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Hero RB: Elite RB target",
+              color: "green",
+              priority: 1
+            });
+          } else if (player.position === 'RB' && rbCount >= 1 && currentRound <= 6) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Hero RB: Focus on WRs now",
+              color: "orange",
+              priority: 1
+            });
+          }
+          break;
+          
+        case 'robust-rb':
+          if (player.position === 'RB' && currentRound <= 5) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Robust RB: Build RB depth",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+          
+        case 'wr-avalanche':
+          if (player.position === 'WR' && currentRound <= 7) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ WR Avalanche: Stack WRs",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+          
+        case 'late-qb':
+          if (player.position === 'QB' && currentRound <= 8) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Late QB: Wait on QB",
+              color: "orange",
+              priority: 1
+            });
+          } else if (player.position === 'QB' && currentRound >= 9) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Late QB: Good QB timing",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+      }
+    });
+
     // Sort badges by priority
     stackBadges.sort((a, b) => a.priority - b.priority);
+    strategyGuidance.sort((a, b) => a.priority - b.priority);
 
     return { 
       stackBadges,
       strategyBadges,
+      strategyGuidance,
       hasTeammate: teammates.length > 0,
       stackDetails: stackBadges.map(badge => badge.text),
       teamPositions: teammates.map((pick: any) => pick.position)
@@ -723,28 +813,45 @@ export default function MockDraftPage() {
                   </div>
                 </div>
 
-                {/* Draft Strategies - Auto-Detected */}
+                {/* Draft Strategies */}
                 <div>
                   <label className="block text-lg font-semibold text-foreground mb-4">
-                    Draft Strategies - Auto-Detected During Draft
+                    Draft Strategies (Select Multiple)
                   </label>
                   <p className="text-sm text-white mb-4">
-                    Your draft strategy will be automatically detected and displayed as you make picks
+                    Select strategies to get guidance and player recommendations during your draft
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[
-                      { name: '🚫 Zero RB', desc: 'No RBs in first 5 rounds - prioritizing WR depth' },
-                      { name: '🦸 Hero RB', desc: '1 elite RB + WR heavy - balanced upside approach' },
-                      { name: '👯 Double Hero RB', desc: '2 RBs early then WR focus - stability strategy' },
-                      { name: '💪 Robust RB', desc: '3+ RBs early - position strength approach' },
-                      { name: '🌊 WR Avalanche', desc: '5+ WRs by round 7 - ceiling maximizing' },
-                      { name: '⚡ 4WR Early', desc: '4 WRs in first 6 rounds - receiver priority' },
-                      { name: '⏰ Late QB', desc: 'QB after round 8 - streaming approach' },
-                      { name: '🔺 Hyperfragile', desc: 'Few RBs + many WRs - high risk/reward' }
-                    ].map((strategy, index) => (
+                      { id: 'zero-rb', name: '🚫 Zero RB', desc: 'No RBs in first 5 rounds - prioritizing WR depth' },
+                      { id: 'hero-rb', name: '🦸 Hero RB', desc: '1 elite RB + WR heavy - balanced upside approach' },
+                      { id: 'double-hero-rb', name: '👯 Double Hero RB', desc: '2 RBs early then WR focus - stability strategy' },
+                      { id: 'robust-rb', name: '💪 Robust RB', desc: '3+ RBs early - position strength approach' },
+                      { id: 'wr-avalanche', name: '🌊 WR Avalanche', desc: '5+ WRs by round 7 - ceiling maximizing' },
+                      { id: '4wr-early', name: '⚡ 4WR Early', desc: '4 WRs in first 6 rounds - receiver priority' },
+                      { id: 'late-qb', name: '⏰ Late QB', desc: 'QB after round 8 - streaming approach' },
+                      { id: 'hyperfragile', name: '🔺 Hyperfragile', desc: 'Few RBs + many WRs - high risk/reward' }
+                    ].map((strategy) => (
                       <div
-                        key={index}
-                        className="glass-card p-3 border-gray-500/30 bg-gray-800/50"
+                        key={strategy.id}
+                        className={`glass-card p-3 cursor-pointer transition-all duration-300 ${
+                          setupOptions.enabledStrategies.includes(strategy.id)
+                            ? 'border-primary bg-primary/20 text-white'
+                            : 'hover:border-primary/50'
+                        }`}
+                        onClick={() => {
+                          if (setupOptions.enabledStrategies.includes(strategy.id)) {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
+                            }));
+                          } else {
+                            setSetupOptions(prev => ({
+                              ...prev,
+                              enabledStrategies: [...prev.enabledStrategies, strategy.id]
+                            }));
+                          }
+                        }}
                       >
                         <div className="font-medium mb-1 text-white text-sm">{strategy.name}</div>
                         <div className="text-xs text-gray-300">{strategy.desc}</div>
@@ -752,10 +859,10 @@ export default function MockDraftPage() {
                     ))}
                   </div>
                   <div className="mt-4 p-3 glass-card border-primary/30 bg-primary/10">
-                    <div className="text-sm text-primary font-medium mb-1">💡 Smart Strategy Detection</div>
+                    <div className="text-sm text-primary font-medium mb-1">💡 Strategy Guidance</div>
                     <div className="text-xs text-gray-300">
-                      The system analyzes your picks in real-time and automatically displays your evolving strategy.
-                      Strategy badges appear in the header and on relevant player cards as you draft.
+                      Selected strategies will highlight recommended players and show strategy adherence badges.
+                      The system also auto-detects your actual strategy as you draft.
                     </div>
                   </div>
                 </div>
@@ -1216,12 +1323,30 @@ export default function MockDraftPage() {
                         </div>
                         
                         {/* Advanced Stack & Strategy Badges */}
-                        {(highlights.stackBadges?.length > 0 || strategyBadges.length > 0) && (
+                        {(highlights.stackBadges?.length > 0 || strategyBadges.length > 0 || highlights.strategyGuidance?.length > 0) && (
                           <div className="space-y-1">
+                            {/* Strategy Guidance Badges */}
+                            {highlights.strategyGuidance && highlights.strategyGuidance.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {highlights.strategyGuidance.slice(0, 2).map((badge, index) => (
+                                  <span
+                                    key={index}
+                                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-lg backdrop-blur-sm ${
+                                      badge.color === 'green' ? 'bg-green-600/90 text-white border border-green-400/30' :
+                                      badge.color === 'orange' ? 'bg-orange-600/90 text-white border border-orange-400/30' :
+                                      'bg-gray-600/90 text-white border border-gray-400/30'
+                                    } relative group cursor-help`}
+                                  >
+                                    {badge.text}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            
                             {/* Stack Badges */}
                             {highlights.stackBadges && highlights.stackBadges.length > 0 && (
                               <div className="flex flex-wrap gap-1">
-                                {highlights.stackBadges.slice(0, 4).map((badge, index) => {
+                                {highlights.stackBadges.slice(0, 3).map((badge, index) => {
                                   const getBadgeStyle = (color: string) => {
                                     switch (color) {
                                       case "gradient-blue-green":
