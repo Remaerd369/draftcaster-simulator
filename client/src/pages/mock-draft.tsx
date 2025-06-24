@@ -1034,7 +1034,9 @@ export default function MockDraftPage() {
                 <div className="min-w-[700px] lg:min-w-[900px]">
                   {/* Team Headers */}
                   <div className="grid grid-cols-13 gap-1 glass-card p-1">
-                    <div className="text-[10px] font-bold text-center text-foreground h-16 flex items-center justify-center">Round</div>
+                    <div className="text-[9px] font-bold text-center text-white h-12 flex items-center justify-center bg-primary/30 border border-primary/50 rounded">
+                      Round {Math.ceil((totalPicks + 1) / 12)}
+                    </div>
                     {draftState.teams.map((team, index) => {
                       const nextPickNumber = totalPicks + 1; // Next pick number (1-based)
                       const currentPickingTeam = getSnakeTeamIndex(nextPickNumber);
@@ -1043,24 +1045,24 @@ export default function MockDraftPage() {
                       return (
                         <div
                           key={team.id}
-                          className={`text-center p-1 text-[10px] font-bold glass-card h-16 flex flex-col justify-center ${
+                          className={`text-center p-0.5 text-[8px] font-bold glass-card h-12 flex flex-col justify-center ${
                             isUserTeam 
                               ? 'border-primary bg-primary/20 text-primary' 
                               : isCurrentTeam
-                              ? 'border-accent bg-accent/20 text-accent-foreground'
+                              ? 'border-red-500 bg-red-500/20 text-red-400'
                               : 'border-border/30 text-foreground'
                           }`}
                         >
-                          <div className="truncate text-[9px] mb-1">{team.name}</div>
-                          <div className="text-[8px] mb-1">
-                            {isCurrentTeam && <span className="bg-red-500 text-white px-1 rounded text-[7px]">PICKING</span>}
-                            {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-1 rounded text-[7px]">YOU</span>}
+                          <div className="truncate text-[7px] leading-tight">{team.name}</div>
+                          <div className="text-[6px] leading-tight">
+                            {isCurrentTeam && <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">PICKING</span>}
+                            {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">YOU</span>}
                           </div>
-                          <div className="text-[8px] space-x-0.5">
-                            <span className="bg-green-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="bg-red-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "RB").length}</span>
-                            <span className="bg-yellow-500 text-black px-0.5 rounded">{team.picks.filter((p: any) => p.position === "WR").length}</span>
-                            <span className="bg-blue-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "TE").length}</span>
+                          <div className="text-[7px] space-x-0.5 leading-tight">
+                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-yellow-500 text-black px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
+                            <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
                         </div>
                       );
@@ -1071,11 +1073,17 @@ export default function MockDraftPage() {
                   <div className="p-2 space-y-1">
                     {Array.from({ length: 20 }, (_, roundIndex) => {
                       const round = roundIndex + 1;
+                      const currentRound = Math.ceil((totalPicks + 1) / 12);
+                      const isActiveRound = round === currentRound;
                       
                       return (
                         <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
                           {/* Round number */}
-                          <div className="flex items-center justify-center glass-card text-[10px] font-bold h-16 rounded-lg gradient-text">
+                          <div className={`flex items-center justify-center glass-card text-[9px] font-bold h-12 rounded-lg ${
+                            isActiveRound 
+                              ? 'bg-red-500/50 border-red-400 text-red-200 animate-pulse' 
+                              : 'bg-primary/30 border-primary/50 text-white'
+                          }`}>
                             {round}
                           </div>
                           
@@ -1117,7 +1125,7 @@ export default function MockDraftPage() {
                                 id={`pick-${pickNumber}`}
                                 key={`round-${round}-team-${teamNumber}-pick-${pickNumber}`}
                                 className={`
-                                  h-16 border border-gray-300 text-xs p-1 overflow-hidden relative
+                                  h-12 border border-gray-300 text-xs p-1 overflow-hidden relative
                                   ${isCurrentPick && isUserTeam ? 'bg-red-200 border-red-500 border-2 animate-pulse' : 
                                     isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
                                   ${isUserTeam ? 'border-blue-500 border-2' : ''}
