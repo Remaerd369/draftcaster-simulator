@@ -144,23 +144,27 @@ export default function MockDraftPage() {
   
   // Move filteredPlayers before logging to avoid initialization error
   const filteredPlayers = useMemo(() => {
-    if (!draftState?.playerPool) return [];
+    if (!draftState?.playerPool || !Array.isArray(draftState.playerPool)) return [];
+    if (!draftState?.teams || !Array.isArray(draftState.teams)) return draftState.playerPool.slice(0, 75);
     
     // Get all drafted player IDs from all teams
     const draftedPlayerIds = new Set();
     draftState.teams.forEach((team: any) => {
-      team.picks?.forEach((pick: any) => {
-        if (pick.playerId) draftedPlayerIds.add(pick.playerId);
-      });
+      if (team?.picks && Array.isArray(team.picks)) {
+        team.picks.forEach((pick: any) => {
+          if (pick?.playerId) draftedPlayerIds.add(pick.playerId);
+        });
+      }
     });
     
     return draftState.playerPool
-      .filter(player => !draftedPlayerIds.has(player.id)) // Remove drafted players
+      .filter(player => player && !draftedPlayerIds.has(player.id)) // Remove drafted players
       .filter(player => {
-        const search = searchTerm.trim().toLowerCase();
-        const matchesSearch =
-          player.name.toLowerCase().includes(search) ||
-          (player.team || "").toLowerCase().includes(search);
+        if (!player) return false;
+        const search = (searchTerm || "").trim().toLowerCase();
+        const matchesSearch = !search ||
+          (player.name && player.name.toLowerCase().includes(search)) ||
+          (player.team && player.team.toLowerCase().includes(search));
         const matchesPosition =
           selectedPosition === "ALL" || player.position === selectedPosition;
         return matchesSearch && matchesPosition;
