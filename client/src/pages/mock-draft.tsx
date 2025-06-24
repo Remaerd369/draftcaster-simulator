@@ -723,47 +723,40 @@ export default function MockDraftPage() {
                   </div>
                 </div>
 
-                {/* Draft Strategies */}
+                {/* Draft Strategies - Auto-Detected */}
                 <div>
                   <label className="block text-lg font-semibold text-foreground mb-4">
-                    Draft Strategies (Select Multiple)
+                    Draft Strategies - Auto-Detected During Draft
                   </label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <p className="text-sm text-white mb-4">
+                    Your draft strategy will be automatically detected and displayed as you make picks
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[
-                      { id: 'zero-rb', name: 'Zero RB', description: 'Wait on RBs, prioritize WR/TE early' },
-                      { id: 'anchor-rb', name: 'Anchor RB', description: 'Secure elite RB early, then diversify' },
-                      { id: 'rb-heavy', name: 'RB Heavy', description: 'Load up on RBs in early rounds' },
-                      { id: 'wr-heavy', name: 'WR Heavy', description: 'Prioritize wide receivers early' },
-                      { id: 'balanced', name: 'Balanced', description: 'Even distribution across positions' },
-                      { id: 'late-qb', name: 'Late QB', description: 'Wait until later rounds for QB' }
-                    ].map((strategy) => (
-                      <div key={strategy.id} className="glass-card p-4 hover:border-primary/50 transition-all duration-300">
-                        <label className="flex items-start space-x-3 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={setupOptions.enabledStrategies.includes(strategy.id)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSetupOptions(prev => ({
-                                  ...prev,
-                                  enabledStrategies: [...prev.enabledStrategies, strategy.id]
-                                }));
-                              } else {
-                                setSetupOptions(prev => ({
-                                  ...prev,
-                                  enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
-                                }));
-                              }
-                            }}
-                            className="mt-1 rounded border-border/50 text-primary focus:ring-primary"
-                          />
-                          <div>
-                            <div className="font-medium text-foreground">{strategy.name}</div>
-                            <div className="text-sm text-muted-foreground">{strategy.description}</div>
-                          </div>
-                        </label>
+                      { name: '🚫 Zero RB', desc: 'No RBs in first 5 rounds - prioritizing WR depth' },
+                      { name: '🦸 Hero RB', desc: '1 elite RB + WR heavy - balanced upside approach' },
+                      { name: '👯 Double Hero RB', desc: '2 RBs early then WR focus - stability strategy' },
+                      { name: '💪 Robust RB', desc: '3+ RBs early - position strength approach' },
+                      { name: '🌊 WR Avalanche', desc: '5+ WRs by round 7 - ceiling maximizing' },
+                      { name: '⚡ 4WR Early', desc: '4 WRs in first 6 rounds - receiver priority' },
+                      { name: '⏰ Late QB', desc: 'QB after round 8 - streaming approach' },
+                      { name: '🔺 Hyperfragile', desc: 'Few RBs + many WRs - high risk/reward' }
+                    ].map((strategy, index) => (
+                      <div
+                        key={index}
+                        className="glass-card p-3 border-gray-500/30 bg-gray-800/50"
+                      >
+                        <div className="font-medium mb-1 text-white text-sm">{strategy.name}</div>
+                        <div className="text-xs text-gray-300">{strategy.desc}</div>
                       </div>
                     ))}
+                  </div>
+                  <div className="mt-4 p-3 glass-card border-primary/30 bg-primary/10">
+                    <div className="text-sm text-primary font-medium mb-1">💡 Smart Strategy Detection</div>
+                    <div className="text-xs text-gray-300">
+                      The system analyzes your picks in real-time and automatically displays your evolving strategy.
+                      Strategy badges appear in the header and on relevant player cards as you draft.
+                    </div>
                   </div>
                 </div>
 
