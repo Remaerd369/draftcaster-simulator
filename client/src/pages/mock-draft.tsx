@@ -964,9 +964,9 @@ export default function MockDraftPage() {
                           : "opacity-60 cursor-not-allowed"
                       } ${
                         player.position === "QB"
-                          ? "border-green-500/30 bg-green-500/5"
-                          : player.position === "RB"
                           ? "border-red-500/30 bg-red-500/5"
+                          : player.position === "RB"
+                          ? "border-green-500/30 bg-green-500/5"
                           : player.position === "WR"
                           ? "border-yellow-500/30 bg-yellow-500/5"
                           : "border-blue-500/30 bg-blue-500/5"
@@ -978,9 +978,9 @@ export default function MockDraftPage() {
                             variant="secondary"
                             className={`text-xs ${
                               player.position === "QB"
-                                ? "bg-green-500/20 text-green-400 border-green-500/30"
-                                : player.position === "RB"
                                 ? "bg-red-500/20 text-red-400 border-red-500/30"
+                                : player.position === "RB"
+                                ? "bg-green-500/20 text-green-400 border-green-500/30"
                                 : player.position === "WR"
                                 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
                                 : "bg-blue-500/20 text-blue-400 border-blue-500/30"
