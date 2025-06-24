@@ -103,17 +103,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 24, 2025: Enhanced UI and Strategy System
-  - ✅ Transformed UI to modern dark theme with glassmorphism effects and neon accents
-  - ✅ Enhanced player highlighting system with detailed team stack information
-  - ✅ Added handcuff detection for RBs showing starters and available backup relationships
-  - ✅ Implemented QB stack badges showing position combinations (QB+2WR,1RB, etc.)
-  - ✅ Added team position tracking to show existing drafted teammates
-  - ✅ Cool position bubble badges with gradients and shadows for visual appeal
-  - ✅ Fixed text visibility issues with proper white text on dark backgrounds
-  - ✅ Enhanced Week 17 matchup selection with better color contrast and visibility
-  - ✅ Professional glass card effects throughout the interface
-  - → Modern dark theme with comprehensive strategy analysis now complete
+- June 24, 2025: Advanced Stack Highlighting & Live Strategy Detection
+  - ✅ Complete replacement of static strategy selection with dynamic real-time detection
+  - ✅ Advanced stack detection: Super Stack, Double Stack, Skinny Stack, Team Stack, Handcuffs, Week 17, Game Stack, Onslaught
+  - ✅ Live strategy badging: Zero RB, Hero RB, Double Hero RB, Robust RB, WR Avalanche, 4WR Early, Late QB, Hyperfragile
+  - ✅ Multi-badge display system with priority hierarchy and visual distinction on player cards
+  - ✅ Real-time strategy updates as picks are made showing evolving draft approach
+  - ✅ Strategy badges appear in header and comprehensive hover tooltips with explanations
+  - ✅ Enhanced color schemes and animations for all badge types with proper positioning
+  - ✅ Fixed Week 17 matchup data to match correct 2024 NFL schedule
+  - ✅ Updated draft setup form to show auto-detected strategies instead of manual selection
+  - → Complete advanced strategy detection and stack highlighting system implemented
 
 - June 18, 2025: Core Draft Functionality
   - ✅ Applied user-provided snake draft formula: `getSnakeTeamIndex(pickNumber, teams = 12)`
