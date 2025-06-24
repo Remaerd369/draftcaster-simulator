@@ -364,8 +364,7 @@ export default function MockDraftPage() {
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
-    // Always return these fields, no matter what.
-    // Defaults to safe values.
+    // All highlight fields always exist and are safe
     const defaultHighlights = {
       hasTeammate: false,
       teammates: [],
@@ -377,19 +376,14 @@ export default function MockDraftPage() {
       teamPositions: [],
     };
 
+    // All early outs return all fields.
     if (!draftState?.setupOptions) return defaultHighlights;
-    const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
-
-    if (!draftState.teams || !Array.isArray(draftState.teams) || draftState.userTeamIndex < 0) {
-      return defaultHighlights;
-    }
-
+    if (!draftState.teams || !Array.isArray(draftState.teams) || draftState.userTeamIndex < 0) return defaultHighlights;
     const userTeam = draftState.teams[draftState.userTeamIndex];
-    if (!userTeam || !userTeam.picks || !Array.isArray(userTeam.picks)) {
-      return defaultHighlights;
-    }
+    if (!userTeam || !userTeam.picks || !Array.isArray(userTeam.picks)) return defaultHighlights;
 
     const playerTeam = (player.team || "").toUpperCase().trim();
+    const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
 
     // Team Stack
     const isTeamStack = enabledTeamStacks.includes(playerTeam);
