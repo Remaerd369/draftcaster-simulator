@@ -1322,8 +1322,8 @@ export default function MockDraftPage() {
                           )}
                         </div>
                         
-                        {/* Advanced Stack & Strategy Badges */}
-                        {(highlights.stackBadges?.length > 0 || strategyBadges.length > 0 || highlights.strategyGuidance?.length > 0) && (
+                        {/* Stack & Strategy Guidance Badges */}
+                        {(highlights.stackBadges?.length > 0 || highlights.strategyGuidance?.length > 0) && (
                           <div className="space-y-1">
                             {/* Strategy Guidance Badges */}
                             {highlights.strategyGuidance && highlights.strategyGuidance.length > 0 && (
@@ -1346,7 +1346,7 @@ export default function MockDraftPage() {
                             {/* Stack Badges */}
                             {highlights.stackBadges && highlights.stackBadges.length > 0 && (
                               <div className="flex flex-wrap gap-1">
-                                {highlights.stackBadges.slice(0, 3).map((badge, index) => {
+                                {highlights.stackBadges.slice(0, 4).map((badge, index) => {
                                   const getBadgeStyle = (color: string) => {
                                     switch (color) {
                                       case "gradient-blue-green":
