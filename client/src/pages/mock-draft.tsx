@@ -926,9 +926,102 @@ export default function MockDraftPage() {
           </div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Draft Board - DraftKings Style Grid */}
-        <div className="lg:col-span-2 space-y-4">
+      <div className="max-w-7xl mx-auto p-4 space-y-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
+        {/* Available Players - Mobile First */}
+        <div className="order-1 lg:order-3 lg:col-span-1">
+          <Card className="glass-card h-fit">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-white">Available Players</CardTitle>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  placeholder="Search players..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="flex-1 bg-background/50 border-border text-white placeholder:text-gray-400"
+                />
+                <select
+                  value={selectedPosition}
+                  onChange={(e) => setSelectedPosition(e.target.value)}
+                  className="px-3 py-2 bg-background/50 border border-border rounded-md text-white text-sm"
+                >
+                  {POSITIONS.map((pos) => (
+                    <option key={pos} value={pos} className="bg-background text-white">
+                      {pos}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </CardHeader>
+            <CardContent className="max-h-[400px] lg:max-h-[600px] overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                {filteredPlayers.slice(0, 30).map((player) => {
+                  const highlights = getPlayerHighlights(player);
+                  return (
+                    <div
+                      key={player.id}
+                      onClick={() => isUserTurn && handleDraftPick(player)}
+                      className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                        isUserTurn
+                          ? "hover:border-primary hover:bg-primary/10"
+                          : "opacity-60 cursor-not-allowed"
+                      } ${
+                        player.position === "QB"
+                          ? "border-green-500/30 bg-green-500/5"
+                          : player.position === "RB"
+                          ? "border-red-500/30 bg-red-500/5"
+                          : player.position === "WR"
+                          ? "border-yellow-500/30 bg-yellow-500/5"
+                          : "border-blue-500/30 bg-blue-500/5"
+                      }`}
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <Badge
+                            variant="secondary"
+                            className={`text-xs ${
+                              player.position === "QB"
+                                ? "bg-green-500/20 text-green-400 border-green-500/30"
+                                : player.position === "RB"
+                                ? "bg-red-500/20 text-red-400 border-red-500/30"
+                                : player.position === "WR"
+                                ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+                                : "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                            }`}
+                          >
+                            {player.position}
+                          </Badge>
+                          <span className="font-medium text-white text-sm">{player.name}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-300">{player.team}</span>
+                          {player.adp && (
+                            <span className="text-primary">ADP {player.adp}</span>
+                          )}
+                        </div>
+                        {/* Strategy highlights */}
+                        {highlights.stackDetails.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {highlights.stackDetails.slice(0, 2).map((detail, index) => (
+                              <span
+                                key={index}
+                                className="strategy-badge text-xs"
+                              >
+                                {detail}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Draft Board - Smaller on mobile */}
+        <div className="order-2 lg:order-1 lg:col-span-2 space-y-4">
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
@@ -940,7 +1033,7 @@ export default function MockDraftPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <div className="min-w-[900px]">
+                <div className="min-w-[700px] lg:min-w-[900px]">
                   {/* Team Headers */}
                   <div className="grid grid-cols-13 gap-1 glass-card p-2">
                     <div className="text-xs font-bold text-center text-foreground">Round</div>
@@ -1074,20 +1167,7 @@ export default function MockDraftPage() {
             </CardContent>
           </Card>
         </div>
-        {/* Player Pool */}
-        <div className="space-y-4">
-          <Card className="glass-card">
-            <CardHeader>
-              <CardTitle className="gradient-text">Available Players</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Input
-                  placeholder="Search players..."
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  className="modern-input w-full"
-                />
+
                 <div className="flex gap-2 flex-wrap">
                   {POSITIONS.map(position => (
                     <Button
@@ -1199,6 +1279,7 @@ export default function MockDraftPage() {
           </Card>
         </div>
       </div>
+    </div>
     </div>
   );
 }

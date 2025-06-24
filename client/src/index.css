@@ -158,7 +158,7 @@
   }
 
   .strategy-badge {
-    @apply px-3 py-1 text-xs font-medium rounded-full;
+    @apply px-2 py-1 text-xs font-medium rounded-full;
     @apply border transition-all duration-300;
     background-color: hsla(var(--primary), 0.15);
     border-color: hsl(var(--primary));
@@ -172,6 +172,13 @@
     border-color: hsl(var(--primary));
     transform: translateY(-1px);
     box-shadow: 0 4px 12px hsla(var(--primary), 0.3);
+  }
+
+  /* Mobile optimizations */
+  @media (max-width: 768px) {
+    .strategy-badge {
+      @apply px-1.5 py-0.5 text-xs;
+    }
   }
 
   .team-stack-badge {
