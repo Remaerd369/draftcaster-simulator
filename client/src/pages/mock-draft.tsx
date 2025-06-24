@@ -1344,7 +1344,7 @@ export default function MockDraftPage() {
                   if (typeof window !== 'undefined') {
                     window.filteredPlayers = filteredPlayers;
                   }
-                  const highlights = getPlayerHighlights(player);
+                  const highlights = { hasTeammate: false, teammates: [], stackDetails: [], stackingInfo: null, hasOpposingPlayer: false, opposingTeam: null, w17MatchupHighlight: false }; // getPlayerHighlights(player);
                   return (
                     <div
                       key={player.id}
