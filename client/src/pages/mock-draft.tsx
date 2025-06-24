@@ -1035,8 +1035,8 @@ export default function MockDraftPage() {
               <div className="overflow-x-auto">
                 <div className="min-w-[700px] lg:min-w-[900px]">
                   {/* Team Headers */}
-                  <div className="grid grid-cols-13 gap-1 glass-card p-2">
-                    <div className="text-xs font-bold text-center text-foreground">Round</div>
+                  <div className="grid grid-cols-13 gap-1 glass-card p-1">
+                    <div className="text-[10px] font-bold text-center text-foreground h-16 flex items-center justify-center">Round</div>
                     {draftState.teams.map((team, index) => {
                       const currentPickIndex = totalPicks; // 0-based index for next pick
                       const currentTeamIndex = getSnakeTeamIndex(currentPickIndex);
@@ -1045,7 +1045,7 @@ export default function MockDraftPage() {
                       return (
                         <div
                           key={team.id}
-                          className={`text-center p-2 rounded-lg text-xs font-bold glass-card ${
+                          className={`text-center p-1 text-[10px] font-bold glass-card h-16 flex flex-col justify-center ${
                             isUserTeam 
                               ? 'border-primary bg-primary/20 text-primary' 
                               : isCurrentTeam
@@ -1053,16 +1053,16 @@ export default function MockDraftPage() {
                               : 'border-border/30 text-foreground'
                           }`}
                         >
-                          <div className="truncate">{team.name}</div>
-                          <div className="text-xs mt-1">
-                            {isCurrentTeam && <span className="strategy-badge">PICKING</span>}
-                            {isUserTeam && !isCurrentTeam && <span className="team-stack-badge">YOU</span>}
+                          <div className="truncate text-[9px] mb-1">{team.name}</div>
+                          <div className="text-[8px] mb-1">
+                            {isCurrentTeam && <span className="bg-red-500 text-white px-1 rounded text-[7px]">PICKING</span>}
+                            {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-1 rounded text-[7px]">YOU</span>}
                           </div>
-                          <div className="text-xs mt-1 opacity-75 space-x-1">
-                            <span className="position-badge position-qb">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="position-badge position-rb">{team.picks.filter((p: any) => p.position === "RB").length}</span>
-                            <span className="position-badge position-wr">{team.picks.filter((p: any) => p.position === "WR").length}</span>
-                            <span className="position-badge position-te">{team.picks.filter((p: any) => p.position === "TE").length}</span>
+                          <div className="text-[8px] space-x-0.5">
+                            <span className="bg-green-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-red-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-yellow-500 text-black px-0.5 rounded">{team.picks.filter((p: any) => p.position === "WR").length}</span>
+                            <span className="bg-blue-500 text-white px-0.5 rounded">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
                         </div>
                       );
@@ -1077,7 +1077,7 @@ export default function MockDraftPage() {
                       return (
                         <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
                           {/* Round number */}
-                          <div className="flex items-center justify-center glass-card text-xs font-bold h-16 rounded-lg gradient-text">
+                          <div className="flex items-center justify-center glass-card text-[10px] font-bold h-16 rounded-lg gradient-text">
                             {round}
                           </div>
                           
