@@ -364,43 +364,31 @@ export default function MockDraftPage() {
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
-    if (!draftState?.setupOptions) return {
+    // Always return these fields, no matter what.
+    // Defaults to safe values.
+    const defaultHighlights = {
       hasTeammate: false,
       teammates: [],
       stackDetails: [],
       stackingInfo: null,
       hasOpposingPlayer: false,
       opposingTeam: null,
-      w17MatchupHighlight: false
+      w17MatchupHighlight: false,
+      teamPositions: [],
     };
-    
+
+    if (!draftState?.setupOptions) return defaultHighlights;
     const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
-    
+
     if (!draftState.teams || !Array.isArray(draftState.teams) || draftState.userTeamIndex < 0) {
-      return {
-        hasTeammate: false,
-        teammates: [],
-        stackDetails: [],
-        stackingInfo: null,
-        hasOpposingPlayer: false,
-        opposingTeam: null,
-        w17MatchupHighlight: false
-      };
+      return defaultHighlights;
     }
-    
+
     const userTeam = draftState.teams[draftState.userTeamIndex];
     if (!userTeam || !userTeam.picks || !Array.isArray(userTeam.picks)) {
-      return {
-        hasTeammate: false,
-        teammates: [],
-        stackDetails: [],
-        stackingInfo: null,
-        hasOpposingPlayer: false,
-        opposingTeam: null,
-        w17MatchupHighlight: false
-      };
+      return defaultHighlights;
     }
-    
+
     const playerTeam = (player.team || "").toUpperCase().trim();
 
     // Team Stack
@@ -431,10 +419,10 @@ export default function MockDraftPage() {
     });
 
     const hasTeammate = Array.isArray(teammates) ? teammates.length > 0 : false;
+    const teamPositions = Array.isArray(teammates) ? teammates.map((pick: any) => pick.position) : [];
 
     // Build detailed stack information
     const stackDetails = [];
-    const teamPositions = Array.isArray(teammates) ? teammates.map((pick: any) => pick.position) : [];
     
     // If this is a QB, show what skill positions they would stack with
     if (player.position === 'QB' && Array.isArray(teammates) && teammates.length > 0) {
@@ -1344,7 +1332,7 @@ export default function MockDraftPage() {
                   if (typeof window !== 'undefined') {
                     window.filteredPlayers = filteredPlayers;
                   }
-                  const highlights = { hasTeammate: false, teammates: [], stackDetails: [], stackingInfo: null, hasOpposingPlayer: false, opposingTeam: null, w17MatchupHighlight: false }; // getPlayerHighlights(player);
+                  const highlights = getPlayerHighlights(player);
                   return (
                     <div
                       key={player.id}
