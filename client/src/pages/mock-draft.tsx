@@ -371,11 +371,11 @@ export default function MockDraftPage() {
   // --- Enhanced Setup form ---
   if (!draftState || showSetup) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <div className="min-h-screen p-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-4">Mock Draft Simulator Pro</h1>
-            <p className="text-xl text-gray-600">Professional Fantasy Football Draft Simulator</p>
+            <h1 className="text-5xl font-bold gradient-text mb-4">Mock Draft Simulator Pro</h1>
+            <p className="text-xl text-muted-foreground">Professional Fantasy Football Draft Experience</p>
           </div>
 
           {/* Resume Draft Section */}
@@ -384,22 +384,22 @@ export default function MockDraftPage() {
             setShowSetup(false);
           }} />
 
-          <Card className="bg-white shadow-xl border-0">
-            <CardHeader className="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-t-lg">
-              <CardTitle className="text-2xl font-bold text-center">Enhanced Draft Setup</CardTitle>
+          <Card className="glass-card neon-border">
+            <CardHeader className="bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-xl">
+              <CardTitle className="text-2xl font-bold text-center gradient-text">Enhanced Draft Setup</CardTitle>
             </CardHeader>
             <CardContent className="p-8">
               <div className="space-y-8">
                 {/* Draft Position */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-foreground mb-3">
                       Draft Position (1-12)
                     </label>
                     <select
                       value={setupOptions.draftPosition}
                       onChange={(e) => setSetupOptions(prev => ({ ...prev, draftPosition: parseInt(e.target.value) }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="modern-input w-full"
                     >
                       {Array.from({ length: 12 }, (_, i) => (
                         <option key={i + 1} value={i + 1}>
@@ -412,7 +412,7 @@ export default function MockDraftPage() {
 
                 {/* Draft Strategies */}
                 <div>
-                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  <label className="block text-lg font-semibold text-foreground mb-4">
                     Draft Strategies (Select Multiple)
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -424,7 +424,7 @@ export default function MockDraftPage() {
                       { id: 'balanced', name: 'Balanced', description: 'Even distribution across positions' },
                       { id: 'late-qb', name: 'Late QB', description: 'Wait until later rounds for QB' }
                     ].map((strategy) => (
-                      <div key={strategy.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                      <div key={strategy.id} className="glass-card p-4 hover:border-primary/50 transition-all duration-300">
                         <label className="flex items-start space-x-3 cursor-pointer">
                           <input
                             type="checkbox"
@@ -442,11 +442,11 @@ export default function MockDraftPage() {
                                 }));
                               }
                             }}
-                            className="mt-1 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            className="mt-1 rounded border-border/50 text-primary focus:ring-primary"
                           />
                           <div>
-                            <div className="font-medium text-gray-900">{strategy.name}</div>
-                            <div className="text-sm text-gray-500">{strategy.description}</div>
+                            <div className="font-medium text-foreground">{strategy.name}</div>
+                            <div className="text-sm text-muted-foreground">{strategy.description}</div>
                           </div>
                         </label>
                       </div>
@@ -456,27 +456,27 @@ export default function MockDraftPage() {
 
                 {/* Team Stacks */}
                 <div>
-                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  <label className="block text-lg font-semibold text-foreground mb-4">
                     Team Stacks
                   </label>
-                  <p className="text-sm text-gray-600 mb-4">
+                  <p className="text-sm text-muted-foreground mb-4">
                     Select teams to prioritize stacking QB + skill players from the same team
                   </p>
                   
                   {/* AFC Conference */}
                   <div className="mb-6">
-                    <h4 className="text-md font-medium text-blue-700 mb-3">AFC Conference</h4>
+                    <h4 className="text-md font-medium text-primary mb-3">AFC Conference</h4>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       {/* AFC East */}
                       <div className="space-y-2">
-                        <h5 className="text-sm font-semibold text-gray-600 border-b border-gray-200 pb-1">AFC East</h5>
+                        <h5 className="text-sm font-semibold text-muted-foreground border-b border-border pb-1">AFC East</h5>
                         {['BUF', 'MIA', 'NYJ', 'NE'].map((team) => (
                           <div
                             key={team}
-                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                            className={`team-stack-badge cursor-pointer text-center text-sm transition-all duration-300 ${
                               setupOptions.enabledTeamStacks.includes(team)
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-blue-300'
+                                ? 'border-primary bg-primary/20 text-primary'
+                                : 'hover:border-primary/50'
                             }`}
                             onClick={() => {
                               if (setupOptions.enabledTeamStacks.includes(team)) {
@@ -799,34 +799,34 @@ export default function MockDraftPage() {
 
   // --- Draft Room ---
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-card border-b border-border p-4">
+      <div className="glass-card border-b border-border/30 p-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">Mock Draft Simulator Pro</h1>
+            <h1 className="text-xl font-bold gradient-text">Mock Draft Simulator Pro</h1>
             <p className="text-sm text-muted-foreground">
               Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             {isUserTurn && (
-              <div className="flex items-center gap-2">
-                <Badge variant="default" className="bg-green-600 animate-pulse text-lg px-4 py-2">
+              <div className="flex items-center gap-3">
+                <div className="modern-button primary animate-pulse text-sm px-4 py-2">
                   YOUR TURN TO PICK!
-                </Badge>
+                </div>
                 {draftState.timeRemaining && draftState.timeRemaining > 0 && (
-                  <Badge variant="outline" className="bg-red-100 text-red-800 text-lg px-3 py-1 animate-pulse">
+                  <div className={`modern-button text-sm px-3 py-2 ${draftState.timeRemaining <= 10 ? 'timer-critical' : ''}`}>
                     {draftState.timeRemaining}s LEFT
-                  </Badge>
+                  </div>
                 )}
               </div>
             )}
-            <Button variant="outline" size="sm" onClick={handleSaveAndExit}>
-              💾 Save & Exit
+            <Button className="modern-button" size="sm" onClick={handleSaveAndExit}>
+              Save & Exit
             </Button>
-            <Button variant="outline" size="sm" onClick={handleExport}>
-              📊 Export CSV
+            <Button className="modern-button" size="sm" onClick={handleExport}>
+              Export CSV
             </Button>
           </div>
         </div>
@@ -834,11 +834,11 @@ export default function MockDraftPage() {
       <div className="max-w-7xl mx-auto p-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Draft Board - DraftKings Style Grid */}
         <div className="lg:col-span-2 space-y-4">
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
-                <span>Draft Board</span>
-                <div className="text-sm text-gray-500">
+                <span className="gradient-text">Draft Board</span>
+                <div className="text-sm text-muted-foreground">
                   Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
                 </div>
               </CardTitle>
