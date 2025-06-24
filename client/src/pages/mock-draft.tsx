@@ -122,7 +122,7 @@ export default function MockDraftPage() {
   });
 
   console.log('📊 MockDraft render - draftState exists:', !!draftState);
-  console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+  console.log('📊 MockDraft teams picks:', draftState?.teams && Array.isArray(draftState.teams) ? draftState.teams.map((t: any) => ({ id: t.id, name: t.name, picks: Array.isArray(t.picks) ? t.picks.length : 0 })) : null);
   console.log('📊 MockDraft showSetup:', showSetup);
 
   // Snake draft logic - using the correct formula
@@ -434,7 +434,7 @@ export default function MockDraftPage() {
 
     // Build detailed stack information
     const stackDetails = [];
-    const teamPositions = teammates.map((pick: any) => pick.position);
+    const teamPositions = Array.isArray(teammates) ? teammates.map((pick: any) => pick.position) : [];
     
     // If this is a QB, show what skill positions they would stack with
     if (player.position === 'QB' && Array.isArray(teammates) && teammates.length > 0) {
@@ -507,7 +507,7 @@ export default function MockDraftPage() {
           p.adp && player.adp && p.adp > player.adp
         );
         
-        if (potentialHandcuffs.length > 0) {
+        if (Array.isArray(potentialHandcuffs) && potentialHandcuffs.length > 0) {
           const bestHandcuff = potentialHandcuffs.sort((a, b) => (a.adp || 999) - (b.adp || 999))[0];
           const handcuffFirstName = bestHandcuff.name.split(' ')[0];
           const handcuffLastName = bestHandcuff.name.split(' ').slice(-1)[0];
@@ -562,7 +562,7 @@ export default function MockDraftPage() {
           ['WR', 'RB', 'TE'].includes(p.position) && p.team === player.team
         );
         
-        if (availableSkillPositions.length > 0) {
+        if (Array.isArray(availableSkillPositions) && availableSkillPositions.length > 0) {
           const bestSkillPlayer = availableSkillPositions.sort((a, b) => (a.adp || 999) - (b.adp || 999))[0];
           const skillFirstName = bestSkillPlayer.name.split(' ')[0];
           const skillLastName = bestSkillPlayer.name.split(' ').slice(-1)[0];
