@@ -292,6 +292,63 @@ export default function MockDraftPage() {
     }
   }
 
+  function startPickTimer() {
+    stopPickTimer(); // Clear any existing timer
+    setTimeRemaining(30);
+    
+    const interval = setInterval(() => {
+      setTimeRemaining(prev => {
+        if (prev <= 1) {
+          stopPickTimer();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    
+    setTimerInterval(interval);
+  }
+
+  function stopPickTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      setTimerInterval(null);
+    }
+  }
+
+  // Cleanup timer on unmount
+  React.useEffect(() => {
+    return () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+      }
+    };
+  }, [timerInterval]);
+
+  function startPickTimer() {
+    stopPickTimer(); // Clear any existing timer
+    setTimeRemaining(30);
+    
+    const interval = setInterval(() => {
+      setTimeRemaining(prev => {
+        if (prev <= 1) {
+          stopPickTimer();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    
+    setTimerInterval(interval);
+  }
+
+  function stopPickTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      setTimerInterval(null);
+    }
+  }
+
   async function handleSaveAndExit() {
     if (!draftState?.sessionId) return;
     
