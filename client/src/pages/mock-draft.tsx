@@ -1059,8 +1059,8 @@ export default function MockDraftPage() {
                             {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">YOU</span>}
                           </div>
                           <div className="text-[7px] space-x-0.5 leading-tight">
-                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
                             <span className="bg-yellow-500 text-black px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
                             <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
@@ -1112,8 +1112,8 @@ export default function MockDraftPage() {
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
                               switch(position) {
-                                case 'QB': return 'bg-green-500 text-white';
-                                case 'RB': return 'bg-red-500 text-white';
+                                case 'QB': return 'bg-red-500 text-white';
+                                case 'RB': return 'bg-green-500 text-white';
                                 case 'WR': return 'bg-yellow-400 text-black';
                                 case 'TE': return 'bg-blue-500 text-white';
                                 default: return 'bg-gray-300 text-black';
