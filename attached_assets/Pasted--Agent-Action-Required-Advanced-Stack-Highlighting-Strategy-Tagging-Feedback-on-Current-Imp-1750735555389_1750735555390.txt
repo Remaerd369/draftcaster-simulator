@@ -1,0 +1,65 @@
+📝 Agent Action Required: Advanced Stack Highlighting & Strategy Tagging
+
+⸻
+
+Feedback on Current Implementation
+
+The claimed updates for “advanced stack highlighting” are not reflected in the UI or logic. Only simple tags (like Stack: 1WR) are shown, not the comprehensive multi-strategy/multi-stack badge system discussed.
+
+What Needs to Be Implemented / Fixed
+	1.	Comprehensive Dynamic Stack Badges
+	•	Every player card must update badges dynamically as the user drafts, reflecting ALL current stack/correlation relationships, not just a single “Stack: X” count.
+	•	Example: Drafting a second WR from the same team should show Stack: 2WR; drafting their QB should instantly update both WRs to QB+2WR.
+	2.	Strategy Awareness & Tagging
+	•	As user drafts, detect and badge for key draft strategies:
+	•	Wide Receiver–Heavy: 4WR Early, 5WR Start, 6WR by 9, WR Avalanche, etc.
+	•	Zero RB, Hero RB, Robust RB, Hyperfragile, Bimodal, etc.
+	•	Show “strategy” tags as soon as roster construction qualifies (e.g. if user takes 4+ WRs in first 6 picks, badge appears).
+	3.	Correlation & Game Stack Badges
+	•	Show badges for team stacks (multiple players from same team), game stacks (2+ players from each team in a matchup), and Week 17 correlation (opponents in finals round).
+	•	Example: If you have BUF WR and PHI RB, and BUF plays PHI Week 17, both should get a Week 17: BUF vs PHI badge.
+	4.	Handcuff Detection
+	•	RBs must badge as Handcuff or RB1/RB2 pairs based on ADP/role/depth chart.
+	5.	Visual Hierarchy
+	•	Use distinct gradient badge colors, icons, and hover tooltips for:
+	•	QB/Skill stacks (blue-green)
+	•	Handcuffs (amber)
+	•	Week 17 matchups (gold)
+	•	Game stacks (red)
+	•	Team stacks (purple)
+	•	Draft strategies (gray, but pulsing or with icons)
+	6.	Live Updating
+	•	As soon as a new player is drafted that creates (or completes) a stack/correlation, all affected players update badges in real time.
+	7.	Strategy Badging
+	•	Track “draft strategy progress” (e.g., how many WRs by pick 6/7, RBs in first 3 rounds, etc.) and badge roster accordingly (Hero RB, Zero RB, WR Avalanche, etc.).
+
+Data & Technical Considerations
+	•	Must have: player pool with ADP, position, team, and depth chart (starter/backup flag).
+	•	Roster construction must be monitored pick-by-pick for strategy triggers.
+	•	Stack/correlation logic must support:
+	•	All combinations of QB/WR/TE/RB (single, double, triple stacks, bring-backs, etc.)
+	•	RB handcuff logic by ADP/role
+	•	Week 17 matchup cross-team correlation
+	•	Game stacks and onslaughts (4+ from a team)
+	•	Show “unique” construction if draft build is rare
+
+What’s Missing in Current Output
+	•	No dynamic badge system
+	•	No strategy tags
+	•	No advanced stack detection (beyond Stack: 1WR)
+	•	No Week 17/game stack/correlation indicators
+
+⸻
+
+Specific Instructions / Next Steps
+	1.	Implement a dynamic badge system for all core stack types and strategies (as above).
+	2.	Update player cards in real-time as each pick is made, with badge arrays (not single tags).
+	3.	Add logic for each advanced draft strategy and trigger badges when the roster build qualifies.
+	4.	Handcuff logic should be at least starter/backup, but ideally support “committee” tags as well.
+	5.	If you need specific logic or pseudocode for any badge/strategy, ASK before implementing.
+	6.	Use the latest ADP sheet and ensure it works for the top 400+ players.
+	7.	Prioritize visual hierarchy (some badges are more important than others; e.g., stack/correlation > generic team count).
+
+⸻
+
+Do you need a step-by-step guide or detailed badge/logic breakdown for any specific stack or strategy? Let me know which ones before implementation.

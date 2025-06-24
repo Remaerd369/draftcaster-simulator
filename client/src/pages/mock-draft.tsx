@@ -324,16 +324,17 @@ export default function MockDraftPage() {
 
   // --- Player highlighting ---
 
+  // COMPREHENSIVE ADVANCED STACK & STRATEGY DETECTION SYSTEM
   function getPlayerHighlights(player: Player) {
-    if (!draftState?.setupOptions) return { stackBadges: [] };
+    if (!draftState) return { stackBadges: [], strategyBadges: [] };
     
-    const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
     const userTeam = draftState.teams[draftState.userTeamIndex];
     const playerTeam = (player.team || "").toUpperCase().trim();
     const stackBadges: any[] = [];
+    const strategyBadges: any[] = [];
 
-    // Get all user's drafted picks
-    const userPicks = userTeam.picks || [];
+    // Get all user's drafted picks sorted by round
+    const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
     
     // Get teammates (same team picks)
     const teammates = userPicks.filter((pick: any) => {
@@ -342,126 +343,161 @@ export default function MockDraftPage() {
       return pickTeam === playerTeam;
     });
 
-    // 1. QB/SKILL POSITION STACK DETECTION
+    // 1. QB/SKILL POSITION STACK DETECTION (Advanced)
     if (player.position === 'QB' && teammates.length > 0) {
       const skillPositions = teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position));
-      if (skillPositions.length > 0) {
-        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
-          acc[pick.position] = (acc[pick.position] || 0) + 1;
-          return acc;
-        }, {});
+      if (skillPositions.length >= 1) {
+        const wrCount = skillPositions.filter(p => p.position === 'WR').length;
+        const rbCount = skillPositions.filter(p => p.position === 'RB').length;
+        const teCount = skillPositions.filter(p => p.position === 'TE').length;
         
-        const stackParts = Object.entries(positionCounts)
-          .map(([pos, count]) => `${count}${pos}`)
-          .join(',');
-        
-        stackBadges.push({
-          type: "QBStack",
-          text: `Stack: QB+${stackParts}`,
-          color: "gradient-blue-green",
-          icon: "🎯",
-          priority: 1
-        });
+        // Advanced stack classification
+        if (wrCount >= 3) {
+          stackBadges.push({
+            type: "SuperStack",
+            text: `🎯 Super Stack: QB+${wrCount}WR`,
+            color: "gradient-rainbow",
+            priority: 1
+          });
+        } else if (wrCount >= 2) {
+          stackBadges.push({
+            type: "DoubleStack", 
+            text: `🎯 Double Stack: QB+${wrCount}WR`,
+            color: "gradient-blue-green",
+            priority: 1
+          });
+        } else if (wrCount + rbCount + teCount >= 2) {
+          stackBadges.push({
+            type: "QBStack",
+            text: `🎯 Stack: QB+${wrCount}WR+${rbCount}RB+${teCount}TE`,
+            color: "gradient-blue-green",
+            priority: 1
+          });
+        } else {
+          stackBadges.push({
+            type: "SkinnyStack",
+            text: `🎯 Skinny Stack: QB+${skillPositions[0].position}`,
+            color: "gradient-blue",
+            priority: 2
+          });
+        }
       }
     }
     
-    // For skill positions, check QB stack potential
+    // For skill positions, check QB stack potential (including this player)
     if (['WR', 'RB', 'TE'].includes(player.position)) {
       const qbOnTeam = teammates.find((pick: any) => pick.position === 'QB');
       if (qbOnTeam) {
-        // Include this player in the stack calculation
         const allSkillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
-        const positionCounts = allSkillPositions.reduce((acc: any, pick: any) => {
-          acc[pick.position] = (acc[pick.position] || 0) + 1;
+        const wrCount = allSkillPositions.filter(p => p.position === 'WR').length;
+        const rbCount = allSkillPositions.filter(p => p.position === 'RB').length;
+        const teCount = allSkillPositions.filter(p => p.position === 'TE').length;
+        
+        if (wrCount >= 3) {
+          stackBadges.push({
+            type: "SuperStack",
+            text: `🎯 Super Stack: QB+${wrCount}WR`,
+            color: "gradient-rainbow",
+            priority: 1
+          });
+        } else if (wrCount >= 2) {
+          stackBadges.push({
+            type: "DoubleStack",
+            text: `🎯 Double Stack: QB+${wrCount}WR`,
+            color: "gradient-blue-green", 
+            priority: 1
+          });
+        } else if (allSkillPositions.length >= 2) {
+          stackBadges.push({
+            type: "QBStack",
+            text: `🎯 Stack: QB+${wrCount}WR+${rbCount}RB+${teCount}TE`,
+            color: "gradient-blue-green",
+            priority: 1
+          });
+        } else {
+          stackBadges.push({
+            type: "SkinnyStack",
+            text: `🎯 Skinny Stack: QB+${player.position}`,
+            color: "gradient-blue",
+            priority: 2
+          });
+        }
+      } else if (teammates.length >= 1) {
+        // Team stack without QB
+        const allPositions = [...teammates, {position: player.position}];
+        const counts = allPositions.reduce((acc: any, p: any) => {
+          acc[p.position] = (acc[p.position] || 0) + 1;
           return acc;
         }, {});
         
-        const stackParts = Object.entries(positionCounts)
+        const stackText = Object.entries(counts)
+          .filter(([pos, count]) => (count as number) > 0)
           .map(([pos, count]) => `${count}${pos}`)
-          .join(',');
-          
-        stackBadges.push({
-          type: "QBStack",
-          text: `Stack: QB+${stackParts}`,
-          color: "gradient-blue-green", 
-          icon: "🎯",
-          priority: 1
-        });
-      } else if (teammates.length > 0) {
-        // Show non-QB stack potential
-        const allSkillPositions = [...teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position)), {position: player.position}];
-        const positionCounts = allSkillPositions.reduce((acc: any, pick: any) => {
-          acc[pick.position] = (acc[pick.position] || 0) + 1;
-          return acc;
-        }, {});
-        
-        const stackParts = Object.entries(positionCounts)
-          .map(([pos, count]) => `${count}${pos}`)
-          .join(',');
+          .join('+');
           
         stackBadges.push({
           type: "TeamStack",
-          text: `Stack: ${stackParts}`,
+          text: `⚡ Team Stack: ${stackText}`,
           color: "gradient-purple",
-          icon: "⚡",
-          priority: 4
+          priority: 3
         });
       }
     }
 
-    // 2. HANDCUFF DETECTION (RB pairs)
+    // 2. HANDCUFF DETECTION (Advanced RB pairs)
     if (player.position === 'RB') {
       const rbTeammates = teammates.filter((pick: any) => pick.position === 'RB');
       
       if (rbTeammates.length > 0) {
-        // Find starter (lowest ADP)
-        const starter = rbTeammates.reduce((lowest: any, current: any) => {
-          return (current.adp && (!lowest.adp || current.adp < lowest.adp)) ? current : lowest;
-        }, rbTeammates[0]);
+        rbTeammates.forEach((teammate: any) => {
+          if (teammate.id !== player.id) {
+            const isStarter = player.adp && teammate.adp && player.adp < teammate.adp;
+            const playerName = player.name.split(' ').pop();
+            const teammateName = teammate.playerName?.split(' ').pop() || teammate.playerName;
+            
+            if (isStarter) {
+              stackBadges.push({
+                type: "Handcuff",
+                text: `🔗 Handcuff: ${playerName}+${teammateName}`,
+                color: "amber",
+                priority: 2
+              });
+            } else {
+              stackBadges.push({
+                type: "Handcuff",
+                text: `🔗 Handcuff: ${teammateName}+${playerName}`,
+                color: "amber", 
+                priority: 2
+              });
+            }
+          }
+        });
         
-        if (starter && player.adp && starter.adp < player.adp) {
-          // This player is the handcuff
+        // RB Committee detection
+        if (rbTeammates.length >= 2) {
           stackBadges.push({
-            type: "Handcuff",
-            text: `Handcuff: ${starter.playerName?.split(' ').pop() || starter.playerName}+${player.name.split(' ').pop()}`,
-            color: "amber",
-            icon: "🔗",
-            priority: 3
-          });
-        } else if (starter && player.adp && starter.adp > player.adp) {
-          // This player is the starter
-          stackBadges.push({
-            type: "Handcuff", 
-            text: `Handcuff: ${player.name.split(' ').pop()}+${starter.playerName?.split(' ').pop() || starter.playerName}`,
-            color: "amber",
-            icon: "🔗",
-            priority: 3
+            type: "Committee",
+            text: `👥 RB Committee: ${rbTeammates.length + 1} RBs`,
+            color: "orange",
+            priority: 4
           });
         }
       }
     }
 
     // 3. WEEK 17 PLAYOFF MATCHUP DETECTION
-    const w17OpposingTeams = enabledW17Matchups.map(matchup => {
-      if (!matchup) return null;
-      let teams = [];
-      if (matchup.includes(" vs ")) {
-        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
-      } else if (matchup.includes("@")) {
-        teams = matchup.split("@").map(t => (t || "").trim().toUpperCase());
-      }
-      
-      if (teams.includes(playerTeam)) {
-        const opposingTeam = teams.find(t => t !== playerTeam);
-        return { matchup, opposingTeam };
-      }
-      return null;
-    }).filter(Boolean);
+    const week17Matchups = [
+      ['BUF', 'PHI'], ['DET', 'MIN'], ['KC', 'DEN'], ['PIT', 'CIN'],
+      ['DAL', 'WAS'], ['TB', 'NO'], ['NYJ', 'MIA'], ['LV', 'LAC'],
+      ['ATL', 'LAR'], ['CAR', 'SEA'], ['CIN', 'ARI'], ['GB', 'BAL'],
+      ['HOU', 'LAC'], ['LV', 'NYG']
+    ];
 
-    if (w17OpposingTeams.length > 0) {
-      w17OpposingTeams.forEach(({ matchup, opposingTeam }) => {
+    week17Matchups.forEach(([team1, team2]) => {
+      if (team1 === playerTeam || team2 === playerTeam) {
+        const opposingTeam = team1 === playerTeam ? team2 : team1;
+        
         const hasOpposingPlayer = userPicks.some((pick: any) => {
-          if (!pick) return false;
           const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
           return pickTeam === opposingTeam;
         });
@@ -469,74 +505,180 @@ export default function MockDraftPage() {
         if (hasOpposingPlayer) {
           stackBadges.push({
             type: "Week17",
-            text: `Week 17: ${playerTeam} vs ${opposingTeam}`,
+            text: `🏆 Week 17: ${playerTeam} vs ${opposingTeam}`,
             color: "gold",
-            icon: "🏆", 
             priority: 2
           });
-        } else {
-          stackBadges.push({
-            type: "Week17Eligible",
-            text: `Week 17: vs ${opposingTeam}`,
-            color: "gold-faded",
-            icon: "🏆",
-            priority: 5
+          
+          // Check for bring-back (opposing skill position)
+          const opposingSkill = userPicks.find((pick: any) => {
+            const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+            return pickTeam === opposingTeam && ['WR', 'RB', 'TE'].includes(pick.position);
           });
+          
+          if (opposingSkill && ['WR', 'RB', 'TE'].includes(player.position)) {
+            stackBadges.push({
+              type: "BringBack",
+              text: `🔄 Bring-Back: vs ${opposingSkill.position}`,
+              color: "teal",
+              priority: 3
+            });
+          }
         }
+      }
+    });
+
+    // 4. GAME STACK DETECTION
+    week17Matchups.forEach(([team1, team2]) => {
+      const team1Count = userPicks.filter((pick: any) => {
+        const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+        return pickTeam === team1;
+      }).length;
+      
+      const team2Count = userPicks.filter((pick: any) => {
+        const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+        return pickTeam === team2;
+      }).length;
+      
+      if (team1Count >= 2 && team2Count >= 2 && (team1 === playerTeam || team2 === playerTeam)) {
+        stackBadges.push({
+          type: "GameStack",
+          text: `🔥 Game Stack: ${team1} x ${team2}`,
+          color: "red",
+          priority: 2
+        });
+      }
+    });
+
+    // 5. ONSLAUGHT DETECTION (4+ from same team)
+    const teamCount = userPicks.filter((pick: any) => {
+      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+      return pickTeam === playerTeam;
+    }).length;
+    
+    if (teamCount >= 4) {
+      stackBadges.push({
+        type: "Onslaught",
+        text: `💥 Onslaught: ${teamCount} ${playerTeam} players`,
+        color: "purple",
+        priority: 1
       });
     }
 
-    // 4. GAME STACK DETECTION (2+ players from each team in same game)
-    const gameStacks = enabledW17Matchups.map(matchup => {
-      if (!matchup) return null;
-      let teams = [];
-      if (matchup.includes(" vs ")) {
-        teams = matchup.split(" vs ").map(t => (t || "").trim().toUpperCase());
-      }
-      
-      if (teams.length === 2) {
-        const team1Count = userPicks.filter((pick: any) => {
-          const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
-          return pickTeam === teams[0];
-        }).length;
-        
-        const team2Count = userPicks.filter((pick: any) => {
-          const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim(); 
-          return pickTeam === teams[1];
-        }).length;
-        
-        // Game stack requires 2+ from each team
-        if (team1Count >= 2 && team2Count >= 2 && teams.includes(playerTeam)) {
-          return {
-            type: "GameStack",
-            text: `Game Stack: ${teams[0]} x ${teams[1]}`,
-            color: "red",
-            icon: "🔥",
-            priority: 2
-          };
-        }
-      }
-      return null;
-    }).filter(Boolean);
-
-    stackBadges.push(...gameStacks);
-
-    // Sort badges by priority (lower number = higher priority)
+    // Sort badges by priority
     stackBadges.sort((a, b) => a.priority - b.priority);
 
-    // Legacy compatibility
-    const isTeamStack = enabledTeamStacks.includes(playerTeam);
-    const isW17Stack = stackBadges.some(badge => badge.type === "Week17" || badge.type === "Week17Eligible");
-    const hasTeammate = teammates.length > 0;
-    
     return { 
       stackBadges,
-      isTeamStack,
-      isW17Stack, 
-      hasTeammate,
+      strategyBadges,
+      hasTeammate: teammates.length > 0,
       stackDetails: stackBadges.map(badge => badge.text),
       teamPositions: teammates.map((pick: any) => pick.position)
     };
+  }
+
+  // DRAFT STRATEGY DETECTION SYSTEM
+  function getRosterStrategies(userPicks: any[]) {
+    const badges: any[] = [];
+    const sortedPicks = userPicks.sort((a: any, b: any) => a.pick - b.pick);
+    
+    // Calculate round for each pick (12 teams)
+    const getPickRound = (pickNumber: number) => Math.ceil(pickNumber / 12);
+    
+    // Position counts by round ranges
+    const early5 = sortedPicks.filter(p => getPickRound(p.pick) <= 5);
+    const early6 = sortedPicks.filter(p => getPickRound(p.pick) <= 6);
+    const early7 = sortedPicks.filter(p => getPickRound(p.pick) <= 7);
+    const first3 = sortedPicks.filter(p => getPickRound(p.pick) <= 3);
+    
+    const wrCount5 = early5.filter(p => p.position === 'WR').length;
+    const wrCount6 = early6.filter(p => p.position === 'WR').length;
+    const wrCount7 = early7.filter(p => p.position === 'WR').length;
+    const rbCount5 = early5.filter(p => p.position === 'RB').length;
+    const rbCount3 = first3.filter(p => p.position === 'RB').length;
+    
+    // Zero RB Strategy
+    if (rbCount5 === 0 && early5.length >= 5) {
+      badges.push({
+        type: "ZeroRB",
+        text: "🚫 Zero RB",
+        color: "indigo",
+        priority: 1
+      });
+    }
+    
+    // Hero RB Strategy
+    else if (rbCount3 === 1 && wrCount6 >= 4) {
+      badges.push({
+        type: "HeroRB", 
+        text: "🦸 Hero RB",
+        color: "emerald",
+        priority: 1
+      });
+    }
+    
+    // Double Hero RB
+    else if (rbCount3 === 2 && wrCount6 >= 3) {
+      badges.push({
+        type: "DoubleHeroRB",
+        text: "👯 Double Hero RB", 
+        color: "green",
+        priority: 1
+      });
+    }
+    
+    // Robust RB
+    else if (rbCount5 >= 3) {
+      badges.push({
+        type: "RobustRB",
+        text: "💪 Robust RB",
+        color: "lime",
+        priority: 1
+      });
+    }
+    
+    // WR Avalanche
+    if (wrCount7 >= 5) {
+      badges.push({
+        type: "WRAvalanche",
+        text: "🌊 WR Avalanche",
+        color: "cyan",
+        priority: 1
+      });
+    }
+    
+    // 4WR Early
+    else if (wrCount6 >= 4) {
+      badges.push({
+        type: "4WREarly",
+        text: "⚡ 4WR Early",
+        color: "sky",
+        priority: 2
+      });
+    }
+    
+    // Late QB Strategy
+    const firstQB = sortedPicks.find(p => p.position === 'QB');
+    if (firstQB && getPickRound(firstQB.pick) >= 8) {
+      badges.push({
+        type: "LateQB",
+        text: "⏰ Late QB",
+        color: "slate",
+        priority: 3
+      });
+    }
+    
+    // Hyperfragile (2-3 RBs early, then all skill)
+    if (rbCount5 >= 2 && rbCount5 <= 3 && wrCount7 >= 5) {
+      badges.push({
+        type: "Hyperfragile",
+        text: "🔺 Hyperfragile",
+        color: "amber",
+        priority: 2
+      });
+    }
+
+    return badges.sort((a, b) => a.priority - b.priority);
   }
 
   // --- Enhanced Setup form ---
@@ -1034,6 +1176,9 @@ export default function MockDraftPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                 {filteredPlayers.slice(0, 30).map((player) => {
                   const highlights = getPlayerHighlights(player);
+                  const userPicks = draftState?.teams[draftState.userTeamIndex]?.picks || [];
+                  const strategyBadges = getRosterStrategies(userPicks);
+                  
                   return (
                     <div
                       key={player.id}
@@ -1076,41 +1221,93 @@ export default function MockDraftPage() {
                             <span className="text-primary">ADP {player.adp}</span>
                           )}
                         </div>
-                        {/* Advanced Stack Badges */}
-                        {highlights.stackBadges && highlights.stackBadges.length > 0 && (
-                          <div className="flex flex-wrap gap-1">
-                            {highlights.stackBadges.slice(0, 3).map((badge, index) => {
-                              // Badge styling based on type
-                              const getBadgeStyle = (color: string) => {
-                                switch (color) {
-                                  case "gradient-blue-green":
-                                    return "bg-gradient-to-r from-blue-500/90 to-green-500/90 text-white border border-blue-400/30";
-                                  case "amber":
-                                    return "bg-gradient-to-r from-amber-500/90 to-orange-500/90 text-white border border-amber-400/30";
-                                  case "gold":
-                                    return "bg-gradient-to-r from-yellow-500/90 to-yellow-600/90 text-black border border-yellow-400/30";
-                                  case "gold-faded":
-                                    return "bg-gradient-to-r from-yellow-500/60 to-yellow-600/60 text-yellow-200 border border-yellow-400/20";
-                                  case "red":
-                                    return "bg-gradient-to-r from-red-500/90 to-pink-500/90 text-white border border-red-400/30";
-                                  case "gradient-purple":
-                                    return "bg-gradient-to-r from-purple-500/90 to-indigo-500/90 text-white border border-purple-400/30";
-                                  default:
-                                    return "bg-primary/20 text-primary border border-primary/30";
-                                }
-                              };
+                        
+                        {/* Advanced Stack & Strategy Badges */}
+                        {(highlights.stackBadges?.length > 0 || strategyBadges.length > 0) && (
+                          <div className="space-y-1">
+                            {/* Stack Badges */}
+                            {highlights.stackBadges && highlights.stackBadges.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {highlights.stackBadges.slice(0, 2).map((badge, index) => {
+                                  const getBadgeStyle = (color: string) => {
+                                    switch (color) {
+                                      case "gradient-blue-green":
+                                        return "bg-gradient-to-r from-blue-500/90 to-green-500/90 text-white border border-blue-400/30";
+                                      case "gradient-blue":
+                                        return "bg-gradient-to-r from-blue-600/90 to-blue-400/90 text-white border border-blue-400/30";
+                                      case "gradient-rainbow":
+                                        return "bg-gradient-to-r from-purple-500/90 via-blue-500/90 to-green-500/90 text-white border border-purple-400/30";
+                                      case "amber":
+                                        return "bg-gradient-to-r from-amber-500/90 to-orange-500/90 text-white border border-amber-400/30";
+                                      case "orange":
+                                        return "bg-gradient-to-r from-orange-500/90 to-red-500/90 text-white border border-orange-400/30";
+                                      case "gold":
+                                        return "bg-gradient-to-r from-yellow-500/90 to-yellow-600/90 text-black border border-yellow-400/30";
+                                      case "red":
+                                        return "bg-gradient-to-r from-red-500/90 to-pink-500/90 text-white border border-red-400/30";
+                                      case "purple":
+                                        return "bg-gradient-to-r from-purple-600/90 to-purple-400/90 text-white border border-purple-400/30";
+                                      case "gradient-purple":
+                                        return "bg-gradient-to-r from-purple-500/90 to-indigo-500/90 text-white border border-purple-400/30";
+                                      case "teal":
+                                        return "bg-gradient-to-r from-teal-500/90 to-cyan-500/90 text-white border border-teal-400/30";
+                                      default:
+                                        return "bg-primary/20 text-primary border border-primary/30";
+                                    }
+                                  };
 
-                              return (
-                                <span
-                                  key={index}
-                                  className={`text-xs px-2 py-1 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)}`}
-                                  title={badge.text}
-                                >
-                                  <span className="mr-1">{badge.icon}</span>
-                                  {badge.text.length > 20 ? badge.text.substring(0, 18) + '...' : badge.text}
-                                </span>
-                              );
-                            })}
+                                  return (
+                                    <span
+                                      key={index}
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)}`}
+                                      title={badge.text}
+                                    >
+                                      {badge.text.length > 18 ? badge.text.substring(0, 16) + '...' : badge.text}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
+                            
+                            {/* Strategy Badges */}
+                            {strategyBadges.length > 0 && (
+                              <div className="flex flex-wrap gap-1">
+                                {strategyBadges.slice(0, 1).map((badge, index) => {
+                                  const getStrategyStyle = (color: string) => {
+                                    switch (color) {
+                                      case "indigo":
+                                        return "bg-gradient-to-r from-indigo-600/80 to-indigo-400/80 text-white border border-indigo-400/30";
+                                      case "emerald":
+                                        return "bg-gradient-to-r from-emerald-600/80 to-emerald-400/80 text-white border border-emerald-400/30";
+                                      case "green":
+                                        return "bg-gradient-to-r from-green-600/80 to-green-400/80 text-white border border-green-400/30";
+                                      case "lime":
+                                        return "bg-gradient-to-r from-lime-600/80 to-lime-400/80 text-white border border-lime-400/30";
+                                      case "cyan":
+                                        return "bg-gradient-to-r from-cyan-600/80 to-cyan-400/80 text-white border border-cyan-400/30";
+                                      case "sky":
+                                        return "bg-gradient-to-r from-sky-600/80 to-sky-400/80 text-white border border-sky-400/30";
+                                      case "slate":
+                                        return "bg-gradient-to-r from-slate-600/80 to-slate-400/80 text-white border border-slate-400/30";
+                                      case "amber":
+                                        return "bg-gradient-to-r from-amber-600/80 to-amber-400/80 text-black border border-amber-400/30";
+                                      default:
+                                        return "bg-gray-600/80 text-white border border-gray-400/30";
+                                    }
+                                  };
+
+                                  return (
+                                    <span
+                                      key={index}
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-md backdrop-blur-sm ${getStrategyStyle(badge.color)}`}
+                                      title={badge.text}
+                                    >
+                                      {badge.text}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
