@@ -1,10 +1,10 @@
-import { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Download, Settings } from "lucide-react";
+import { Download, Settings, Clock } from "lucide-react";
 import ResumeSection from "@/components/ResumeSection";
 import type { Player } from "@shared/schema";
 
@@ -79,7 +79,10 @@ export default function MockDraftPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPosition, setSelectedPosition] = useState("ALL");
   const [isLoading, setIsLoading] = useState(false);
+  const [isUserTurn, setIsUserTurn] = useState(false);
   const [showSetup, setShowSetup] = useState(true);
+  const [timeRemaining, setTimeRemaining] = useState(30);
+  const [timerInterval, setTimerInterval] = useState<NodeJS.Timeout | null>(null);
   const [setupOptions, setSetupOptions] = useState<DraftSetupOptions>({
     draftPosition: 1,
     enabledStrategies: [],
@@ -108,13 +111,13 @@ export default function MockDraftPage() {
   const nextPickNumber = totalPicks + 1; // 1-based pick number
   const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
-  const isUserTurn = !!draftState && 
+  const isCurrentlyUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
     draftState.status === "active" &&
     totalPicks < 240;
     
   // Show enhanced notification when it's user's turn
-  if (isUserTurn && draftState.timeRemaining) {
+  if (isCurrentlyUserTurn && draftState.timeRemaining) {
     console.log(`🚨 YOUR TURN! ${draftState.timeRemaining}s remaining to pick!`);
   }
   
@@ -198,6 +201,8 @@ export default function MockDraftPage() {
     if (!draftState || !isUserTurn) return;
     try {
       console.log('🎯 User making pick:', player.name, 'for session:', draftState.sessionId);
+      stopPickTimer(); // Stop timer immediately when pick is made
+      
       const res = await fetch("/api/draft/pick", {
         method: "POST", 
         headers: { "Content-Type": "application/json" },
@@ -210,6 +215,7 @@ export default function MockDraftPage() {
       if (!res.ok) throw new Error("Failed to make pick");
       const result = await res.json();
       console.log('✅ Pick successful:', result);
+      setIsUserTurn(false);
     } catch (error) {
       console.error('❌ Pick failed:', error);
     }
@@ -962,7 +968,7 @@ export default function MockDraftPage() {
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {isUserTurn && (
+            {isCurrentlyUserTurn && (
               <div className="flex items-center gap-3">
                 <div className="modern-button primary animate-pulse text-sm px-4 py-2">
                   YOUR TURN TO PICK!
@@ -1035,9 +1041,9 @@ export default function MockDraftPage() {
                             variant="secondary"
                             className={`text-xs ${
                               player.position === "QB"
-                                ? "bg-green-500/20 text-green-400 border-green-500/30"
-                                : player.position === "RB"
                                 ? "bg-red-500/20 text-red-400 border-red-500/30"
+                                : player.position === "RB"
+                                ? "bg-green-500/20 text-green-400 border-green-500/30"
                                 : player.position === "WR"
                                 ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
                                 : "bg-blue-500/20 text-blue-400 border-blue-500/30"
@@ -1116,8 +1122,8 @@ export default function MockDraftPage() {
                             {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">YOU</span>}
                           </div>
                           <div className="text-[7px] space-x-0.5 leading-tight">
-                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
                             <span className="bg-yellow-500 text-black px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
                             <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
@@ -1169,8 +1175,8 @@ export default function MockDraftPage() {
                             // Position colors (DraftKings style)
                             const getPositionColor = (position: string) => {
                               switch(position) {
-                                case 'QB': return 'bg-green-500 text-white';
-                                case 'RB': return 'bg-red-500 text-white';
+                                case 'QB': return 'bg-red-500 text-white';
+                                case 'RB': return 'bg-green-500 text-white';
                                 case 'WR': return 'bg-yellow-400 text-black';
                                 case 'TE': return 'bg-blue-500 text-white';
                                 default: return 'bg-gray-300 text-black';
