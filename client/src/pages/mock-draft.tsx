@@ -543,8 +543,8 @@ export default function MockDraftPage() {
       stackingInfo,
       hasOpposingPlayer,
       opposingTeam,
-      w17MatchupHighlight: setupOptions.enabledW17Matchups.some(matchup => 
-        matchup.includes(playerTeam) || matchup.includes(opposingTeam)
+      w17MatchupHighlight: (setupOptions.enabledW17Matchups || []).some(matchup => 
+        matchup.includes(playerTeam) || (opposingTeam && matchup.includes(opposingTeam))
       )
     };
   }
@@ -591,21 +591,14 @@ export default function MockDraftPage() {
                   </div>
                 </div>
 
-                {/* Draft Strategies */}
+                {/* Core Draft Strategies */}
                 <div>
                   <label className="block text-lg font-semibold text-foreground mb-4">
-                    Draft Strategies (Select Multiple)
+                    Core Draft Strategies
                   </label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {[
-                      { id: 'zero-rb', name: 'Zero RB', description: 'Wait on RBs, prioritize WR/TE early' },
-                      { id: 'anchor-rb', name: 'Anchor RB', description: 'Secure elite RB early, then diversify' },
-                      { id: 'rb-heavy', name: 'RB Heavy', description: 'Load up on RBs in early rounds' },
-                      { id: 'wr-heavy', name: 'WR Heavy', description: 'Prioritize wide receivers early' },
-                      { id: 'balanced', name: 'Balanced', description: 'Even distribution across positions' },
-                      { id: 'late-qb', name: 'Late QB', description: 'Wait until later rounds for QB' }
-                    ].map((strategy) => (
-                      <div key={strategy.id} className="glass-card p-4 hover:border-primary/50 transition-all duration-300">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {AVAILABLE_STRATEGIES.map((strategy) => (
+                      <div key={strategy.id} className="glass-card p-3 hover:border-primary/50 transition-all duration-300">
                         <label className="flex items-start space-x-3 cursor-pointer">
                           <input
                             type="checkbox"
@@ -623,11 +616,56 @@ export default function MockDraftPage() {
                                 }));
                               }
                             }}
-                            className="mt-1 rounded border-border/50 text-primary focus:ring-primary"
+                            className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
                           />
-                          <div>
-                            <div className="font-medium text-foreground">{strategy.name}</div>
-                            <div className="text-sm text-muted-foreground">{strategy.description}</div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-medium text-white">
+                              {strategy.name}
+                            </div>
+                            <div className="text-xs text-gray-300 mt-1">
+                              {strategy.description}
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Correlation & Stacking Strategies */}
+                <div>
+                  <label className="block text-lg font-semibold text-foreground mb-4">
+                    Correlation & Stacking Strategies
+                  </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {STACKING_STRATEGIES.map((strategy) => (
+                      <div key={strategy.id} className="glass-card p-3 hover:border-primary/50 transition-all duration-300">
+                        <label className="flex items-start space-x-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={setupOptions.enabledStrategies.includes(strategy.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: [...prev.enabledStrategies, strategy.id]
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
+                                }));
+                              }
+                            }}
+                            className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-medium text-white">
+                              {strategy.name}
+                            </div>
+                            <div className="text-xs text-gray-300 mt-1">
+                              {strategy.description}
+                            </div>
                           </div>
                         </label>
                       </div>
@@ -638,10 +676,10 @@ export default function MockDraftPage() {
                 {/* Team Stacks */}
                 <div>
                   <label className="block text-lg font-semibold text-foreground mb-4">
-                    Team Stacks
+                    Elite Offensive Teams for Stacking
                   </label>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Select teams to prioritize stacking QB + skill players from the same team
+                  <p className="text-sm text-white mb-4">
+                    High-powered offenses ideal for team stacks, game stacks, and onslaught strategies
                   </p>
                   
                   {/* AFC Conference */}
@@ -1211,6 +1249,10 @@ export default function MockDraftPage() {
 
               <div className="space-y-3 max-h-96 overflow-y-auto">
                 {filteredPlayers.map(player => {
+                  // Store in window for access in getPlayerHighlights
+                  if (typeof window !== 'undefined') {
+                    window.filteredPlayers = filteredPlayers;
+                  }
                   const highlights = getPlayerHighlights(player);
                   return (
                     <div
