@@ -594,10 +594,10 @@ export default function MockDraftPage() {
                         {['BAL', 'CIN', 'CLE', 'PIT'].map((team) => (
                           <div
                             key={team}
-                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                            className={`glass-card p-2 cursor-pointer text-center text-sm transition-all duration-300 ${
                               setupOptions.enabledTeamStacks.includes(team)
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-blue-300'
+                                ? 'border-primary bg-primary/20 text-white'
+                                : 'hover:border-primary/50 text-white'
                             }`}
                             onClick={() => {
                               if (setupOptions.enabledTeamStacks.includes(team)) {
@@ -624,10 +624,10 @@ export default function MockDraftPage() {
                         {['HOU', 'IND', 'JAX', 'TEN'].map((team) => (
                           <div
                             key={team}
-                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                            className={`glass-card p-2 cursor-pointer text-center text-sm transition-all duration-300 ${
                               setupOptions.enabledTeamStacks.includes(team)
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-blue-300'
+                                ? 'border-primary bg-primary/20 text-white'
+                                : 'hover:border-primary/50 text-white'
                             }`}
                             onClick={() => {
                               if (setupOptions.enabledTeamStacks.includes(team)) {
@@ -654,10 +654,10 @@ export default function MockDraftPage() {
                         {['KC', 'LAC', 'DEN', 'LV'].map((team) => (
                           <div
                             key={team}
-                            className={`p-2 border rounded cursor-pointer text-center text-sm transition-colors ${
+                            className={`glass-card p-2 cursor-pointer text-center text-sm transition-all duration-300 ${
                               setupOptions.enabledTeamStacks.includes(team)
-                                ? 'border-blue-500 bg-blue-50'
-                                : 'border-gray-200 hover:border-blue-300'
+                                ? 'border-primary bg-primary/20 text-white'
+                                : 'hover:border-primary/50 text-white'
                             }`}
                             onClick={() => {
                               if (setupOptions.enabledTeamStacks.includes(team)) {
