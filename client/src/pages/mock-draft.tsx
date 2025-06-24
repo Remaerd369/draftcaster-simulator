@@ -220,7 +220,7 @@ export default function MockDraftPage() {
       if (!res.ok) throw new Error("Failed to start draft");
       const state = await res.json();
       console.log('🚀 Draft start response:', state);
-      console.log('🚀 Initial teams:', state.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
+      console.log('🚀 Initial teams:', state.teams && Array.isArray(state.teams) ? state.teams.map((t: any) => ({ id: t.id, name: t.name, picks: Array.isArray(t.picks) ? t.picks.length : 0 })) : []);
       setDraftState({ ...state, setupOptions });
       setShowSetup(false);
       
@@ -286,8 +286,8 @@ export default function MockDraftPage() {
             picks: picksByTeam[team.id] || []
           }));
           
-          console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
-          console.log('🔄 MockDraft state update - total picks:', updatedTeams.reduce((sum, t) => sum + t.picks.length, 0));
+          console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: Array.isArray(t.picks) ? t.picks.length : 0 })));
+          console.log('🔄 MockDraft state update - total picks:', updatedTeams.reduce((sum, t) => sum + (Array.isArray(t.picks) ? t.picks.length : 0), 0));
           
           return {
             ...prev,
