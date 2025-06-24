@@ -364,9 +364,43 @@ export default function MockDraftPage() {
   // --- Player highlighting ---
 
   function getPlayerHighlights(player: Player) {
-    if (!draftState?.setupOptions) return {};
+    if (!draftState?.setupOptions) return {
+      hasTeammate: false,
+      teammates: [],
+      stackDetails: [],
+      stackingInfo: null,
+      hasOpposingPlayer: false,
+      opposingTeam: null,
+      w17MatchupHighlight: false
+    };
+    
     const { enabledTeamStacks, enabledW17Matchups } = draftState.setupOptions;
+    
+    if (!draftState.teams || !Array.isArray(draftState.teams) || draftState.userTeamIndex < 0) {
+      return {
+        hasTeammate: false,
+        teammates: [],
+        stackDetails: [],
+        stackingInfo: null,
+        hasOpposingPlayer: false,
+        opposingTeam: null,
+        w17MatchupHighlight: false
+      };
+    }
+    
     const userTeam = draftState.teams[draftState.userTeamIndex];
+    if (!userTeam || !userTeam.picks || !Array.isArray(userTeam.picks)) {
+      return {
+        hasTeammate: false,
+        teammates: [],
+        stackDetails: [],
+        stackingInfo: null,
+        hasOpposingPlayer: false,
+        opposingTeam: null,
+        w17MatchupHighlight: false
+      };
+    }
+    
     const playerTeam = (player.team || "").toUpperCase().trim();
 
     // Team Stack
@@ -396,14 +430,14 @@ export default function MockDraftPage() {
       return pickTeam === playerTeam;
     });
 
-    const hasTeammate = teammates.length > 0;
+    const hasTeammate = Array.isArray(teammates) ? teammates.length > 0 : false;
 
     // Build detailed stack information
     const stackDetails = [];
     const teamPositions = teammates.map((pick: any) => pick.position);
     
     // If this is a QB, show what skill positions they would stack with
-    if (player.position === 'QB' && teammates.length > 0) {
+    if (player.position === 'QB' && Array.isArray(teammates) && teammates.length > 0) {
       const skillPositions = teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position));
       if (skillPositions.length > 0) {
         const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
