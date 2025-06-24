@@ -58,11 +58,35 @@ function getOpposingTeamW17(team: string): string | null {
 }
 
 const AVAILABLE_STRATEGIES = [
-  "Zero RB", "Hero RB", "Late Round QB", "4WR Early", "RB Heavy", "Stack Strategy"
+  { id: 'zero-rb', name: 'Zero RB', description: 'Load up on WRs early, draft RBs late' },
+  { id: 'hero-rb', name: 'Hero RB (Anchor RB)', description: 'Draft one stud RB early, fill rest with WRs/TEs' },
+  { id: 'double-hero-rb', name: 'Double Hero RB', description: 'Draft two stud RBs early, then hammer WRs/TEs' },
+  { id: 'robust-rb', name: 'Robust RB', description: 'Multiple RBs early, then WRs/TEs' },
+  { id: 'hyperfragile', name: 'Hyperfragile', description: 'Three RBs in first 6 rounds, then none until very late' },
+  { id: 'bimodal-rb', name: 'Bimodal RB', description: 'Two RBs in first three rounds, then focus on WR/TE' },
+  { id: 'late-qb', name: 'Late Round QB', description: 'Punt QB and select late for value' },
+  { id: 'elite-qb', name: 'Elite QB', description: 'Prioritize elite QBs early for positional advantage' },
+  { id: 'late-te', name: 'Late Round TE', description: 'Punt TE and select late for value' },
+  { id: 'elite-te', name: 'Elite TE', description: 'Prioritize elite TEs early for positional advantage' }
+];
+
+const STACKING_STRATEGIES = [
+  { id: 'team-stack', name: 'Team Stacks', description: 'Multiple players from same NFL team (QB + WR + RB/TE)' },
+  { id: 'game-stack', name: 'Game Stacks', description: 'Players from both teams in specific NFL game' },
+  { id: 'bring-back', name: 'Bring-backs', description: 'Opposing WR/RB/TE with your primary stack for shootout upside' },
+  { id: 'week17-stack', name: 'Week 17 Finals Stack', description: 'Game stacks specifically for Week 17 championship' },
+  { id: 'onslaught-stack', name: 'Onslaught Stack', description: 'Loading up 4-5+ players from elite offense' },
+  { id: 'skinny-stack', name: 'Skinny Stack', description: 'QB + 1 pass catcher from same team' },
+  { id: 'double-stack', name: 'Double Stack', description: 'QB + 2 pass catchers from same team' },
+  { id: 'super-stack', name: 'Super Stack', description: 'QB + 3+ pass catchers from same team' },
+  { id: 'backdoor-stack', name: 'Backdoor Stack', description: 'Late-round QB with late-round WRs/TEs (cheap stack)' },
+  { id: 'handcuffing', name: 'Handcuffing', description: 'Drafting starter and backup from same team' },
+  { id: 'anti-correlation', name: 'Anti-Correlation', description: 'Avoid players competing for touches/snaps' },
+  { id: 'unique-construction', name: 'Unique Construction', description: 'Build rare roster combinations in contest' }
 ];
 
 const POPULAR_TEAMS = [
-  "BUF", "CIN", "DET", "DAL", "KC", "SF", "MIA", "MIN", "PHI", "LAR"
+  "BUF", "KC", "SF", "PHI", "DAL", "DET", "CIN", "MIA", "MIN", "LAR", "BAL", "NYJ"
 ];
 
 const W17_MATCHUPS = [

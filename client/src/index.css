@@ -225,6 +225,17 @@
     50% { box-shadow: 0 0 0 8px rgba(234, 179, 8, 0); }
   }
 
+  /* Week 17 Finals highlighting */
+  .week17-finals-highlight {
+    @apply ring-2 ring-yellow-500 ring-opacity-70;
+    animation: finals-pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes finals-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.6); }
+    50% { box-shadow: 0 0 0 12px rgba(234, 179, 8, 0); }
+  }
+
   .team-stack-badge {
     @apply glass-card px-2 py-1 text-xs font-bold rounded-md;
     @apply border border-accent text-accent-foreground;
