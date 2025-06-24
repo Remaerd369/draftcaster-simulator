@@ -103,24 +103,24 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 18, 2025: Implemented proper snake draft algorithm with correct pick-to-team mapping
+- June 24, 2025: Enhanced UI and Strategy System
+  - ✅ Transformed UI to modern dark theme with glassmorphism effects and neon accents
+  - ✅ Enhanced player highlighting system with detailed team stack information
+  - ✅ Added handcuff detection for RBs showing starters and available backup relationships
+  - ✅ Implemented QB stack badges showing position combinations (QB+2WR,1RB, etc.)
+  - ✅ Added team position tracking to show existing drafted teammates
+  - ✅ Cool position bubble badges with gradients and shadows for visual appeal
+  - ✅ Fixed text visibility issues with proper white text on dark backgrounds
+  - ✅ Enhanced Week 17 matchup selection with better color contrast and visibility
+  - ✅ Professional glass card effects throughout the interface
+  - → Modern dark theme with comprehensive strategy analysis now complete
+
+- June 18, 2025: Core Draft Functionality
   - ✅ Applied user-provided snake draft formula: `getSnakeTeamIndex(pickNumber, teams = 12)`
   - ✅ Fixed snake draft logic using 1-based pick numbers (Pick 1→Team 1, Pick 12→Team 12, Pick 13→Team 12, Pick 24→Team 1)
   - ✅ Authentic DraftKings ADP integration working (Chase 1.1, Barkley 2.7, Jefferson 3.2, etc.)
   - ✅ Auto-drafting correctly stops at user's first turn (position 12 gets pick 12)
-  - ✅ Draft board shows correct pick numbers and team assignments  
-  - ✅ Real-time user turn detection now working properly
-  - ✅ Fixed user team roster display showing 0 picks instead of actual selections
-  - ✅ Added draft completion notification when all 240 picks made
-  - ✅ Increased player pool display to 75 players with smooth scrolling
-  - ✅ Player pool now properly filters out drafted players
-  - ✅ Fixed auto-drafting to properly stop at user's turn
-  - ✅ Added "Save & Exit Draft" functionality with resume capability
-  - ✅ Enhanced draft UI with user turn highlighting and completion notifications
   - ✅ Added complete save/resume functionality for draft sessions
-  - ✅ Updated draft setup with all 32 NFL teams organized by division
-  - ✅ Corrected Week 17 championship matchups using authentic W17_SCHEDULE data
-  - ✅ All 16 Week 17 matchups now accurate with strategic context and game implications
   - ✅ Updated to latest DraftKings ADP data (June 23, 2025) with complete 450-player dataset
   - → Draft simulator now fully functional with comprehensive and current NFL data
 

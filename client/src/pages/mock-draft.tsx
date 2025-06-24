@@ -809,10 +809,10 @@ export default function MockDraftPage() {
 
                 {/* Week 17 Matchups */}
                 <div>
-                  <label className="block text-lg font-semibold text-gray-800 mb-4">
+                  <label className="block text-lg font-semibold text-foreground mb-4">
                     Week 17 Championship Matchups
                   </label>
-                  <p className="text-sm text-gray-600 mb-4">
+                  <p className="text-sm text-white mb-4">
                     Target players from high-scoring Week 17 matchups for championship potential
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -834,7 +834,11 @@ export default function MockDraftPage() {
                       { teams: 'HOU vs LAC', label: 'Cross-Conference', note: 'Young stars showcase' },
                       { teams: 'LV vs NYG', label: 'Cross-Conference', note: 'Wild card implications' }
                     ].map((matchup, index) => (
-                      <div key={index} className="border border-gray-200 rounded-lg p-3 hover:border-blue-300 transition-colors">
+                      <div key={index} className={`glass-card p-3 cursor-pointer transition-all duration-300 ${
+                        setupOptions.enabledW17Matchups.includes(matchup.teams)
+                          ? 'border-primary bg-primary/20 text-white'
+                          : 'hover:border-primary/50'
+                      }`}>
                         <label className="flex items-start space-x-3 cursor-pointer">
                           <input
                             type="checkbox"
@@ -852,16 +856,16 @@ export default function MockDraftPage() {
                                 }));
                               }
                             }}
-                            className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                            className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
                           />
                           <div className="min-w-0 flex-1">
-                            <div className="text-sm font-medium text-gray-900">
+                            <div className="text-sm font-medium text-white">
                               {matchup.teams}
                             </div>
-                            <div className="text-xs text-blue-600 font-medium">
+                            <div className="text-xs text-primary font-medium">
                               {matchup.label}
                             </div>
-                            <div className="text-xs text-gray-500 mt-1">
+                            <div className="text-xs text-gray-300 mt-1">
                               {matchup.note}
                             </div>
                           </div>

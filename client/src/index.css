@@ -158,16 +158,20 @@
   }
 
   .strategy-badge {
-    @apply glass-card px-3 py-1 text-xs font-medium rounded-full;
+    @apply px-3 py-1 text-xs font-medium rounded-full;
     @apply border transition-all duration-300;
-    border-color: hsla(var(--primary), 0.3);
+    background-color: hsla(var(--primary), 0.15);
+    border-color: hsl(var(--primary));
     color: hsl(var(--primary));
-    background-color: hsla(var(--primary), 0.1);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 8px hsla(var(--primary), 0.2);
   }
   
   .strategy-badge:hover {
-    background-color: hsla(var(--primary), 0.2);
-    border-color: hsla(var(--primary), 0.5);
+    background-color: hsla(var(--primary), 0.25);
+    border-color: hsl(var(--primary));
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px hsla(var(--primary), 0.3);
   }
 
   .team-stack-badge {

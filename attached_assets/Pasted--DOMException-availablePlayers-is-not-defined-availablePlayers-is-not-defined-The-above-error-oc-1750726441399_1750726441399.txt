@@ -1,0 +1,35 @@
+
+DOMException {}
+
+availablePlayers is not defined
+availablePlayers is not defined
+The above error occurred in the <MockDraftPage> component:
+
+    at MockDraftPage (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/src/pages/mock-draft.tsx:101:39)
+    at Route (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7e6300ef:323:16)
+    at Switch (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7e6300ef:379:17)
+    at Router
+    at Provider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-O46BVKQA.js?v=7e6300ef:48:15)
+    at TooltipProvider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=7e6300ef:59:5)
+    at QueryClientProvider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=7e6300ef:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+
+at MockDraftPage (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/src/pages/mock-draft.tsx:101:39)
+at Route (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7e6300ef:323:16)
+at Switch (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=7e6300ef:379:17)
+at Router
+at Provider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-O46BVKQA.js?v=7e6300ef:48:15)
+at TooltipProvider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=7e6300ef:59:5)
+at QueryClientProvider (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=7e6300ef:2805:3)
+at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+at t.value (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://dc0fbb4d-b7cd-4495-bf4d-2118c20c62ea-00-2y61b31nyn2zk.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400
+availablePlayers is not defined
