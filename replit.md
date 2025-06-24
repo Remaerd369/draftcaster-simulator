@@ -119,8 +119,9 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Comprehensive positional stacking system for all positions (QB-WR, QB-RB, QB-TE)
   - ✅ Color-coded highlighting: Orange (handcuffs), Green (QB-skill stacks), Purple (QB with weapons), Yellow (stack opportunities)
   - ✅ Educational badges showing actual player relationships across all fantasy positions
-  - ✅ Advanced professional strategy system with 22 total strategies including:
+  - ✅ Advanced professional strategy system with 29 total strategies including:
     - Core strategies: Zero RB, Hero RB, Double Hero RB, Robust RB, Hyperfragile, Bimodal RB
+    - WR-Heavy strategies: 4WR Early, 5WR Start, 6WR by Round 9, WR Avalanche, Anchor WR, Double Hero WR
     - Correlation strategies: Team Stacks, Game Stacks, Bring-backs, Week 17 Finals Stacks
     - Advanced tactics: Onslaught Stack, Super Stack, Backdoor Stack, Anti-Correlation, Handcuffing
   - ✅ Professional-level educational system teaching real Best Ball and DFS concepts

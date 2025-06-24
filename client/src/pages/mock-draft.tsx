@@ -70,6 +70,16 @@ const AVAILABLE_STRATEGIES = [
   { id: 'elite-te', name: 'Elite TE', description: 'Prioritize elite TEs early for positional advantage' }
 ];
 
+const WR_HEAVY_STRATEGIES = [
+  { id: '4wr-early', name: '4WR Early (Quad WR Start)', description: 'Draft 4+ WRs in first 6-7 rounds, maximize elite WR scoring' },
+  { id: '5wr-start', name: '5WR Start', description: 'Take 5 WRs in first 7 rounds for dominant WR depth' },
+  { id: '6wr-by-9', name: '6WR by Round 9', description: 'Very aggressive WR build, all RBs are late picks' },
+  { id: 'hero-rb-wr', name: 'Hero RB (WR Anchor)', description: 'Take 1 RB early, then hammer WR for next 4-6 rounds' },
+  { id: 'wr-avalanche', name: 'WR Avalanche', description: 'WRs every round (8+ in first 10), force opponents off RBs' },
+  { id: 'anchor-wr', name: 'Anchor WR', description: 'Single elite WR in rounds 1-2, then prioritize RB/QB/TE' },
+  { id: 'double-hero-wr', name: 'Double Hero WR', description: 'Two elite WRs in first 2 rounds, build out other positions' }
+];
+
 const STACKING_STRATEGIES = [
   { id: 'team-stack', name: 'Team Stacks', description: 'Multiple players from same NFL team (QB + WR + RB/TE)' },
   { id: 'game-stack', name: 'Game Stacks', description: 'Players from both teams in specific NFL game' },
@@ -602,6 +612,47 @@ export default function MockDraftPage() {
                   </label>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     {AVAILABLE_STRATEGIES.map((strategy) => (
+                      <div key={strategy.id} className="glass-card p-3 hover:border-primary/50 transition-all duration-300">
+                        <label className="flex items-start space-x-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={setupOptions.enabledStrategies.includes(strategy.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: [...prev.enabledStrategies, strategy.id]
+                                }));
+                              } else {
+                                setSetupOptions(prev => ({
+                                  ...prev,
+                                  enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
+                                }));
+                              }
+                            }}
+                            className="mt-1 h-4 w-4 text-primary focus:ring-primary border-border rounded"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-sm font-medium text-white">
+                              {strategy.name}
+                            </div>
+                            <div className="text-xs text-gray-300 mt-1">
+                              {strategy.description}
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Wide Receiver-Heavy Strategies */}
+                <div>
+                  <label className="block text-lg font-semibold text-foreground mb-4">
+                    Wide Receiver-Heavy Strategies
+                  </label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {WR_HEAVY_STRATEGIES.map((strategy) => (
                       <div key={strategy.id} className="glass-card p-3 hover:border-primary/50 transition-all duration-300">
                         <label className="flex items-start space-x-3 cursor-pointer">
                           <input
