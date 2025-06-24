@@ -408,32 +408,97 @@ export default function MockDraftPage() {
       }
     }
 
-    // Handcuff detection for RBs
-    let handcuffInfo = null;
+    // Enhanced positional stacking system for all positions
+    let stackingInfo = null;
+    
     if (player.position === 'RB') {
+      // RB Handcuff detection
       const starterOnTeam = teammates.find((pick: any) => 
         pick.position === 'RB' && 
-        pick.adp && pick.adp < player.adp // Lower ADP = higher priority starter
+        pick.adp && pick.adp < player.adp
       );
       
       if (starterOnTeam) {
-        handcuffInfo = {
+        const starterFirstName = starterOnTeam.playerName.split(' ')[0];
+        const starterLastName = starterOnTeam.playerName.split(' ').slice(-1)[0];
+        stackingInfo = {
           type: 'handcuff',
-          starterName: starterOnTeam.playerName
+          relationship: 'RB Handcuff',
+          targetName: `${starterFirstName.charAt(0)}.${starterLastName}`,
+          badge: `🔗 Handcuff to ${starterFirstName.charAt(0)}.${starterLastName}`,
+          highlight: 'handcuff-highlight'
         };
       } else {
-        // Check if this RB has potential handcuffs available
         const potentialHandcuffs = filteredPlayers.filter((p: Player) => 
-          p.position === 'RB' && 
-          p.team === player.team && 
-          p.id !== player.id &&
+          p.position === 'RB' && p.team === player.team && p.id !== player.id && 
           p.adp && player.adp && p.adp > player.adp
         );
         
         if (potentialHandcuffs.length > 0) {
-          handcuffInfo = {
+          const bestHandcuff = potentialHandcuffs.sort((a, b) => (a.adp || 999) - (b.adp || 999))[0];
+          const handcuffFirstName = bestHandcuff.name.split(' ')[0];
+          const handcuffLastName = bestHandcuff.name.split(' ').slice(-1)[0];
+          stackingInfo = {
             type: 'starter',
-            handcuffsAvailable: potentialHandcuffs.length
+            relationship: 'RB Starter',
+            targetName: `${handcuffFirstName.charAt(0)}.${handcuffLastName}`,
+            badge: `⚡ ${handcuffFirstName.charAt(0)}.${handcuffLastName} Available`,
+            highlight: 'starter-highlight'
+          };
+        }
+      }
+    } else if (['WR', 'RB', 'TE'].includes(player.position)) {
+      // QB-Skill Position Stacking
+      const qbOnTeam = teammates.find((pick: any) => pick.position === 'QB');
+      
+      if (qbOnTeam) {
+        const qbFirstName = qbOnTeam.playerName.split(' ')[0];
+        const qbLastName = qbOnTeam.playerName.split(' ').slice(-1)[0];
+        stackingInfo = {
+          type: 'skill-stack',
+          relationship: `${player.position}-QB Stack`,
+          targetName: `${qbFirstName.charAt(0)}.${qbLastName}`,
+          badge: `🎯 Stack with ${qbFirstName.charAt(0)}.${qbLastName}`,
+          highlight: 'qb-stack-highlight'
+        };
+      }
+    } else if (player.position === 'QB') {
+      // QB looking at skill position teammates
+      const skillPositions = teammates.filter((pick: any) => ['WR', 'RB', 'TE'].includes(pick.position));
+      
+      if (skillPositions.length > 0) {
+        const positionCounts = skillPositions.reduce((acc: any, pick: any) => {
+          acc[pick.position] = (acc[pick.position] || 0) + 1;
+          return acc;
+        }, {});
+        
+        const stackString = Object.entries(positionCounts)
+          .map(([pos, count]) => `${count}${pos}`)
+          .join(',');
+        
+        stackingInfo = {
+          type: 'qb-with-weapons',
+          relationship: 'QB with Weapons',
+          targetName: stackString,
+          badge: `🚀 QB+${stackString}`,
+          highlight: 'qb-weapons-highlight'
+        };
+      } else {
+        // Show available skill positions to stack with
+        const availableSkillPositions = filteredPlayers.filter((p: Player) => 
+          ['WR', 'RB', 'TE'].includes(p.position) && p.team === player.team
+        );
+        
+        if (availableSkillPositions.length > 0) {
+          const bestSkillPlayer = availableSkillPositions.sort((a, b) => (a.adp || 999) - (b.adp || 999))[0];
+          const skillFirstName = bestSkillPlayer.name.split(' ')[0];
+          const skillLastName = bestSkillPlayer.name.split(' ').slice(-1)[0];
+          stackingInfo = {
+            type: 'qb-stack-opportunity',
+            relationship: 'Stack Opportunity',
+            targetName: `${skillFirstName.charAt(0)}.${skillLastName}`,
+            badge: `🎯 Stack with ${skillFirstName.charAt(0)}.${skillLastName}`,
+            highlight: 'stack-opportunity-highlight'
           };
         }
       }
@@ -448,14 +513,35 @@ export default function MockDraftPage() {
     });
 
     return { 
-      isTeamStack, 
-      isW17Stack, 
       hasTeammate, 
-      hasOpposingPlayer, 
+      teammates, 
+      stackDetails, 
+      stackingInfo,
+      hasOpposingPlayer,
       opposingTeam,
-      stackDetails,
-      handcuffInfo,
-      teamPositions
+      w17MatchupHighlight: setupOptions.enabledW17Matchups.some(matchup => 
+        matchup.includes(playerTeam) || matchup.includes(opposingTeam)
+      )
+    };
+
+    // Has Opposing W17 Player
+    const opposingTeam = getOpposingTeamW17(playerTeam);
+    const hasOpposingPlayer = userTeam.picks.some((pick: any) => {
+      if (!pick) return false;
+      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
+      return pickTeam === opposingTeam;
+    });
+
+    return { 
+      hasTeammate, 
+      teammates, 
+      stackDetails, 
+      stackingInfo,
+      hasOpposingPlayer,
+      opposingTeam,
+      w17MatchupHighlight: setupOptions.enabledW17Matchups.some(matchup => 
+        matchup.includes(playerTeam) || matchup.includes(opposingTeam)
+      )
     };
   }
 
@@ -1126,10 +1212,10 @@ export default function MockDraftPage() {
                     <div
                       key={player.id}
                       className={`player-card ${
-                        highlights.isTeamStack || highlights.isW17Stack || highlights.hasTeammate || highlights.hasOpposingPlayer || highlights.handcuffInfo
+                        highlights.hasTeammate || highlights.hasOpposingPlayer || highlights.stackingInfo
                           ? 'neon-border' 
                           : ''
-                      }`}
+                      } ${highlights.stackingInfo?.highlight || ''}`}
                       onClick={() => isUserTurn && handleDraftPick(player)}
                     >
                       <div className="space-y-3">
@@ -1154,29 +1240,24 @@ export default function MockDraftPage() {
 
                         {/* Enhanced Strategy badges */}
                         <div className="flex flex-wrap gap-2">
-                          {highlights.isTeamStack && (
-                            <span className="strategy-badge">
-                              Team Stack
-                            </span>
-                          )}
-                          {highlights.isW17Stack && (
-                            <span className="strategy-badge">
-                              Week 17 Stack
-                            </span>
-                          )}
                           {highlights.stackDetails.map((stack, idx) => (
                             <span key={idx} className="strategy-badge">
                               {stack}
                             </span>
                           ))}
-                          {highlights.handcuffInfo?.type === 'handcuff' && (
-                            <span className="strategy-badge">
-                              Handcuff for {highlights.handcuffInfo.starterName}
-                            </span>
-                          )}
-                          {highlights.handcuffInfo?.type === 'starter' && (
-                            <span className="strategy-badge">
-                              Starter ({highlights.handcuffInfo.handcuffsAvailable} handcuffs available)
+                          {highlights.stackingInfo && (
+                            <span className={`strategy-badge ${
+                              highlights.stackingInfo.type === 'handcuff' 
+                                ? 'bg-gradient-to-r from-orange-500/30 to-red-500/30 border-orange-400 text-orange-200 shadow-lg shadow-orange-500/20' 
+                                : highlights.stackingInfo.type === 'skill-stack'
+                                ? 'bg-gradient-to-r from-green-500/30 to-emerald-500/30 border-green-400 text-green-200 shadow-lg shadow-green-500/20'
+                                : highlights.stackingInfo.type === 'qb-with-weapons'
+                                ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 border-purple-400 text-purple-200 shadow-lg shadow-purple-500/20'
+                                : highlights.stackingInfo.type === 'qb-stack-opportunity'
+                                ? 'bg-gradient-to-r from-yellow-500/30 to-amber-500/30 border-yellow-400 text-yellow-200 shadow-lg shadow-yellow-500/20'
+                                : 'bg-gradient-to-r from-blue-500/30 to-cyan-500/30 border-blue-400 text-blue-200 shadow-lg shadow-blue-500/20'
+                            } font-semibold animate-pulse`}>
+                              {highlights.stackingInfo.badge}
                             </span>
                           )}
                           {highlights.hasOpposingPlayer && highlights.opposingTeam && (
