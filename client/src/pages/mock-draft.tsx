@@ -1221,7 +1221,7 @@ export default function MockDraftPage() {
                             {/* Stack Badges */}
                             {highlights.stackBadges && highlights.stackBadges.length > 0 && (
                               <div className="flex flex-wrap gap-1">
-                                {highlights.stackBadges.slice(0, 2).map((badge, index) => {
+                                {highlights.stackBadges.slice(0, 4).map((badge, index) => {
                                   const getBadgeStyle = (color: string) => {
                                     switch (color) {
                                       case "gradient-blue-green":
@@ -1254,7 +1254,7 @@ export default function MockDraftPage() {
                                       key={index}
                                       className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)} relative group cursor-help`}
                                     >
-                                      {badge.text.length > 18 ? badge.text.substring(0, 16) + '...' : badge.text}
+                                      {badge.text.length > 16 ? badge.text.substring(0, 14) + '...' : badge.text}
                                       {/* Tooltip */}
                                       {badge.text.length > 18 && (
                                         <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
@@ -1271,7 +1271,7 @@ export default function MockDraftPage() {
                             {/* Strategy Badges */}
                             {strategyBadges.length > 0 && (
                               <div className="flex flex-wrap gap-1">
-                                {strategyBadges.slice(0, 1).map((badge, index) => {
+                                {strategyBadges.slice(0, 2).map((badge, index) => {
                                   const getStrategyStyle = (color: string) => {
                                     switch (color) {
                                       case "indigo":
