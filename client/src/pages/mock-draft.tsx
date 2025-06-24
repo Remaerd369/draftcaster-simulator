@@ -1259,10 +1259,16 @@ export default function MockDraftPage() {
                                   return (
                                     <span
                                       key={index}
-                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)}`}
-                                      title={badge.text}
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-lg backdrop-blur-sm ${getBadgeStyle(badge.color)} relative group cursor-help`}
                                     >
                                       {badge.text.length > 18 ? badge.text.substring(0, 16) + '...' : badge.text}
+                                      {/* Tooltip */}
+                                      {badge.text.length > 18 && (
+                                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                                          {badge.text}
+                                          <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                        </div>
+                                      )}
                                     </span>
                                   );
                                 })}
@@ -1299,10 +1305,24 @@ export default function MockDraftPage() {
                                   return (
                                     <span
                                       key={index}
-                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-md backdrop-blur-sm ${getStrategyStyle(badge.color)}`}
-                                      title={badge.text}
+                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-md backdrop-blur-sm ${getStrategyStyle(badge.color)} relative group cursor-help`}
                                     >
                                       {badge.text}
+                                      {/* Strategy Tooltip with explanation */}
+                                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 max-w-xs">
+                                        <div className="font-semibold">{badge.text}</div>
+                                        <div className="text-gray-300 mt-1 text-[10px]">
+                                          {badge.type === 'ZeroRB' && 'No RBs in first 5 rounds - prioritizing WR depth'}
+                                          {badge.type === 'HeroRB' && '1 elite RB + WR heavy - balanced upside approach'}
+                                          {badge.type === 'DoubleHeroRB' && '2 RBs early then WR focus - stability strategy'}
+                                          {badge.type === 'RobustRB' && '3+ RBs early - position strength approach'}
+                                          {badge.type === 'WRAvalanche' && '5+ WRs by round 7 - ceiling maximizing'}
+                                          {badge.type === '4WREarly' && '4 WRs in first 6 rounds - receiver priority'}
+                                          {badge.type === 'LateQB' && 'QB after round 8 - streaming approach'}
+                                          {badge.type === 'Hyperfragile' && 'Few RBs + many WRs - high risk/reward'}
+                                        </div>
+                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                      </div>
                                     </span>
                                   );
                                 })}
