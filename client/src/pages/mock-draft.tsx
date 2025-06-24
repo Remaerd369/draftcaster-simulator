@@ -523,26 +523,6 @@ export default function MockDraftPage() {
         matchup.includes(playerTeam) || matchup.includes(opposingTeam)
       )
     };
-
-    // Has Opposing W17 Player
-    const opposingTeam = getOpposingTeamW17(playerTeam);
-    const hasOpposingPlayer = userTeam.picks.some((pick: any) => {
-      if (!pick) return false;
-      const pickTeam = (pick.playerTeam || pick.team || "").toString().toUpperCase().trim();
-      return pickTeam === opposingTeam;
-    });
-
-    return { 
-      hasTeammate, 
-      teammates, 
-      stackDetails, 
-      stackingInfo,
-      hasOpposingPlayer,
-      opposingTeam,
-      w17MatchupHighlight: setupOptions.enabledW17Matchups.some(matchup => 
-        matchup.includes(playerTeam) || matchup.includes(opposingTeam)
-      )
-    };
   }
 
   // --- Enhanced Setup form ---
