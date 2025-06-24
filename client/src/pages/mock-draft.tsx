@@ -1072,9 +1072,9 @@ export default function MockDraftPage() {
         </div>
         {/* Player Pool */}
         <div className="space-y-4">
-          <Card>
+          <Card className="glass-card">
             <CardHeader>
-              <CardTitle>Available Players</CardTitle>
+              <CardTitle className="gradient-text">Available Players</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
@@ -1082,16 +1082,16 @@ export default function MockDraftPage() {
                   placeholder="Search players..."
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
-                  className="w-full"
+                  className="modern-input w-full"
                 />
-                <div className="flex gap-1 flex-wrap">
+                <div className="flex gap-2 flex-wrap">
                   {POSITIONS.map(position => (
                     <Button
                       key={position}
                       variant={selectedPosition === position ? "default" : "outline"}
                       size="sm"
                       onClick={() => setSelectedPosition(position)}
-                      className="text-xs"
+                      className={`modern-button text-xs ${selectedPosition === position ? 'primary' : ''}`}
                     >
                       {position}
                     </Button>
@@ -1115,60 +1115,78 @@ export default function MockDraftPage() {
                 </div>
               )}
 
-              <div className="space-y-2 max-h-96 overflow-y-auto">
+              <div className="space-y-3 max-h-96 overflow-y-auto">
                 {filteredPlayers.map(player => {
                   const highlights = getPlayerHighlights(player);
                   return (
                     <div
                       key={player.id}
-                      className={`flex items-center justify-between p-2 border rounded transition-all ${
-                        highlights.isTeamStack
-                          ? "border-green-500 bg-green-500/10"
-                          : highlights.isW17Stack
-                          ? "border-blue-500 bg-blue-500/10"
-                          : "border-border"
+                      className={`player-card ${
+                        highlights.isTeamStack || highlights.isW17Stack || highlights.hasTeammate || highlights.hasOpposingPlayer || highlights.handcuffInfo
+                          ? 'neon-border' 
+                          : ''
                       }`}
+                      onClick={() => isUserTurn && handleDraftPick(player)}
                     >
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-sm">{player.name}</span>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-3">
+                              <span className={`position-badge position-${player.position.toLowerCase()}`}>
+                                {player.position}
+                              </span>
+                              <div className="flex flex-col">
+                                <span className="font-semibold text-white">{player.name}</span>
+                                <span className="text-sm text-gray-300">{player.team} • ADP: {player.adp?.toFixed(1)}</span>
+                              </div>
+                            </div>
+                          </div>
+                          {isUserTurn && (
+                            <button className="modern-button primary text-xs px-3 py-1">
+                              DRAFT NOW
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Enhanced Strategy badges */}
+                        <div className="flex flex-wrap gap-2">
                           {highlights.isTeamStack && (
-                            <Badge variant="outline" className="text-xs bg-green-600 text-white">
+                            <span className="strategy-badge">
                               Team Stack
-                            </Badge>
+                            </span>
                           )}
                           {highlights.isW17Stack && (
-                            <Badge variant="outline" className="text-xs bg-blue-600 text-white">
-                              W17 Stack
-                            </Badge>
+                            <span className="strategy-badge">
+                              Week 17 Stack
+                            </span>
                           )}
-                          {highlights.hasTeammate && (
-                            <Badge variant="outline" className="text-xs bg-yellow-600 text-white">
-                              Teammate
-                            </Badge>
+                          {highlights.stackDetails.map((stack, idx) => (
+                            <span key={idx} className="strategy-badge">
+                              {stack}
+                            </span>
+                          ))}
+                          {highlights.handcuffInfo?.type === 'handcuff' && (
+                            <span className="strategy-badge">
+                              Handcuff for {highlights.handcuffInfo.starterName}
+                            </span>
+                          )}
+                          {highlights.handcuffInfo?.type === 'starter' && (
+                            <span className="strategy-badge">
+                              Starter ({highlights.handcuffInfo.handcuffsAvailable} handcuffs available)
+                            </span>
                           )}
                           {highlights.hasOpposingPlayer && highlights.opposingTeam && (
-                            <span className="text-xs bg-purple-600 text-white px-2 py-1 rounded">
+                            <span className="strategy-badge">
                               vs {highlights.opposingTeam}
                             </span>
                           )}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {player.position} • {player.team} • ADP: {player.adp?.toFixed(1)}
+                          {highlights.teamPositions.length > 0 && !highlights.stackDetails.length && (
+                            <span className="strategy-badge">
+                              Team: {highlights.teamPositions.join(',')}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        onClick={() => handleDraftPick(player)}
-                        disabled={!isUserTurn}
-                        className={`text-xs font-bold ${
-                          isUserTurn 
-                            ? "bg-green-600 hover:bg-green-700 animate-pulse"
-                            : "bg-gray-400 cursor-not-allowed"
-                        }`}
-                      >
-                        {isUserTurn ? "DRAFT NOW!" : "WAIT"}
-                      </Button>
                     </div>
                   );
                 })}
