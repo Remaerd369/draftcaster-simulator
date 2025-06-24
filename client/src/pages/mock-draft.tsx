@@ -564,10 +564,10 @@ export default function MockDraftPage() {
                         {['BUF', 'MIA', 'NYJ', 'NE'].map((team) => (
                           <div
                             key={team}
-                            className={`team-stack-badge cursor-pointer text-center text-sm transition-all duration-300 ${
+                            className={`glass-card p-2 cursor-pointer text-center text-sm transition-all duration-300 ${
                               setupOptions.enabledTeamStacks.includes(team)
-                                ? 'border-primary bg-primary/20 text-primary'
-                                : 'hover:border-primary/50'
+                                ? 'border-primary bg-primary/20 text-white'
+                                : 'hover:border-primary/50 text-white'
                             }`}
                             onClick={() => {
                               if (setupOptions.enabledTeamStacks.includes(team)) {
@@ -1167,119 +1167,7 @@ export default function MockDraftPage() {
             </CardContent>
           </Card>
         </div>
-
-                <div className="flex gap-2 flex-wrap">
-                  {POSITIONS.map(position => (
-                    <Button
-                      key={position}
-                      variant={selectedPosition === position ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedPosition(position)}
-                      className={`modern-button text-xs ${selectedPosition === position ? 'primary' : ''}`}
-                    >
-                      {position}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              
-              {/* Draft completion notification */}
-              {draftState?.status === 'completed' && (
-                <div className="mb-4 p-4 bg-green-100 border border-green-400 rounded-lg">
-                  <div className="text-green-800 font-bold text-lg mb-2">🎉 Draft Complete!</div>
-                  <div className="text-green-700 mb-3">All 240 picks have been made. Review your draft performance and export your results.</div>
-                  <div className="flex gap-2">
-                    <Button onClick={handleExport} variant="outline" size="sm">
-                      📊 Export CSV
-                    </Button>
-                    <Button onClick={navigateToReview} size="sm">
-                      📈 Review Draft Grade
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              <div className="space-y-3 max-h-96 overflow-y-auto">
-                {filteredPlayers.map(player => {
-                  const highlights = getPlayerHighlights(player);
-                  return (
-                    <div
-                      key={player.id}
-                      className={`player-card ${
-                        highlights.isTeamStack || highlights.isW17Stack || highlights.hasTeammate || highlights.hasOpposingPlayer || highlights.handcuffInfo
-                          ? 'neon-border' 
-                          : ''
-                      }`}
-                      onClick={() => isUserTurn && handleDraftPick(player)}
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3">
-                              <span className={`position-badge position-${player.position.toLowerCase()}`}>
-                                {player.position}
-                              </span>
-                              <div className="flex flex-col">
-                                <span className="font-semibold text-white">{player.name}</span>
-                                <span className="text-sm text-gray-300">{player.team} • ADP: {player.adp?.toFixed(1)}</span>
-                              </div>
-                            </div>
-                          </div>
-                          {isUserTurn && (
-                            <button className="modern-button primary text-xs px-3 py-1">
-                              DRAFT NOW
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Enhanced Strategy badges */}
-                        <div className="flex flex-wrap gap-2">
-                          {highlights.isTeamStack && (
-                            <span className="strategy-badge">
-                              Team Stack
-                            </span>
-                          )}
-                          {highlights.isW17Stack && (
-                            <span className="strategy-badge">
-                              Week 17 Stack
-                            </span>
-                          )}
-                          {highlights.stackDetails.map((stack, idx) => (
-                            <span key={idx} className="strategy-badge">
-                              {stack}
-                            </span>
-                          ))}
-                          {highlights.handcuffInfo?.type === 'handcuff' && (
-                            <span className="strategy-badge">
-                              Handcuff for {highlights.handcuffInfo.starterName}
-                            </span>
-                          )}
-                          {highlights.handcuffInfo?.type === 'starter' && (
-                            <span className="strategy-badge">
-                              Starter ({highlights.handcuffInfo.handcuffsAvailable} handcuffs available)
-                            </span>
-                          )}
-                          {highlights.hasOpposingPlayer && highlights.opposingTeam && (
-                            <span className="strategy-badge">
-                              vs {highlights.opposingTeam}
-                            </span>
-                          )}
-                          {highlights.teamPositions.length > 0 && !highlights.stackDetails.length && (
-                            <span className="strategy-badge">
-                              Team: {highlights.teamPositions.join(',')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </div>
-    </div>
     </div>
   );
 }
