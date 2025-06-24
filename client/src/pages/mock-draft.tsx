@@ -138,7 +138,8 @@ export default function MockDraftPage() {
   }
 
   // Calculate if it's user's turn using the server's picks array as source of truth
-  const totalPicks = draftState?.allPicks?.length || 0;
+  const allPicks = draftState?.allPicks;
+  const totalPicks = (allPicks && Array.isArray(allPicks)) ? allPicks.length : 0;
   const nextPickNumber = totalPicks + 1; // 1-based pick number
   const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
   const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
@@ -197,8 +198,8 @@ export default function MockDraftPage() {
     isUserTurn,
     status: draftState?.status,
     timeRemaining: draftState?.timeRemaining,
-    availablePlayers: filteredPlayers.length,
-    allPicksArrayLength: draftState?.allPicks?.length,
+    availablePlayers: Array.isArray(filteredPlayers) ? filteredPlayers.length : 0,
+    allPicksArrayLength: (draftState?.allPicks && Array.isArray(draftState.allPicks)) ? draftState.allPicks.length : 0,
     serverHas23Picks: "should be 23 from server"
   });
 
@@ -1303,7 +1304,8 @@ export default function MockDraftPage() {
               )}
 
               <div className="space-y-3 max-h-96 overflow-y-auto">
-                {filteredPlayers.map(player => {
+                {Array.isArray(filteredPlayers) && filteredPlayers.map(player => {
+                  if (!player) return null;
                   // Store in window for access in getPlayerHighlights
                   if (typeof window !== 'undefined') {
                     window.filteredPlayers = filteredPlayers;
