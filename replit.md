@@ -113,7 +113,10 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Fixed text visibility issues with proper white text on dark backgrounds
   - ✅ Enhanced Week 17 matchup selection with better color contrast and visibility
   - ✅ Professional glass card effects throughout the interface
-  - → Modern dark theme with comprehensive strategy analysis now complete
+  - ✅ Educational handcuff system showing actual player names (N.Chubb → Handcuff to J.Mixon)
+  - ✅ Added pulsing highlights and ring animations for handcuff opportunities
+  - ✅ Enhanced strategy badges with gradient backgrounds and educational tooltips
+  - → Modern dark theme with comprehensive educational strategy analysis now complete
 
 - June 18, 2025: Core Draft Functionality
   - ✅ Applied user-provided snake draft formula: `getSnakeTeamIndex(pickNumber, teams = 12)`
