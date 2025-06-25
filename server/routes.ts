@@ -593,5 +593,324 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add draft summary endpoint
+  app.get('/api/draft-summary/:sessionId', async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      const room = await storage.getDraftRoomByCode(sessionId);
+      
+      if (!room) {
+        return res.status(404).json({ error: 'Draft room not found' });
+      }
+
+      const allPicks = room.allPicks || [];
+      const userTeam = room.teams.find((t: any) => t.isUser);
+      
+      if (!userTeam) {
+        return res.status(404).json({ error: 'User team not found' });
+      }
+
+      const userPicks = userTeam.picks || [];
+      const players = await storage.getAllPlayers();
+      
+      // Generate comprehensive summary data
+      const summaryData = await generateComprehensiveDraftSummary(userPicks, allPicks, room.teams, players);
+      
+      res.json(summaryData);
+    } catch (error) {
+      console.error('Error generating draft summary:', error);
+      res.status(500).json({ error: 'Failed to generate draft summary' });
+    }
+  });
+
+  // Helper function to generate comprehensive draft summary
+  async function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[]) {
+    const playerMap = new Map(players.map(p => [p.name, p]));
+    
+    // Calculate grades
+    const gradeData = calculateDraftGrades(userPicks, playerMap);
+    
+    // Find best picks (steals)
+    const bestPicks = findBestPicks(userPicks, playerMap).slice(0, 5);
+    
+    // Find missed opportunities
+    const missedOpportunities = findMissedOpportunities(userPicks, allPicks, playerMap);
+    
+    // Analyze stacks
+    const stackAnalysis = analyzeTeamStacks(userPicks, playerMap);
+    
+    // Calculate roster construction
+    const rosterConstruction = calculateRosterConstruction(userPicks);
+    
+    // Generate improvement areas
+    const improvementAreas = generateImprovementAreas(gradeData, rosterConstruction, stackAnalysis);
+    
+    return {
+      userTeam: userPicks.map((pick, index) => ({
+        playerName: pick.playerName,
+        position: pick.position,
+        team: pick.playerTeam,
+        round: Math.ceil((pick.pick) / 12),
+        pick: pick.pick,
+        adp: playerMap.get(pick.playerName)?.adp || 0
+      })),
+      overallGrade: gradeData.letter,
+      gradeScore: gradeData.score,
+      strategyAdherence: gradeData.strategy,
+      valueGrabbed: gradeData.value,
+      positionBalance: gradeData.balance,
+      missedOpportunities,
+      stackAnalysis,
+      topPicks: bestPicks,
+      questionablePicks: findQuestionablePicks(userPicks, playerMap),
+      selectedStrategies: ['Zero RB', 'Hero RB'], // This should come from draft setup
+      improvementAreas
+    };
+  }
+  
+  function calculateDraftGrades(userPicks: any[], playerMap: Map<string, any>) {
+    let totalValueScore = 0;
+    let validPicks = 0;
+    
+    userPicks.forEach(pick => {
+      const player = playerMap.get(pick.playerName);
+      if (player && player.adp > 0) {
+        const value = (player.adp - pick.pick) / player.adp;
+        totalValueScore += Math.max(-1, Math.min(1, value)); // Clamp between -1 and 1
+        validPicks++;
+      }
+    });
+    
+    const valueScore = validPicks > 0 ? (totalValueScore / validPicks + 1) * 50 : 50; // Convert to 0-100 scale
+    
+    // Strategy adherence (simplified)
+    const strategyScore = calculateStrategyAdherence(userPicks);
+    
+    // Position balance
+    const balanceScore = calculatePositionBalance(userPicks);
+    
+    const overallScore = (valueScore + strategyScore + balanceScore) / 3;
+    
+    return {
+      score: Math.round(overallScore),
+      value: Math.round(valueScore),
+      strategy: Math.round(strategyScore),
+      balance: Math.round(balanceScore),
+      letter: getLetterGrade(overallScore)
+    };
+  }
+  
+  function calculateStrategyAdherence(userPicks: any[]) {
+    const positions = userPicks.map(p => p.position);
+    const rbCount = positions.filter(p => p === 'RB').length;
+    const wrCount = positions.filter(p => p === 'WR').length;
+    
+    // Simple strategy scoring based on draft patterns
+    if (rbCount <= 2) return 85; // Zero RB strategy
+    if (rbCount >= 4) return 80; // RB heavy
+    return 75; // Balanced
+  }
+  
+  function calculatePositionBalance(userPicks: any[]) {
+    const positions = userPicks.reduce((acc: any, pick) => {
+      acc[pick.position] = (acc[pick.position] || 0) + 1;
+      return acc;
+    }, {});
+    
+    const ideal = { QB: 2, RB: 6, WR: 8, TE: 2, K: 1, DST: 1 };
+    let deviationSum = 0;
+    
+    Object.keys(ideal).forEach(pos => {
+      const actual = positions[pos] || 0;
+      const deviation = Math.abs(actual - ideal[pos]) / ideal[pos];
+      deviationSum += deviation;
+    });
+    
+    return Math.max(0, 100 - (deviationSum * 10));
+  }
+  
+  function findBestPicks(userPicks: any[], playerMap: Map<string, any>) {
+    return userPicks
+      .map(pick => {
+        const player = playerMap.get(pick.playerName);
+        if (!player || !player.adp) return null;
+        
+        const value = player.adp - pick.pick;
+        return {
+          playerName: pick.playerName,
+          position: pick.position,
+          team: pick.playerTeam,
+          round: Math.ceil(pick.pick / 12),
+          pick: pick.pick,
+          adp: player.adp,
+          value: value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1)
+        };
+      })
+      .filter(pick => pick && parseFloat(pick.value) > 5)
+      .sort((a, b) => parseFloat(b.value) - parseFloat(a.value));
+  }
+  
+  function findQuestionablePicks(userPicks: any[], playerMap: Map<string, any>) {
+    return userPicks
+      .map(pick => {
+        const player = playerMap.get(pick.playerName);
+        if (!player || !player.adp) return null;
+        
+        const value = player.adp - pick.pick;
+        if (value < -10) {
+          return {
+            playerName: pick.playerName,
+            position: pick.position,
+            team: pick.playerTeam,
+            round: Math.ceil(pick.pick / 12),
+            pick: pick.pick,
+            adp: player.adp,
+            reason: `Reached ${Math.abs(value).toFixed(1)} picks early`
+          };
+        }
+        return null;
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+  }
+  
+  function findMissedOpportunities(userPicks: any[], allPicks: any[], playerMap: Map<string, any>) {
+    const missed: any[] = [];
+    
+    userPicks.forEach(userPick => {
+      const pickRange = allPicks.filter((p: any) => 
+        Math.abs(p.pick - userPick.pick) <= 3 && 
+        p.team !== userPick.team
+      );
+      
+      const betterOptions = pickRange
+        .map((pick: any) => {
+          const player = playerMap.get(pick.playerName);
+          if (!player) return null;
+          
+          const userPlayer = playerMap.get(userPick.playerName);
+          if (!userPlayer) return null;
+          
+          const pickValue = player.adp - pick.pick;
+          const userValue = userPlayer.adp - userPick.pick;
+          
+          if (pickValue > userValue + 5) {
+            return {
+              playerName: pick.playerName,
+              position: pick.position,
+              team: pick.playerTeam,
+              round: Math.ceil(pick.pick / 12),
+              pick: pick.pick,
+              adp: player.adp
+            };
+          }
+          return null;
+        })
+        .filter(Boolean);
+      
+      if (betterOptions.length > 0) {
+        missed.push({
+          round: Math.ceil(userPick.pick / 12),
+          userPick: {
+            playerName: userPick.playerName,
+            position: userPick.position,
+            team: userPick.playerTeam,
+            round: Math.ceil(userPick.pick / 12),
+            pick: userPick.pick,
+            adp: playerMap.get(userPick.playerName)?.adp || 0
+          },
+          betterOptions: betterOptions.slice(0, 2),
+          reasoning: `Better value available within ${Math.abs(betterOptions[0].pick - userPick.pick)} picks`
+        });
+      }
+    });
+    
+    return missed.slice(0, 5);
+  }
+  
+  function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>) {
+    const teamGroups: { [key: string]: any[] } = {};
+    
+    userPicks.forEach(pick => {
+      const player = playerMap.get(pick.playerName);
+      if (player && player.nflTeam) {
+        if (!teamGroups[player.nflTeam]) {
+          teamGroups[player.nflTeam] = [];
+        }
+        teamGroups[player.nflTeam].push({
+          playerName: pick.playerName,
+          position: pick.position,
+          team: pick.playerTeam,
+          round: Math.ceil(pick.pick / 12),
+          pick: pick.pick,
+          adp: player.adp,
+          nflTeam: player.nflTeam
+        });
+      }
+    });
+    
+    const stacks: any[] = [];
+    
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      if (players.length >= 2) {
+        const qb = players.find(p => p.position === 'QB');
+        const passers = players.filter(p => ['WR', 'TE'].includes(p.position));
+        
+        if (qb && passers.length >= 1) {
+          stacks.push({
+            type: passers.length >= 2 ? 'Super Stack' : 'Team Stack',
+            players: [qb, ...passers],
+            strength: passers.length >= 2 ? 'Elite' : 'Strong',
+            description: `${team} ${qb.playerName} + ${passers.map(p => p.playerName).join(', ')}`,
+            nflTeam: team
+          });
+        } else if (players.length >= 2) {
+          stacks.push({
+            type: 'Bring Back',
+            players: players,
+            strength: 'Decent',
+            description: `${team} stack: ${players.map(p => p.playerName).join(', ')}`,
+            nflTeam: team
+          });
+        }
+      }
+    });
+    
+    return stacks;
+  }
+  
+  function calculateRosterConstruction(userPicks: any[]) {
+    return userPicks.reduce((acc: any, pick) => {
+      acc[pick.position] = (acc[pick.position] || 0) + 1;
+      return acc;
+    }, {});
+  }
+  
+  function generateImprovementAreas(gradeData: any, rosterConstruction: any, stackAnalysis: any[]) {
+    const areas: string[] = [];
+    
+    if (gradeData.value < 70) {
+      areas.push('Focus on better value picks - several players were drafted above their ADP');
+    }
+    
+    if (gradeData.balance < 70) {
+      areas.push('Improve positional balance - consider roster construction guidelines');
+    }
+    
+    if (stackAnalysis.length === 0) {
+      areas.push('Consider building team stacks for ceiling potential');
+    }
+    
+    if ((rosterConstruction.RB || 0) < 4) {
+      areas.push('Draft more RB depth for bye weeks and injury protection');
+    }
+    
+    if ((rosterConstruction.WR || 0) < 6) {
+      areas.push('Add more WR depth for flexibility and matchup plays');
+    }
+    
+    return areas.slice(0, 5);
+  }
+
   return httpServer;
 }
