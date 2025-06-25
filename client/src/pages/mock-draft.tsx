@@ -4,7 +4,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Download, Settings } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Download, Settings, Award, TrendingDown, Users, BarChart3 } from "lucide-react";
 import ResumeSection from "@/components/ResumeSection";
 import type { Player } from "@shared/schema";
 
@@ -86,6 +88,7 @@ export default function MockDraftPage() {
     enabledTeamStacks: [],
     enabledW17Matchups: []
   });
+  const [showSummary, setShowSummary] = useState(false);
 
   console.log('📊 MockDraft render - draftState exists:', !!draftState);
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
@@ -438,7 +441,7 @@ export default function MockDraftPage() {
   }
 
   function analyzeStacks(picks: any[]): any[] {
-    const stacks = [];
+    const stacks: any[] = [];
     const teams = picks.reduce((acc: any, pick) => {
       if (!acc[pick.team]) acc[pick.team] = [];
       acc[pick.team].push(pick);
@@ -1551,6 +1554,205 @@ export default function MockDraftPage() {
           </div>
         </div>
       </div>
+
+      {/* Draft Summary Dialog */}
+      <Dialog open={showSummary} onOpenChange={setShowSummary}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto glass-card">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-white">
+              <BarChart3 className="h-5 w-5" />
+              Draft Summary & Analysis
+            </DialogTitle>
+          </DialogHeader>
+          
+          {(() => {
+            const summary = generateDraftSummary();
+            if (!summary) return <div>No draft data available</div>;
+            
+            return (
+              <div className="space-y-6">
+                {/* Overall Grade */}
+                <div className="flex items-center justify-between p-4 bg-background/50 rounded-lg">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white mb-1">Overall Draft Grade</h3>
+                    <div className="flex items-center gap-4">
+                      <div className={`text-3xl font-bold ${getGradeColor(summary.overallGrade)}`}>
+                        {summary.overallGrade}
+                      </div>
+                      <div className="text-sm text-gray-300">
+                        Score: {summary.gradeScore}/100
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-lg font-semibold text-primary">{summary.strategyAdherence}%</div>
+                      <div className="text-xs text-gray-400">Strategy</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-semibold text-primary">{summary.valueGrabbed}%</div>
+                      <div className="text-xs text-gray-400">Value</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-semibold text-primary">{summary.positionBalance}%</div>
+                      <div className="text-xs text-gray-400">Balance</div>
+                    </div>
+                  </div>
+                </div>
+
+                <Tabs defaultValue="overview" className="space-y-4">
+                  <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="overview">Overview</TabsTrigger>
+                    <TabsTrigger value="missed">Missed Ops</TabsTrigger>
+                    <TabsTrigger value="stacks">Stacks</TabsTrigger>
+                    <TabsTrigger value="team">My Team</TabsTrigger>
+                  </TabsList>
+
+                  <TabsContent value="overview" className="space-y-4">
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {/* Best Picks */}
+                      <div className="space-y-3">
+                        <h4 className="flex items-center gap-2 font-medium text-white">
+                          <Award className="h-4 w-4 text-green-500" />
+                          Best Picks
+                        </h4>
+                        {summary.topPicks.map((pick: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                            <div>
+                              <div className="font-medium text-white">{pick.playerName}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                            </div>
+                            <div className="text-sm text-green-400">
+                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Questionable Picks */}
+                      <div className="space-y-3">
+                        <h4 className="flex items-center gap-2 font-medium text-white">
+                          <TrendingDown className="h-4 w-4 text-orange-500" />
+                          Areas for Improvement
+                        </h4>
+                        {summary.questionablePicks.map((pick: any, index: number) => (
+                          <div key={index} className="flex items-center justify-between p-3 bg-orange-500/10 rounded-lg border border-orange-500/20">
+                            <div>
+                              <div className="font-medium text-white">{pick.playerName}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                            </div>
+                            <div className="text-sm text-orange-400">
+                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Selected Strategies */}
+                    {summary.selectedStrategies.length > 0 && (
+                      <div>
+                        <h4 className="font-medium text-white mb-2">Selected Strategies</h4>
+                        <div className="flex flex-wrap gap-2">
+                          {summary.selectedStrategies.map((strategy: string, index: number) => (
+                            <Badge key={index} variant="secondary" className="bg-primary/20 text-white">
+                              {strategy}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="missed" className="space-y-4">
+                    <div>
+                      <h4 className="font-medium text-white mb-3">Missed Opportunities</h4>
+                      <div className="space-y-4">
+                        {summary.missedOpportunities.map((opportunity: any, index: number) => (
+                          <div key={index} className="border border-border/30 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-2">
+                              <h5 className="font-medium text-white">Round {opportunity.round}</h5>
+                              <Badge variant="outline" className="text-orange-400 border-orange-400">
+                                Opportunity
+                              </Badge>
+                            </div>
+                            <div className="text-center">
+                              <div className="text-xs text-gray-400 mb-1">Your Pick</div>
+                              <div className="font-medium text-white">{opportunity.userPick.playerName}</div>
+                              <div className="text-sm text-gray-300">{opportunity.userPick.position}</div>
+                            </div>
+                            <p className="text-sm text-gray-300 mt-2">{opportunity.reasoning}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="stacks" className="space-y-4">
+                    <div>
+                      <h4 className="flex items-center gap-2 font-medium text-white mb-3">
+                        <Users className="h-4 w-4" />
+                        Stack Analysis
+                      </h4>
+                      <div className="space-y-4">
+                        {summary.stackAnalysis.map((stack: any, index: number) => (
+                          <div key={index} className="border border-border/30 rounded-lg p-4">
+                            <div className="flex items-center justify-between mb-3">
+                              <h5 className="font-medium text-white">{stack.type}</h5>
+                              <Badge className={`${stack.strength === 'Elite' ? 'bg-green-600' : stack.strength === 'Strong' ? 'bg-blue-600' : 'bg-yellow-600'} text-white`}>
+                                {stack.strength}
+                              </Badge>
+                            </div>
+                            <div className="flex flex-wrap gap-2 mb-3">
+                              {stack.players.map((player: any, idx: number) => (
+                                <Badge key={idx} variant="outline" className="text-white border-gray-600">
+                                  {player.playerName} ({player.position})
+                                </Badge>
+                              ))}
+                            </div>
+                            <p className="text-sm text-gray-300">{stack.description}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="team" className="space-y-4">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-medium text-white">My Draft Selections</h4>
+                      <Button onClick={exportUserTeamOnly} size="sm" className="modern-button">
+                        <Download className="h-4 w-4 mr-2" />
+                        Export CSV
+                      </Button>
+                    </div>
+                    <div className="space-y-2">
+                      {summary.userTeam.map((pick: any, index: number) => (
+                        <div key={index} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
+                          <div className="flex items-center gap-4">
+                            <div className="text-sm font-medium text-gray-400 w-16">
+                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                            </div>
+                            <div>
+                              <div className="font-medium text-white">{pick.playerName}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                            </div>
+                          </div>
+                          {pick.adp && (
+                            <div className="text-sm text-primary">
+                              ADP {pick.adp}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </div>
+            );
+          })()}
+        </DialogContent>
+      </Dialog>
+
       <div className="max-w-7xl mx-auto p-4 space-y-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
         {/* Available Players - Mobile First */}
         <div className="order-1 lg:order-3 lg:col-span-1">
