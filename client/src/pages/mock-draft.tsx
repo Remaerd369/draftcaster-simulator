@@ -92,8 +92,15 @@ export default function MockDraftPage() {
 
   // Scroll to top when component mounts or when returning from draft
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+
+  // Also scroll to top when draft state changes (e.g., when starting a new draft)
+  useEffect(() => {
+    if (draftState) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [draftState?.sessionId]);
 
   console.log('📊 MockDraft render - draftState exists:', !!draftState);
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
