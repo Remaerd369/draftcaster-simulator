@@ -1,0 +1,66 @@
+# == DRAFTCASTER SUMMARY TAB – IMPLEMENT DATA LOGIC ==
+# 1. FILES TO EDIT
+#    - src/analytics/summary.ts
+#    - src/components/SummaryModal.tsx
+#    - src/routes/api/summary.ts   (new)
+
+# 2. BACK-END LOGIC  (src/analytics/summary.ts)
+# ------------------------------------------------
+# Export a single function: `buildDraftSummary(draft, userTeamId, playerDB)`
+# INPUT
+#   draft        – full parsed draft object (picks[], teams[])
+#   userTeamId   – id of the user’s team
+#   playerDB     – map keyed by playerName → { adp, tier, position, nflTeam, wk17Opp }
+# OUTPUT
+#   {
+#     grade: { letter:string, score:number, strategy:number, value:number, balance:number },
+#     bestPicks: Pick[],                 # 5 highest “steal” Δ = player.adp – pick.overall
+#     missedOps: Miss[],                 # up to 5 better players w/in ±3 picks of each userPick
+#     stacks  : StackReport[],           # QB+2WR, QB+WR+TE, game stacks, bring-backs
+#     areasForImprovement: string[],     # bullet sentences
+#     csv: string                        # CSV string of user team only
+#   }
+
+# ALGORITHMS
+# ----------  (implement inside buildDraftSummary)
+# A.  VALUE   = avg( (player.adp - pick.overall) / player.adp ) for user team
+# B.  STRATEGY:
+#       • heroRB / zeroRB / anchorWR etc. already computed in existing analytics → reuse %
+# C.  BALANCE = std-dev of positional shares vs. optimal roster (QB:2, RB:6, WR:8, TE:2)
+# D.  LETTER  = map score to A+…F (>=95 A+, >=90 A, >=85 B+, …)
+# E.  STACKS  = scan user picks → group by nflTeam & wk17Opp to detect:
+#       - “Team Stack”  QB + ≥2 pass-catchers
+#       - “Game Stack”  ≥2 players from each side of same wk17 game
+# F.  MISSED OPS:
+#       For every user pick p:
+#         look at draft.picks where overall ∈ [p.overall-3, p.overall+3] and team≠userTeam
+#         if any candidate has (player.adp - candidate.overall) > (player.adp - p.overall)
+#         push {round, pick: p, better: candidate}
+# G.  CSV:
+#       `"Round,Pick,Overall,Player,Pos,Team\n"` + userPicks.join('\n')
+
+# 3. NEW API ROUTE  (src/routes/api/summary.ts)
+# --------------------------------------------
+# GET /api/summary/:draftId/:teamId
+#   – load draft from storage, call buildDraftSummary, return JSON
+
+# 4. FRONT-END HOOK  (src/components/SummaryModal.tsx)
+# ----------------------------------------------------
+# Replace placeholder text with real data:
+#   • fetch(`/api/summary/${draftId}/${userTeamId}`) on modal open
+#   • set state {grade, bestPicks, missedOps, stacks, areasForImprovement}
+#   • Render:
+#       - Overall Draft Grade  (grade.letter, score)
+#       - 3 KPI chips (grade.strategy, grade.value, grade.balance)
+#       - Tabs:
+#           Overview            – bullet list of areasForImprovement
+#           Missed Ops          – table: Round | Your Pick | Better Pick | ΔADP
+#           Stacks              – list of StackReport with colour badges
+#           My Team             – existing roster table
+#       - “Export CSV” button → download(summary.csv, `${username}_draft.csv`)
+
+# 5. UNIT TESTS  (optional but recommended)
+#    - tests/summary.spec.ts  -> verify grade calculation & missedOps length ≤5
+
+# 6. DONE
+# The modal will now self-populate with real analytics on first render.
