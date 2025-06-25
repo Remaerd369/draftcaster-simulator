@@ -1,8 +1,8 @@
-# Mock Draft Simulator Pro
+# DraftCaster Simulator
 
 ## Overview
 
-This is a full-stack React and Express application that simulates fantasy football mock drafts. The application allows users to participate in real-time draft rooms, select draft strategies, track player picks, and analyze their draft performance with automated grading.
+This is a full-stack React and Express application that simulates fantasy football mock drafts with advanced strategy guidance and performance analysis. The application allows users to participate in real-time draft rooms, select draft strategies, track player picks, and analyze their draft performance with automated grading.
 
 ## System Architecture
 

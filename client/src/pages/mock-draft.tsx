@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -89,6 +89,11 @@ export default function MockDraftPage() {
     enabledW17Matchups: []
   });
   const [showSummary, setShowSummary] = useState(false);
+
+  // Scroll to top when component mounts or when returning from draft
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   console.log('📊 MockDraft render - draftState exists:', !!draftState);
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
@@ -1516,12 +1521,12 @@ export default function MockDraftPage() {
 
   // --- Draft Room ---
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" id="top">
       {/* Header */}
       <div className="glass-card border-b border-border/30 p-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold gradient-text">Mock Draft Simulator Pro</h1>
+            <h1 className="text-xl font-bold gradient-text">DraftCaster Simulator</h1>
             <p className="text-sm text-muted-foreground">
               Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
             </p>
