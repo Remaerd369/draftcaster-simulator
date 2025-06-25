@@ -292,6 +292,238 @@ export default function MockDraftPage() {
     }
   }
 
+  // Draft Summary Analysis
+  function generateDraftSummary() {
+    if (!draftState) return null;
+
+    const userTeam = draftState.teams[draftState.userTeamIndex];
+    const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
+    const selectedStrategies = draftState.setupOptions?.enabledStrategies || [];
+
+    // Calculate grade components
+    const strategyAdherence = calculateStrategyAdherence(userPicks, selectedStrategies);
+    const valueGrabbed = calculateValueGrabbed(userPicks);
+    const positionBalance = calculatePositionBalance(userPicks);
+    const overallScore = Math.round((strategyAdherence + valueGrabbed + positionBalance) / 3);
+    
+    const overallGrade = getLetterGrade(overallScore);
+
+    // Find best and questionable picks
+    const topPicks = findTopPicks(userPicks);
+    const questionablePicks = findQuestionablePicks(userPicks);
+
+    // Find missed opportunities
+    const missedOpportunities = findMissedOpportunities(userPicks);
+
+    // Analyze stacks
+    const stackAnalysis = analyzeStacks(userPicks);
+
+    return {
+      userTeam: userPicks,
+      overallGrade,
+      gradeScore: overallScore,
+      strategyAdherence,
+      valueGrabbed,
+      positionBalance,
+      topPicks,
+      questionablePicks,
+      missedOpportunities,
+      stackAnalysis,
+      selectedStrategies: selectedStrategies.map(id => getStrategyName(id))
+    };
+  }
+
+  function calculateStrategyAdherence(picks: any[], strategies: string[]): number {
+    if (strategies.length === 0) return 100;
+    
+    let adherenceScore = 0;
+    let totalChecks = 0;
+
+    strategies.forEach(strategy => {
+      const rbCount = picks.filter(p => p.position === 'RB').length;
+      const wrCount = picks.filter(p => p.position === 'WR').length;
+      const qbPicks = picks.filter(p => p.position === 'QB');
+      const currentRound = Math.max(...picks.map(p => Math.ceil(p.pick / 12)));
+
+      switch (strategy) {
+        case 'zero-rb':
+          totalChecks++;
+          const earlyRBs = picks.filter(p => p.position === 'RB' && Math.ceil(p.pick / 12) <= 5).length;
+          adherenceScore += earlyRBs === 0 ? 100 : Math.max(0, 100 - (earlyRBs * 25));
+          break;
+        case 'hero-rb':
+          totalChecks++;
+          adherenceScore += rbCount === 1 && wrCount >= 3 ? 100 : 70;
+          break;
+        case 'late-qb':
+          totalChecks++;
+          const earlyQBs = qbPicks.filter(p => Math.ceil(p.pick / 12) <= 8).length;
+          adherenceScore += earlyQBs === 0 ? 100 : 60;
+          break;
+      }
+    });
+
+    return totalChecks > 0 ? Math.round(adherenceScore / totalChecks) : 100;
+  }
+
+  function calculateValueGrabbed(picks: any[]): number {
+    let valueScore = 0;
+    picks.forEach(pick => {
+      const adpValue = pick.adp || 0;
+      const pickValue = pick.pick;
+      if (adpValue > pickValue) {
+        valueScore += Math.min(20, adpValue - pickValue);
+      }
+    });
+    return Math.min(100, Math.max(0, 70 + (valueScore / picks.length)));
+  }
+
+  function calculatePositionBalance(picks: any[]): number {
+    const positions = picks.reduce((acc: any, pick) => {
+      acc[pick.position] = (acc[pick.position] || 0) + 1;
+      return acc;
+    }, {});
+
+    const qb = positions.QB || 0;
+    const rb = positions.RB || 0;
+    const wr = positions.WR || 0;
+    const te = positions.TE || 0;
+
+    // Ideal ranges: QB 1-2, RB 4-6, WR 5-7, TE 1-2
+    let balance = 100;
+    if (qb < 1 || qb > 2) balance -= 15;
+    if (rb < 3 || rb > 7) balance -= 10;
+    if (wr < 4 || wr > 8) balance -= 10;
+    if (te < 1 || te > 3) balance -= 10;
+
+    return Math.max(0, balance);
+  }
+
+  function getLetterGrade(score: number): string {
+    if (score >= 95) return 'A+';
+    if (score >= 90) return 'A';
+    if (score >= 85) return 'A-';
+    if (score >= 80) return 'B+';
+    if (score >= 75) return 'B';
+    if (score >= 70) return 'B-';
+    if (score >= 65) return 'C+';
+    if (score >= 60) return 'C';
+    return 'D';
+  }
+
+  function findTopPicks(picks: any[]): any[] {
+    return picks
+      .filter(pick => pick.adp && pick.adp > pick.pick + 10)
+      .sort((a, b) => (b.adp - b.pick) - (a.adp - a.pick))
+      .slice(0, 3);
+  }
+
+  function findQuestionablePicks(picks: any[]): any[] {
+    return picks
+      .filter(pick => pick.adp && pick.pick > pick.adp + 15)
+      .sort((a, b) => (a.pick - a.adp) - (b.pick - b.adp))
+      .slice(0, 3);
+  }
+
+  function findMissedOpportunities(picks: any[]): any[] {
+    // Simplified - would need full draft data for proper analysis
+    return picks
+      .filter((pick, index) => index < 5 && pick.adp && pick.pick > pick.adp + 10)
+      .map(pick => ({
+        round: Math.ceil(pick.pick / 12),
+        userPick: pick,
+        reasoning: `Better value available at ${pick.position} position`,
+        betterOptions: [] // Would need full player pool data
+      }));
+  }
+
+  function analyzeStacks(picks: any[]): any[] {
+    const stacks = [];
+    const teams = picks.reduce((acc: any, pick) => {
+      if (!acc[pick.team]) acc[pick.team] = [];
+      acc[pick.team].push(pick);
+      return acc;
+    }, {});
+
+    Object.entries(teams).forEach(([team, players]: [string, any]) => {
+      if (players.length >= 2) {
+        const hasQB = players.some((p: any) => p.position === 'QB');
+        const hasWR = players.some((p: any) => p.position === 'WR');
+        
+        if (hasQB && hasWR) {
+          stacks.push({
+            type: `${team} QB+WR Stack`,
+            players,
+            strength: players.length >= 3 ? 'Elite' : 'Strong',
+            description: `${players.length} players from ${team} create upside correlation`
+          });
+        } else {
+          stacks.push({
+            type: `${team} Team Stack`,
+            players,
+            strength: 'Decent',
+            description: `${players.length} players from same team`
+          });
+        }
+      }
+    });
+
+    return stacks;
+  }
+
+  function getStrategyName(id: string): string {
+    const names: any = {
+      'zero-rb': '🚫 Zero RB',
+      'hero-rb': '🦸 Hero RB',
+      'double-hero-rb': '👯 Double Hero RB',
+      'robust-rb': '💪 Robust RB',
+      'wr-avalanche': '🌊 WR Avalanche',
+      '4wr-early': '⚡ 4WR Early',
+      'late-qb': '⏰ Late QB',
+      'hyperfragile': '🔺 Hyperfragile'
+    };
+    return names[id] || id;
+  }
+
+  function exportUserTeamOnly() {
+    if (!draftState) return;
+    
+    const userTeam = draftState.teams[draftState.userTeamIndex];
+    const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
+    
+    const headers = ['Round', 'Pick', 'Player', 'Position', 'Team', 'ADP'];
+    const csvData = userPicks.map((pick: any) => [
+      Math.ceil(pick.pick / 12),
+      pick.pick,
+      pick.playerName,
+      pick.position,
+      pick.team,
+      pick.adp || 'N/A'
+    ]);
+
+    const csvContent = [headers, ...csvData]
+      .map(row => row.join(','))
+      .join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `my-draft-team-${draftState.sessionId}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
+
+  function getGradeColor(grade: string) {
+    switch (grade) {
+      case 'A+': case 'A': return 'text-green-500';
+      case 'A-': case 'B+': return 'text-lime-500';
+      case 'B': case 'B-': return 'text-yellow-500';
+      case 'C+': case 'C': return 'text-orange-500';
+      default: return 'text-red-500';
+    }
+  }
+
   async function handleSaveAndExit() {
     if (!draftState?.sessionId) return;
     
@@ -1307,6 +1539,14 @@ export default function MockDraftPage() {
 
             <Button className="modern-button" size="sm" onClick={handleExport}>
               Export CSV
+            </Button>
+            <Button 
+              className="modern-button secondary" 
+              size="sm" 
+              onClick={() => setShowSummary(true)}
+              disabled={!draftState || totalPicks < 5}
+            >
+              Draft Summary
             </Button>
           </div>
         </div>
