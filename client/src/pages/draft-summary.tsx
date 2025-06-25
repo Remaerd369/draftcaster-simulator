@@ -232,49 +232,57 @@ export default function DraftSummaryPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {summaryData.topPicks.map((pick, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
-                        <div>
-                          <div className="font-medium text-white">{pick.playerName}</div>
-                          <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                    {summaryData.topPicks && summaryData.topPicks.length > 0 ? (
+                      summaryData.topPicks.map((pick, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                          <div>
+                            <div className="font-medium text-white">{pick.playerName}</div>
+                            <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                          </div>
+                          <div className="text-sm text-green-400">
+                            R{pick.round}.{pick.pick % 12 || 12}
+                          </div>
                         </div>
-                        <div className="text-sm text-green-400">
-                          R{pick.round}.{pick.pick % 12 || 12}
-                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-4">
+                        <p className="text-gray-300 text-sm">No standout value picks identified</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Questionable Picks */}
+              {/* Areas for Improvement */}
               <Card className="glass-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
-                    <TrendingDown className="h-5 w-5 text-orange-500" />
+                    <TrendingUp className="h-5 w-5 text-orange-500" />
                     Areas for Improvement
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
-                    {summaryData.questionablePicks.map((pick, index) => (
-                      <div key={index} className="flex items-center justify-between p-3 bg-orange-500/10 rounded-lg border border-orange-500/20">
-                        <div>
-                          <div className="font-medium text-white">{pick.playerName}</div>
-                          <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                    {summaryData.improvementAreas && summaryData.improvementAreas.length > 0 ? (
+                      summaryData.improvementAreas.map((area, index) => (
+                        <div key={index} className="flex items-start gap-3 p-3 bg-muted/20 rounded-lg">
+                          <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
+                          <p className="text-sm text-gray-300">{area}</p>
                         </div>
-                        <div className="text-sm text-orange-400">
-                          R{pick.round}.{pick.pick % 12 || 12}
-                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-4">
+                        <Award className="h-8 w-8 text-green-500 mx-auto mb-2" />
+                        <p className="text-green-400 text-sm">Excellent draft! No major areas for improvement.</p>
                       </div>
-                    ))}
+                    )}
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             {/* Selected Strategies */}
-            {summaryData.selectedStrategies.length > 0 && (
+            {summaryData.selectedStrategies && summaryData.selectedStrategies.length > 0 && (
               <Card className="glass-card">
                 <CardHeader>
                   <CardTitle className="text-white">Selected Draft Strategies</CardTitle>
@@ -302,52 +310,60 @@ export default function DraftSummaryPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  {summaryData.missedOpportunities.map((opportunity, index) => (
-                    <div key={index} className="border border-border/30 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-medium text-white">Round {opportunity.round}</h4>
-                        <Badge variant="outline" className="text-orange-400 border-orange-400">
-                          Opportunity
-                        </Badge>
-                      </div>
-                      
-                      <div className="grid gap-4 md:grid-cols-3">
-                        {opportunity.beforePick && (
-                          <div className="text-center">
-                            <div className="text-xs text-gray-400 mb-1">Pick Before</div>
-                            <div className="font-medium text-white">{opportunity.beforePick.playerName}</div>
-                            <div className="text-sm text-gray-300">{opportunity.beforePick.position}</div>
-                          </div>
-                        )}
-                        
-                        <div className="text-center border-l border-r border-border/30 px-4">
-                          <div className="text-xs text-gray-400 mb-1">Your Pick</div>
-                          <div className="font-medium text-white">{opportunity.userPick.playerName}</div>
-                          <div className="text-sm text-gray-300">{opportunity.userPick.position}</div>
+                  {summaryData.missedOpportunities && summaryData.missedOpportunities.length > 0 ? (
+                    summaryData.missedOpportunities.map((opportunity, index) => (
+                      <div key={index} className="border border-border/30 rounded-lg p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-white">Round {opportunity.round}</h4>
+                          <Badge variant="outline" className="text-orange-400 border-orange-400">
+                            Opportunity
+                          </Badge>
                         </div>
                         
-                        {opportunity.afterPick && (
-                          <div className="text-center">
-                            <div className="text-xs text-gray-400 mb-1">Pick After</div>
-                            <div className="font-medium text-white">{opportunity.afterPick.playerName}</div>
-                            <div className="text-sm text-gray-300">{opportunity.afterPick.position}</div>
+                        <div className="grid gap-4 md:grid-cols-3">
+                          {opportunity.beforePick && (
+                            <div className="text-center">
+                              <div className="text-xs text-gray-400 mb-1">Pick Before</div>
+                              <div className="font-medium text-white">{opportunity.beforePick.playerName}</div>
+                              <div className="text-sm text-gray-300">{opportunity.beforePick.position}</div>
+                            </div>
+                          )}
+                          
+                          <div className="text-center border-l border-r border-border/30 px-4">
+                            <div className="text-xs text-gray-400 mb-1">Your Pick</div>
+                            <div className="font-medium text-white">{opportunity.userPick.playerName}</div>
+                            <div className="text-sm text-gray-300">{opportunity.userPick.position}</div>
                           </div>
-                        )}
-                      </div>
-                      
-                      <div className="mt-4">
-                        <div className="text-sm text-gray-400 mb-2">Better Options Available:</div>
-                        <div className="flex flex-wrap gap-2">
-                          {opportunity.betterOptions.slice(0, 3).map((option, idx) => (
-                            <Badge key={idx} variant="secondary" className="bg-green-600/20 text-green-400">
-                              {option.playerName} ({option.position})
-                            </Badge>
-                          ))}
+                          
+                          {opportunity.afterPick && (
+                            <div className="text-center">
+                              <div className="text-xs text-gray-400 mb-1">Pick After</div>
+                              <div className="font-medium text-white">{opportunity.afterPick.playerName}</div>
+                              <div className="text-sm text-gray-300">{opportunity.afterPick.position}</div>
+                            </div>
+                          )}
                         </div>
-                        <p className="text-sm text-gray-300 mt-2">{opportunity.reasoning}</p>
+                        
+                        <div className="mt-4">
+                          <div className="text-sm text-gray-400 mb-2">Better Options Available:</div>
+                          <div className="flex flex-wrap gap-2">
+                            {opportunity.betterOptions.slice(0, 3).map((option, idx) => (
+                              <Badge key={idx} variant="secondary" className="bg-green-600/20 text-green-400">
+                                {option.playerName} ({option.position})
+                              </Badge>
+                            ))}
+                          </div>
+                          <p className="text-sm text-gray-300 mt-2">{opportunity.reasoning}</p>
+                        </div>
                       </div>
+                    ))
+                  ) : (
+                    <div className="text-center py-8">
+                      <Award className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium mb-2 text-white">No Major Missed Opportunities!</h3>
+                      <p className="text-gray-300">You made solid picks throughout your draft.</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -366,26 +382,65 @@ export default function DraftSummaryPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {summaryData.stackAnalysis.map((stack, index) => (
-                    <div key={index} className="border border-border/30 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <h4 className="font-medium text-white">{stack.type}</h4>
-                        <Badge className={`${getStackStrengthColor(stack.strength)} text-white`}>
-                          {stack.strength}
-                        </Badge>
-                      </div>
+                  {summaryData.stackAnalysis && summaryData.stackAnalysis.length > 0 ? (
+                    summaryData.stackAnalysis.map((stack, index) => {
+                      // Team colors for NFL teams
+                      const teamColors: { [key: string]: string } = {
+                        'BUF': 'bg-blue-600', 'MIA': 'bg-teal-500', 'NE': 'bg-blue-800', 'NYJ': 'bg-green-600',
+                        'BAL': 'bg-purple-600', 'CIN': 'bg-orange-600', 'CLE': 'bg-orange-700', 'PIT': 'bg-yellow-500',
+                        'HOU': 'bg-blue-700', 'IND': 'bg-blue-500', 'JAX': 'bg-teal-600', 'TEN': 'bg-blue-400',
+                        'DEN': 'bg-orange-500', 'KC': 'bg-red-600', 'LV': 'bg-black', 'LAC': 'bg-blue-400',
+                        'DAL': 'bg-blue-700', 'NYG': 'bg-blue-600', 'PHI': 'bg-green-700', 'WAS': 'bg-red-700',
+                        'CHI': 'bg-blue-800', 'DET': 'bg-blue-500', 'GB': 'bg-green-600', 'MIN': 'bg-purple-700',
+                        'ATL': 'bg-red-600', 'CAR': 'bg-blue-600', 'NO': 'bg-yellow-600', 'TB': 'bg-red-700',
+                        'ARI': 'bg-red-700', 'LAR': 'bg-blue-600', 'SF': 'bg-red-600', 'SEA': 'bg-blue-700'
+                      };
                       
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {stack.players.map((player, idx) => (
-                          <Badge key={idx} variant="outline" className="text-white border-gray-600">
-                            {player.playerName} ({player.position})
-                          </Badge>
-                        ))}
-                      </div>
+                      const nflTeam = stack.nflTeam || 'NFL';
+                      const teamColor = teamColors[nflTeam] || 'bg-gray-600';
                       
-                      <p className="text-sm text-gray-300">{stack.description}</p>
+                      return (
+                        <div key={index} className="border border-border/30 rounded-lg p-4">
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              <div className={`w-4 h-4 rounded-full ${teamColor}`}></div>
+                              <h4 className="font-medium text-white">{nflTeam} {stack.type}</h4>
+                            </div>
+                            <Badge className={`${getStackStrengthColor(stack.strength)} text-white`}>
+                              {stack.strength}
+                            </Badge>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-2 mb-3">
+                            {stack.players.map((player, idx) => (
+                              <div key={idx} className="flex items-center gap-2 p-2 bg-background/20 rounded">
+                                <Badge 
+                                  variant="outline" 
+                                  className={`text-xs ${
+                                    player.position === 'QB' ? 'border-red-500 text-red-400' :
+                                    player.position === 'RB' ? 'border-green-500 text-green-400' :
+                                    player.position === 'WR' ? 'border-yellow-500 text-yellow-400' :
+                                    'border-blue-500 text-blue-400'
+                                  }`}
+                                >
+                                  {player.position}
+                                </Badge>
+                                <span className="text-sm text-white">{player.playerName}</span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <p className="text-sm text-gray-300">{stack.description}</p>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center py-8">
+                      <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                      <h3 className="text-lg font-medium mb-2 text-white">No Team Stacks Detected</h3>
+                      <p className="text-gray-300">Consider building QB + pass-catcher stacks for ceiling potential.</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </CardContent>
             </Card>
