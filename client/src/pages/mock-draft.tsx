@@ -1771,17 +1771,21 @@ export default function MockDraftPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="flex-1 bg-background/50 border-border text-white placeholder:text-gray-400"
                 />
-                <select
-                  value={selectedPosition}
-                  onChange={(e) => setSelectedPosition(e.target.value)}
-                  className="px-3 py-2 bg-background/50 border border-border rounded-md text-white text-sm"
-                >
+                <div className="flex gap-1">
                   {POSITIONS.map((pos) => (
-                    <option key={pos} value={pos} className="bg-background text-white">
+                    <button
+                      key={pos}
+                      onClick={() => setSelectedPosition(pos)}
+                      className={`px-3 py-2 text-xs font-medium rounded transition-colors ${
+                        selectedPosition === pos
+                          ? 'bg-primary text-white border border-primary'
+                          : 'bg-gray-700 text-gray-300 hover:bg-gray-600 border border-gray-600'
+                      }`}
+                    >
                       {pos}
-                    </option>
+                    </button>
                   ))}
-                </select>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="max-h-[400px] lg:max-h-[600px] overflow-y-auto">
