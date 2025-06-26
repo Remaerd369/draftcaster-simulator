@@ -702,6 +702,15 @@ export default function MockDraftPage() {
           description = `${team} mini stack - Light correlation play`;
         }
         
+        console.log(`✅ Creating ${team} stack:`, {
+          type: stackType,
+          strength,
+          playerCount: players.length,
+          qbs: qbs.length,
+          rbs: rbs.length,
+          passCatchers
+        });
+        
         stacks.push({
           type: stackType,
           players: players,
@@ -710,6 +719,14 @@ export default function MockDraftPage() {
           nflTeam: team
         });
       }
+    });
+
+    console.log('📊 Frontend Stack Analysis Complete:', {
+      totalStacks: stacks.length,
+      week17Count: stacks.filter(s => s.type === 'Week 17 Matchup').length,
+      teamStackCount: stacks.filter(s => s.type !== 'Week 17 Matchup').length,
+      week17Teams: stacks.filter(s => s.type === 'Week 17 Matchup').map(s => s.nflTeam),
+      teamStackTeams: stacks.filter(s => s.type !== 'Week 17 Matchup').map(s => s.nflTeam)
     });
 
     return stacks;
