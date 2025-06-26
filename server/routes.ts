@@ -370,14 +370,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get completed drafts with grades and export data
   app.get("/api/drafts/completed", async (req, res) => {
     try {
-      // Get all draft rooms with completed status
+      const { userId } = req.query;
+      
+      // Get all draft rooms with completed status and actual picks
       const allRooms = await storage.getAllDraftRooms();
-      const completedRooms = allRooms.filter(room => room.status === 'completed');
+      const completedRooms = allRooms.filter(room => 
+        room.status === 'completed' && 
+        room.totalPicks >= 240 && // Must have all picks completed
+        (!userId || room.userId === userId) // Filter by user if provided
+      );
       
       // Convert to completed draft format with user picks and grades
       const completedDrafts = await Promise.all(completedRooms.map(async room => {
         const userTeam = room.teams?.find(t => t.isUser);
         const userPicks = userTeam?.picks || [];
+        
+        // Only include drafts where user actually made picks
+        if (userPicks.length === 0) return null;
         
         // Get player data for grade calculation
         const players = await storage.getAllPlayers();
@@ -391,7 +400,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           grade: getLetterGrade(gradeData.score),
           completedAt: room.updatedAt || room.createdAt,
           draftPosition: userTeam?.id || 1,
-          totalPicks: 240,
+          totalPicks: userPicks.length,
           userPicks: userPicks.map(pick => {
             const player = players.find(p => p.id === pick.playerId);
             return {
@@ -406,10 +415,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }));
 
-      // Sort by completion date (most recent first) and limit to 5
-      completedDrafts.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+      // Filter out null results and sort by completion date (most recent first)
+      const validDrafts = completedDrafts.filter(Boolean);
+      validDrafts.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
       
-      res.json(completedDrafts.slice(0, 5));
+      res.json(validDrafts.slice(0, 5));
     } catch (error) {
       console.error("Error fetching completed drafts:", error);
       res.status(500).json({ error: "Failed to fetch completed drafts" });
@@ -1042,6 +1052,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     return areas.slice(0, 4);
+  }
+  
+  // Clean up old drafts for a user, keeping only the most recent 25
+  async function cleanupOldDrafts(userId: string) {
+    try {
+      const allRooms = await storage.getAllDraftRooms();
+      const userRooms = allRooms
+        .filter(room => room.userId === userId)
+        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      
+      // Keep only the most recent 25 drafts
+      if (userRooms.length > 25) {
+        const roomsToDelete = userRooms.slice(25);
+        for (const room of roomsToDelete) {
+          // Note: We would need to implement a delete method in storage
+          // For now, we could mark them as deleted or implement cleanup later
+          console.log(`Would delete old draft: ${room.roomCode}`);
+        }
+      }
+    } catch (error) {
+      console.error('Error cleaning up old drafts:', error);
+    }
   }
 
   return httpServer;
