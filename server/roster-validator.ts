@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 interface RosterData {
   [team: string]: {
@@ -16,7 +17,7 @@ function loadRosterData(): RosterData {
   if (rosterData) return rosterData;
   
   try {
-    const rosterPath = path.join(__dirname, 'roster-data.json');
+    const rosterPath = path.join(process.cwd(), 'server', 'roster-data.json');
     const rawData = fs.readFileSync(rosterPath, 'utf8');
     rosterData = JSON.parse(rawData);
     console.log('✅ Loaded authentic NFL roster data for team validation');

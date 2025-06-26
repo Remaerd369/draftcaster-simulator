@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertDraftSchema, insertPlayerSchema, type DraftPick, type DraftTeam } from "@shared/schema";
+import { validateStackCorrelation, validatePlayerTeam } from "./roster-validator";
 import { z } from "zod";
 
 interface WebSocketClient extends WebSocket {
@@ -973,20 +974,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const teamGroups: { [team: string]: any[] } = {};
     
     userPicks.forEach(pick => {
-      // Use playerTeam directly from the pick data (more reliable than looking up in playerMap)
-      const team = pick.playerTeam;
-      if (team) {
-        if (!teamGroups[team]) {
-          teamGroups[team] = [];
+      // Validate team assignment against authentic NFL roster data
+      const validatedTeam = validatePlayerTeam(pick.playerName, pick.playerTeam);
+      
+      if (validatedTeam) {
+        if (!teamGroups[validatedTeam]) {
+          teamGroups[validatedTeam] = [];
         }
         const player = playerMap.get(pick.playerName);
         const adpDelta = player?.adp ? (player.adp - pick.pick) : 0;
         
-        teamGroups[team].push({
+        teamGroups[validatedTeam].push({
           name: pick.playerName,
           position: pick.position,
           round: Math.ceil(pick.pick / 12),
-          team: team,
+          teamAffiliation: validatedTeam,
           pick: pick.pick,
           adp: player?.adp || 0,
           adpDelta: adpDelta
