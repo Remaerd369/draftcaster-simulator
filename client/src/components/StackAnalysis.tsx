@@ -124,11 +124,18 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         badges.push('⚡ WR Heavy: 3+ WRs');
       }
 
-      // Bring-Back logic: Identify the position you're bringing back against opposing defense
-      if (positionCounts.WR >= 1) {
-        badges.push('🔄 Bring-Back: vs WR');
-      } else if (positionCounts.RB >= 1) {
-        badges.push('🔄 Bring-Back: vs RB');
+      // Bring-Back logic: Prioritize by draft position/importance (earliest round = primary target)
+      const sortedPlayers = players.filter(p => p.round).sort((a, b) => (a.round || 99) - (b.round || 99));
+      const primaryPlayer = sortedPlayers[0];
+      
+      if (primaryPlayer) {
+        if (primaryPlayer.position === 'RB') {
+          badges.push('🔄 Bring-Back: vs RB');
+        } else if (primaryPlayer.position === 'WR') {
+          badges.push('🔄 Bring-Back: vs WR');
+        } else if (primaryPlayer.position === 'QB') {
+          badges.push('🔄 Bring-Back: vs QB');
+        }
       }
 
       // Handcuff logic: Only for RBs from the SAME NFL team (not opposing Week 17 teams)

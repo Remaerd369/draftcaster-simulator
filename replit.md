@@ -103,18 +103,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 26, 2025: Enhanced Stack Badges & Display Bug Resolution
+- June 26, 2025: Enhanced Stack Badges & Strategic Logic Refinement
   - ✅ Fixed critical Week 17 matchup display bug where players appeared under wrong team sections
   - ✅ Corrected frontend display logic to use teamAffiliation field from backend instead of hardcoded name matching
-  - ✅ Enhanced stack badge system with specific labels: handcuff, pass stack, skill stack replacing generic terms
-  - ✅ Implemented intelligent handcuff detection based on draft round positioning (starter + backup logic)
-  - ✅ Added comprehensive stack type badges matching Available Players section style
+  - ✅ Enhanced stack badge system with specific strategy labels: Skinny Stack, Team Stack, Bring-Back, Handcuff
+  - ✅ Implemented intelligent bring-back detection based on draft position priority (earliest round = primary target)
+  - ✅ Fixed handcuff logic to only detect same-team RB pairs, not opposing Week 17 matchup teams
+  - ✅ Added comprehensive Week 17 strategy badges: "🎯 Skinny Stack: QB+RB", "🔄 Bring-Back: vs RB", "⚡ Team Stack: 1RB+1WR"
   - ✅ Created modular draftAnalysis.ts file with externalized Week 17 matchups and analysis functions
-  - ✅ Added DEBUG environment variable toggle to reduce console log noise in production
-  - ✅ Implemented proper team separation for ATL vs LAR Week 17 matchups (players correctly grouped by team)
-  - ✅ Enhanced stack analysis with comprehensive documentation of grading assumptions
-  - → Stack display now shows specific meaningful badges like "Handcuff" instead of generic "RB Stack"
-  - → Accurate stack display with players correctly grouped by authentic NFL team assignments
+  - ✅ Enhanced stack analysis with proper strategic context and authentic correlation detection
+  - → Stack badges now show meaningful strategy insights like "Bring-Back: vs RB" based on your Round 1 Bijan Robinson
+  - → Handcuff detection only appears for legitimate same-team RB combinations, not cross-conference matchups
 
 - June 26, 2025: Authentic NFL Roster Data Integration & Week 17 Schedule Correction
   - ✅ Integrated comprehensive 2024-2025 NFL roster JSON with complete team assignments for all 32 teams
