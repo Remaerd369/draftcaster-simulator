@@ -2210,7 +2210,7 @@ export default function MockDraftPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <div className="min-w-[700px] lg:min-w-[900px]">
+                <div className="min-w-[320px] sm:min-w-[600px] lg:min-w-[900px]">
                   {/* Team Headers */}
                   <div className="grid grid-cols-13 gap-1 glass-card p-1">
                     <div className="text-[9px] font-bold text-center text-white h-12 flex items-center justify-center bg-primary/30 border border-primary/50 rounded">

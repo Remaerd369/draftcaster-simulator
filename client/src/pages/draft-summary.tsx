@@ -151,63 +151,65 @@ export default function DraftSummaryPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <div className="glass-card border-b border-border/30 p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="glass-card border-b border-border/30 p-3 sm:p-4">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center gap-3 sm:gap-4">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLocation('/')}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 text-xs sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Draft
+              <span className="hidden sm:inline">Back to Draft</span>
+              <span className="sm:hidden">Back</span>
             </Button>
             <div>
-              <h1 className="text-xl font-bold gradient-text">Draft Summary</h1>
-              <p className="text-sm text-muted-foreground">
+              <h1 className="text-lg sm:text-xl font-bold gradient-text">Draft Summary</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Performance analysis for session {sessionId}
               </p>
             </div>
           </div>
           <Button 
             onClick={exportUserTeam}
-            className="modern-button flex items-center gap-2"
+            className="modern-button flex items-center gap-2 text-xs sm:text-sm"
             size="sm"
           >
             <Download className="h-4 w-4" />
-            Export My Team
+            <span className="hidden sm:inline">Export My Team</span>
+            <span className="sm:hidden">Export</span>
           </Button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-3 sm:p-6">
         {/* Overall Grade Card */}
-        <Card className="glass-card mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+        <Card className="glass-card mb-4 sm:mb-6">
+          <CardContent className="p-3 sm:p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h2 className="text-2xl font-bold text-white mb-2">Overall Draft Grade</h2>
-                <div className="flex items-center gap-4">
-                  <div className={`text-4xl font-bold ${getGradeColor(summaryData.overallGrade)}`}>
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Overall Draft Grade</h2>
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className={`text-3xl sm:text-4xl font-bold ${getGradeColor(summaryData.overallGrade)}`}>
                     {summaryData.overallGrade}
                   </div>
-                  <div className="text-sm text-gray-300">
+                  <div className="text-xs sm:text-sm text-gray-300">
                     Score: {summaryData.gradeScore}/100
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <div className="text-lg font-semibold text-primary">{summaryData.strategyAdherence}%</div>
+              <div className="grid grid-cols-3 gap-1 sm:gap-4 text-center">
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.strategyAdherence)}%</div>
                   <div className="text-xs text-gray-400">Strategy</div>
                 </div>
-                <div>
-                  <div className="text-lg font-semibold text-primary">{summaryData.valueGrabbed}%</div>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.valueGrabbed)}%</div>
                   <div className="text-xs text-gray-400">Value</div>
                 </div>
-                <div>
-                  <div className="text-lg font-semibold text-primary">{summaryData.positionBalance}%</div>
+                <div className="min-w-0">
+                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.positionBalance)}%</div>
                   <div className="text-xs text-gray-400">Balance</div>
                 </div>
               </div>
@@ -215,12 +217,12 @@ export default function DraftSummaryPage() {
           </CardContent>
         </Card>
 
-        <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="missed">Missed Opportunities</TabsTrigger>
-            <TabsTrigger value="stacks">Stack Analysis</TabsTrigger>
-            <TabsTrigger value="team">My Team</TabsTrigger>
+        <Tabs defaultValue="overview" className="space-y-4 sm:space-y-6">
+          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 h-auto">
+            <TabsTrigger value="overview" className="text-xs sm:text-sm p-2 sm:p-3">Overview</TabsTrigger>
+            <TabsTrigger value="missed" className="text-xs sm:text-sm p-2 sm:p-3">Missed Ops</TabsTrigger>
+            <TabsTrigger value="stacks" className="text-xs sm:text-sm p-2 sm:p-3">Stack Analysis</TabsTrigger>
+            <TabsTrigger value="team" className="text-xs sm:text-sm p-2 sm:p-3">My Team</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
