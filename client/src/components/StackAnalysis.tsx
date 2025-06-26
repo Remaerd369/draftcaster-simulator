@@ -211,19 +211,19 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
 
   function renderTeamColumn(teamPlayers: StackPlayer[], teamName: string, isLeft: boolean) {
     return (
-      <div className={`flex-1 ${isLeft ? 'pr-3' : 'pl-3'}`}>
-        <div className={`text-center mb-3 px-3 py-2 rounded-lg font-bold text-sm ${
+      <div className={`flex-1 ${isLeft ? 'sm:pr-3' : 'sm:pl-3'}`}>
+        <div className={`text-center mb-2 sm:mb-3 px-2 sm:px-3 py-1 sm:py-2 rounded-lg font-bold text-xs sm:text-sm ${
           isLeft ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' : 'bg-red-500/20 text-red-300 border border-red-400/30'
         }`}>
           {teamName}
         </div>
-        <div className="space-y-2">
+        <div className="space-y-1 sm:space-y-2">
           {teamPlayers.map((player, playerIndex) => {
             const adpBadge = getADPDeltaBadge(player.adpDelta);
             return (
               <div 
                 key={`${player.name}-${playerIndex}`}
-                className={`relative flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+                className={`relative flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
               >
                 <div className="flex-shrink-0">
                   <Badge variant="outline" className="text-xs font-bold">
@@ -231,14 +231,14 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
                   </Badge>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold truncate">{player.name}</div>
+                  <div className="font-semibold text-sm truncate">{player.name}</div>
                   {player.round && (
                     <div className="text-xs opacity-75">Round {player.round}</div>
                   )}
                 </div>
                 {adpBadge && (
                   <div 
-                    className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
+                    className={`absolute top-1 right-1 px-1 sm:px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
                     title={adpBadge.tooltip}
                   >
                     {adpBadge.text}
@@ -282,7 +282,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       return (
         <div 
           key={`${stack.nflTeam}-${index}`} 
-          className="relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-orange-900/30 via-red-900/20 to-purple-900/30 border-orange-500/50"
+          className="relative overflow-hidden rounded-xl p-3 sm:p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-orange-900/30 via-red-900/20 to-purple-900/30 border-orange-500/50"
         >
           {/* Background Pattern */}
           <div className="absolute inset-0 opacity-5">
@@ -290,19 +290,19 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           </div>
           
           {/* Header Section */}
-          <div className="relative z-10 flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3">
-              <div className="px-4 py-2 rounded-full font-bold text-lg bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg">
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="px-3 sm:px-4 py-1 sm:py-2 rounded-full font-bold text-sm sm:text-lg bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg">
                 {stack.nflTeam}
               </div>
-              <Badge className={`${getStackStrengthColor(stack.strength)} px-3 py-1 text-sm font-semibold`}>
+              <Badge className={`${getStackStrengthColor(stack.strength)} px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold`}>
                 {stack.strength}
               </Badge>
             </div>
             
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-orange-500/20 text-orange-300 border border-orange-400/30">
-              <span className="text-lg">{getStackTypeIcon(stack.type)}</span>
-              {stack.type}
+            <div className="flex items-center gap-2 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-orange-500/20 text-orange-300 border border-orange-400/30 self-start sm:self-auto">
+              <span className="text-sm sm:text-lg">{getStackTypeIcon(stack.type)}</span>
+              <span className="truncate">{stack.type}</span>
             </div>
           </div>
 
@@ -322,9 +322,9 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           )}
 
           {/* Two Column Layout */}
-          <div className="relative z-10 flex gap-4 mb-4">
+          <div className="relative z-10 flex flex-col sm:flex-row gap-3 sm:gap-4 mb-3 sm:mb-4">
             {renderTeamColumn(leftTeamPlayers, team1, true)}
-            <div className="w-px bg-gradient-to-b from-transparent via-orange-400/30 to-transparent"></div>
+            <div className="h-px sm:h-auto sm:w-px bg-gradient-to-r sm:bg-gradient-to-b from-transparent via-orange-400/30 to-transparent"></div>
             {renderTeamColumn(rightTeamPlayers, team2, false)}
           </div>
 
@@ -342,7 +342,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
     return (
       <div 
         key={`${stack.nflTeam}-${index}`} 
-        className="relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-slate-800/50 via-slate-700/30 to-slate-600/20 border-slate-500/30"
+        className="relative overflow-hidden rounded-xl p-3 sm:p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-slate-800/50 via-slate-700/30 to-slate-600/20 border-slate-500/30"
       >
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-5">
@@ -350,19 +350,19 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         </div>
         
         {/* Header Section */}
-        <div className="relative z-10 flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="px-4 py-2 rounded-full font-bold text-lg bg-gradient-to-r from-slate-600 to-slate-700 text-white shadow-lg">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4 gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="px-3 sm:px-4 py-1 sm:py-2 rounded-full font-bold text-sm sm:text-lg bg-gradient-to-r from-slate-600 to-slate-700 text-white shadow-lg">
               {stack.nflTeam}
             </div>
-            <Badge className={`${getStackStrengthColor(stack.strength)} px-3 py-1 text-sm font-semibold`}>
+            <Badge className={`${getStackStrengthColor(stack.strength)} px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold`}>
               {stack.strength}
             </Badge>
           </div>
           
-          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-slate-500/20 text-slate-300 border border-slate-400/30">
-            <span className="text-lg">{getStackTypeIcon(stack.type)}</span>
-            {stack.type}
+          <div className="flex items-center gap-2 px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium bg-slate-500/20 text-slate-300 border border-slate-400/30 self-start sm:self-auto">
+            <span className="text-sm sm:text-lg">{getStackTypeIcon(stack.type)}</span>
+            <span className="truncate">{stack.type}</span>
           </div>
         </div>
 
