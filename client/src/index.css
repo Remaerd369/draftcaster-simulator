@@ -53,6 +53,63 @@
   }
 }
 
+/* Stack Analysis Component Styles */
+.stack-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.stack-card:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Badge Styles for Stack Analysis */
+.badge.team { 
+  background: #4a5568; 
+  color: white;
+}
+
+.badge.rating.elite { 
+  background: #2ecc71; 
+  color: white;
+}
+
+.badge.rating.strong { 
+  background: #3498db; 
+  color: white;
+}
+
+.badge.rating.decent { 
+  background: #f1c40f; 
+  color: black;
+}
+
+.badge.rating.weak { 
+  background: #e74c3c; 
+  color: white;
+}
+
+/* Position-specific chip colors */
+.chip.qb { 
+  background: #3498db !important; 
+  color: white !important;
+}
+
+.chip.rb { 
+  background: #e67e22 !important; 
+  color: white !important;
+}
+
+.chip.wr { 
+  background: #9b59b6 !important; 
+  color: white !important;
+}
+
+.chip.te { 
+  background: #1abc9c !important; 
+  color: white !important;
+}
+
 @layer components {
   /* Custom grid for draft board */
   .grid-cols-13 {
