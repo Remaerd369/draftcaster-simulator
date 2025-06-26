@@ -182,6 +182,8 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         badges.push('Skinny Stack');
       } else if (positionCounts.WR >= 3) {
         badges.push('WR Heavy');
+      } else if (positionCounts.WR === 2) {
+        badges.push('WR Duo');
       }
       
       // Specific RB stack types
