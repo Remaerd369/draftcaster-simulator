@@ -2212,9 +2212,10 @@ export default function MockDraftPage() {
               <div className="overflow-x-auto">
                 <div className="min-w-[320px] sm:min-w-[600px] lg:min-w-[900px]">
                   {/* Team Headers */}
-                  <div className="grid grid-cols-13 gap-1 glass-card p-1">
-                    <div className="text-[9px] font-bold text-center text-white h-12 flex items-center justify-center bg-primary/30 border border-primary/50 rounded">
-                      Round {Math.ceil((totalPicks + 1) / 12)}
+                  <div className="grid grid-cols-13 gap-0.5 sm:gap-1 glass-card p-1">
+                    <div className="text-[8px] sm:text-[9px] font-bold text-center text-white h-10 sm:h-12 flex items-center justify-center bg-primary/30 border border-primary/50 rounded">
+                      <span className="hidden sm:inline">Round {Math.ceil((totalPicks + 1) / 12)}</span>
+                      <span className="sm:hidden">R{Math.ceil((totalPicks + 1) / 12)}</span>
                     </div>
                     {draftState.teams.map((team, index) => {
                       const nextPickNumber = totalPicks + 1; // Next pick number (1-based)
@@ -2224,7 +2225,7 @@ export default function MockDraftPage() {
                       return (
                         <div
                           key={team.id}
-                          className={`text-center p-0.5 text-[8px] font-bold glass-card h-12 flex flex-col justify-center ${
+                          className={`text-center p-0.5 text-[7px] sm:text-[8px] font-bold glass-card h-10 sm:h-12 flex flex-col justify-center ${
                             isUserTeam 
                               ? 'border-primary bg-primary/20 text-primary' 
                               : isCurrentTeam
@@ -2232,16 +2233,18 @@ export default function MockDraftPage() {
                               : 'border-border/30 text-foreground'
                           }`}
                         >
-                          <div className="truncate text-[7px] leading-tight">{team.name}</div>
-                          <div className="text-[6px] leading-tight">
-                            {isCurrentTeam && <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">PICKING</span>}
-                            {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">YOU</span>}
+                          <div className="truncate text-[6px] sm:text-[7px] leading-tight px-0.5">
+                            {team.name.length > 8 ? team.name.substring(0, 8) : team.name}
                           </div>
-                          <div className="text-[7px] space-x-0.5 leading-tight">
-                            <span className="bg-red-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="bg-green-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
-                            <span className="bg-yellow-500 text-black px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
-                            <span className="bg-blue-500 text-white px-0.5 rounded text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
+                          <div className="text-[5px] sm:text-[6px] leading-tight">
+                            {isCurrentTeam && <span className="bg-red-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">PICK</span>}
+                            {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">YOU</span>}
+                          </div>
+                          <div className="text-[6px] sm:text-[7px] space-x-0.5 leading-tight">
+                            <span className="bg-red-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-green-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-yellow-500 text-black px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
+                            <span className="bg-blue-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
                         </div>
                       );
@@ -2249,16 +2252,16 @@ export default function MockDraftPage() {
                   </div>
 
                   {/* Draft Grid - 20 Rounds with proper snake order */}
-                  <div className="p-2 space-y-1">
+                  <div className="p-1 sm:p-2 space-y-0.5 sm:space-y-1">
                     {Array.from({ length: 20 }, (_, roundIndex) => {
                       const round = roundIndex + 1;
                       const currentRound = Math.ceil((totalPicks + 1) / 12);
                       const isActiveRound = round === currentRound;
                       
                       return (
-                        <div key={`round-${round}`} className="grid grid-cols-13 gap-1">
+                        <div key={`round-${round}`} className="grid grid-cols-13 gap-0.5 sm:gap-1">
                           {/* Round number */}
-                          <div className={`flex items-center justify-center glass-card text-[9px] font-bold h-12 rounded-lg ${
+                          <div className={`flex items-center justify-center glass-card text-[8px] sm:text-[9px] font-bold h-10 sm:h-12 rounded-lg ${
                             isActiveRound 
                               ? 'bg-red-500/50 border-red-400 text-red-200 animate-pulse' 
                               : 'bg-primary/30 border-primary/50 text-white'
@@ -2304,37 +2307,37 @@ export default function MockDraftPage() {
                                 id={`pick-${pickNumber}`}
                                 key={`round-${round}-team-${teamNumber}-pick-${pickNumber}`}
                                 className={`
-                                  h-12 border border-gray-300 text-xs p-1 overflow-hidden relative
+                                  h-10 sm:h-12 border border-gray-300 text-xs p-0.5 sm:p-1 overflow-hidden relative
                                   ${isCurrentPick && isUserTeam ? 'bg-red-200 border-red-500 border-2 animate-pulse' : 
                                     isCurrentPick ? 'bg-yellow-200 border-yellow-500 border-2' : 'bg-white'}
                                   ${isUserTeam ? 'border-blue-500 border-2' : ''}
                                 `}
                               >
                                 {/* Pick number in top left */}
-                                <div className="absolute top-0 left-0 bg-gray-600 text-white text-[10px] px-1 rounded-br">
+                                <div className="absolute top-0 left-0 bg-gray-600 text-white text-[8px] sm:text-[10px] px-0.5 sm:px-1 rounded-br">
                                   #{pickNumber}
                                 </div>
                                 
                                 {/* Team indicator in top right */}
-                                <div className="absolute top-0 right-0 bg-blue-600 text-white text-[10px] px-1 rounded-bl">
+                                <div className="absolute top-0 right-0 bg-blue-600 text-white text-[8px] sm:text-[10px] px-0.5 sm:px-1 rounded-bl">
                                   T{teamNumber}
                                 </div>
                                 
                                 {/* Pick content */}
                                 {pick ? (
-                                  <div className="mt-3 text-center">
-                                    <div className={`font-bold text-[10px] ${getPositionColor(pick.position)}`}>
-                                      {pick.playerName}
+                                  <div className="mt-2 sm:mt-3 text-center">
+                                    <div className={`font-bold text-[8px] sm:text-[10px] ${getPositionColor(pick.position)} rounded px-0.5`}>
+                                      {pick.playerName.length > 12 ? pick.playerName.substring(0, 12) + '...' : pick.playerName}
                                     </div>
-                                    <div className="text-[9px] text-gray-400">
+                                    <div className="text-[7px] sm:text-[9px] text-gray-400 mt-0.5">
                                       {pick.position} - {pick.playerTeam}
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="mt-6 text-center text-[10px]">
+                                  <div className="mt-4 sm:mt-6 text-center text-[8px] sm:text-[10px]">
                                     {isCurrentPick ? (
                                       <div className="font-bold text-red-600 animate-pulse">
-                                        {isUserTeam ? "YOUR PICK!" : "ON CLOCK"}
+                                        {isUserTeam ? "YOUR PICK!" : "PICKING"}
                                       </div>
                                     ) : (
                                       <div className="text-gray-400">Available</div>
