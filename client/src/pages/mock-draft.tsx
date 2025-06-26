@@ -307,34 +307,92 @@ export default function MockDraftPage() {
     }
   }
 
-  // Draft Summary Analysis
+  // Draft Summary Analysis - Enhanced with real-time updates
   function generateDraftSummary() {
     if (!draftState) return null;
 
-    const userTeam = draftState.teams[draftState.userTeamIndex];
+    const userTeam = draftState.teams.find(t => t.isUser);
+    if (!userTeam) return null;
+
+    // Get user picks from the team's picks array (real-time data)
     const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
-    const selectedStrategies = draftState.setupOptions?.enabledStrategies || [];
+    
+    if (userPicks.length === 0) {
+      return {
+        userTeam: [],
+        overallGrade: "N/A",
+        gradeScore: 0,
+        strategyAdherence: 0,
+        valueGrabbed: 0,
+        positionBalance: 0,
+        topPicks: [],
+        questionablePicks: [],
+        missedOpportunities: [],
+        stackAnalysis: [],
+        selectedStrategies: [],
+        improvementAreas: ["Start drafting to see analysis"]
+      };
+    }
+
+    // Enhanced user picks with ADP data from player pool
+    const enhancedUserPicks = userPicks.map((pick: any) => {
+      const player = draftState.playerPool?.find((p: any) => p.id === pick.playerId);
+      return {
+        ...pick,
+        adp: player?.adp || 0
+      };
+    });
+
+    const selectedStrategies = setupOptions?.enabledStrategies || [];
 
     // Calculate grade components
-    const strategyAdherence = calculateStrategyAdherence(userPicks, selectedStrategies);
-    const valueGrabbed = calculateValueGrabbed(userPicks);
-    const positionBalance = calculatePositionBalance(userPicks);
+    const strategyAdherence = calculateStrategyAdherence(enhancedUserPicks, selectedStrategies);
+    const valueGrabbed = calculateValueGrabbed(enhancedUserPicks);
+    const positionBalance = calculatePositionBalance(enhancedUserPicks);
     const overallScore = Math.round((strategyAdherence + valueGrabbed + positionBalance) / 3);
     
     const overallGrade = getLetterGrade(overallScore);
 
     // Find best and questionable picks
-    const topPicks = findTopPicks(userPicks);
-    const questionablePicks = findQuestionablePicks(userPicks);
+    const topPicks = findTopPicks(enhancedUserPicks);
+    const questionablePicks = findQuestionablePicks(enhancedUserPicks);
 
     // Find missed opportunities
-    const missedOpportunities = findMissedOpportunities(userPicks);
+    const missedOpportunities = findMissedOpportunities(enhancedUserPicks);
 
     // Analyze stacks
-    const stackAnalysis = analyzeStacks(userPicks);
+    const stackAnalysis = analyzeStacks(enhancedUserPicks);
+
+    // Calculate roster construction for improvement areas
+    const rosterConstruction = enhancedUserPicks.reduce((acc: any, pick: any) => {
+      acc[pick.position] = (acc[pick.position] || 0) + 1;
+      return acc;
+    }, {});
+
+    // Generate real-time improvement areas
+    const improvementAreas = [];
+    if (enhancedUserPicks.length >= 5) {
+      if (strategyAdherence < 70) improvementAreas.push("Consider sticking closer to your draft strategy");
+      if (valueGrabbed < 70) improvementAreas.push("Look for better value picks based on ADP");
+      if (positionBalance < 70) improvementAreas.push("Balance your roster construction better");
+      if (rosterConstruction.QB > 2) improvementAreas.push("Too many QBs drafted early");
+      if (rosterConstruction.RB < 3 && enhancedUserPicks.length > 8) improvementAreas.push("Need more RB depth");
+      if (rosterConstruction.WR < 4 && enhancedUserPicks.length > 8) improvementAreas.push("Consider more WR depth");
+    }
+
+    if (improvementAreas.length === 0) {
+      improvementAreas.push("Solid draft strategy so far - keep it up!");
+    }
 
     return {
-      userTeam: userPicks,
+      userTeam: enhancedUserPicks.map((pick: any) => ({
+        playerName: pick.playerName,
+        position: pick.position,
+        team: pick.playerTeam,
+        round: pick.round,
+        pick: pick.pick,
+        adp: pick.adp || 0
+      })),
       overallGrade,
       gradeScore: overallScore,
       strategyAdherence,
@@ -344,7 +402,8 @@ export default function MockDraftPage() {
       questionablePicks,
       missedOpportunities,
       stackAnalysis,
-      selectedStrategies: selectedStrategies.map(id => getStrategyName(id))
+      selectedStrategies: selectedStrategies.map((id: string) => getStrategyName(id)),
+      improvementAreas
     };
   }
 
@@ -1559,7 +1618,6 @@ export default function MockDraftPage() {
               className="modern-button secondary" 
               size="sm" 
               onClick={() => setShowSummary(true)}
-              disabled={!draftState || totalPicks < 5}
             >
               Draft Summary
             </Button>
