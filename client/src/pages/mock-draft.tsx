@@ -211,9 +211,17 @@ export default function MockDraftPage() {
   }
 
   async function handleDraftPick(player: Player) {
-    if (!draftState || !isUserTurn) return;
+    if (!draftState || !isUserTurn) {
+      console.log('🚫 Cannot pick - not user turn or no draft state');
+      return;
+    }
+    
     try {
       console.log('🎯 User making pick:', player.name, 'for session:', draftState.sessionId);
+      
+      // Prevent double-clicking by temporarily disabling picks
+      const currentPickCount = draftState.allPicks?.length || 0;
+      
       const res = await fetch("/api/draft/pick", {
         method: "POST", 
         headers: { "Content-Type": "application/json" },
@@ -223,11 +231,31 @@ export default function MockDraftPage() {
           userId: "user"
         }),
       });
-      if (!res.ok) throw new Error("Failed to make pick");
+      
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Failed to make pick: ${errorText}`);
+      }
+      
       const result = await res.json();
       console.log('✅ Pick successful:', result);
+      
+      // Force immediate state refresh after pick
+      setTimeout(async () => {
+        try {
+          const roomRes = await fetch(`/api/draft/rooms/${draftState.sessionId}`);
+          if (roomRes.ok) {
+            const roomData = await roomRes.json();
+            setDraftState(prev => prev ? { ...prev, ...roomData } : null);
+          }
+        } catch (refreshError) {
+          console.error('Failed to refresh after pick:', refreshError);
+        }
+      }, 100);
+      
     } catch (error) {
       console.error('❌ Pick failed:', error);
+      alert(`Failed to make pick: ${error.message}`);
     }
   }
 

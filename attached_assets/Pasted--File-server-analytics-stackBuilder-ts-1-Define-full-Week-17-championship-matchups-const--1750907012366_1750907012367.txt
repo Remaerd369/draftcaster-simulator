@@ -1,0 +1,104 @@
+// 📁 File: server/analytics/stackBuilder.ts
+
+// 1. Define full Week 17 championship matchups
+const WEEK17_MATCHUPS: [string, string, string][] = [
+  ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
+  ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
+  ['KC',  'DEN', 'AFC West Clash — Mahomes vs Broncos'],
+  ['CLE', 'PIT', 'AFC North Rivalry — Divisional showdown'],
+  ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
+  ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
+  ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
+  ['TEN', 'NO',  'Cross-Conference — Offensive showcase'],
+  ['BUF', 'PHI', 'Cross-Conference — Elite offenses clash'],
+  ['SF',  'CHI', 'Cross-Conference — Weather factor'],
+  ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
+  ['CAR', 'SEA', 'Cross-Conference — Playoff positioning'],
+  ['CIN', 'ARI', 'Cross-Conference — Offensive firepower'],
+  ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
+  ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
+  ['LV',  'NYG', 'Cross-Conference — Wild card implications'],
+];
+
+function getWeek17Match(teamA: string, teamB?: string): { opponent: string; label: string } | null {
+  for (const [a, b, label] of WEEK17_MATCHUPS) {
+    if (!teamB) {
+      if (a === teamA) return { opponent: b, label };
+      if (b === teamA) return { opponent: a, label };
+    } else {
+      if ((a === teamA && b === teamB) || (a === teamB && b === teamA)) {
+        return { opponent: teamA === a ? b : a, label };
+      }
+    }
+  }
+  return null;
+}
+
+export function buildStackAnalysis(picks, userTeamId, playerDB) {
+  const teamGroups: Record<string, any[]> = {};
+  const stacks: any[] = [];
+
+  for (const pick of picks) {
+    if (pick.teamId !== userTeamId) continue;
+
+    const meta = playerDB[pick.playerName];
+    if (!meta?.nflTeam) continue;
+
+    const team = meta.nflTeam;
+    if (!teamGroups[team]) teamGroups[team] = [];
+    teamGroups[team].push({ name: pick.playerName, pos: meta.position });
+  }
+
+  const teams = Object.keys(teamGroups);
+
+  // Regular team stacks
+  for (const [team, players] of Object.entries(teamGroups)) {
+    const hasQB = players.some(p => p.pos === 'QB');
+    const wrTe = players.filter(p => ['WR', 'TE'].includes(p.pos));
+    const rb = players.filter(p => p.pos === 'RB');
+
+    let type = 'Mini Stack';
+    let rating = 'Weak';
+    if (hasQB && wrTe.length >= 2) {
+      type = 'Team Stack';
+      rating = 'Elite';
+    } else if (rb.length >= 2 && wrTe.length >= 1) {
+      rating = 'Decent';
+    } else if (players.length >= 3) {
+      rating = 'Decent';
+    }
+
+    stacks.push({ team, type, rating, players });
+  }
+
+  // Week 17 game stacks
+  const handled = new Set<string>();
+  for (const team of teams) {
+    const matchup = getWeek17Match(team);
+    if (!matchup) continue;
+
+    const opp = matchup.opponent;
+    const label = matchup.label;
+    const key = [team, opp].sort().join('-');
+    if (handled.has(key)) continue;
+
+    const hasOpp = teams.includes(opp);
+    const userTeamPlayers = teamGroups[team] || [];
+    const oppTeamPlayers = teamGroups[opp] || [];
+
+    stacks.push({
+      type: hasOpp ? 'Game Stack' : 'Week 17 Solo',
+      rating: hasOpp ? 'Correlated' : 'Solo W17',
+      team: `${team} vs ${opp}`,
+      label,
+      players: [
+        ...userTeamPlayers.map(p => ({ ...p, side: team })),
+        ...hasOpp ? oppTeamPlayers.map(p => ({ ...p, side: opp })) : [],
+      ],
+    });
+
+    handled.add(key);
+  }
+
+  return stacks;
+}
