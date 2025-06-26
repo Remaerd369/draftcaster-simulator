@@ -122,18 +122,18 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           return acc;
         }, {} as Record<string, number>);
 
-        // Only show badges for legitimate same-team combinations
+        // Only show badges for legitimate same-team combinations with specific labels
         if (teamPositions.QB >= 1 && teamPositions.RB >= 1) {
-          badges.push('🎯 Skinny Stack: QB+RB');
+          badges.push('🎯 QB Stack: QB+RB');
         }
         if (teamPositions.QB >= 1 && teamPositions.WR >= 1) {
-          badges.push('🎯 Skinny Stack: QB+WR');
+          badges.push('🎯 QB Stack: QB+WR');
         }
         if (teamPositions.RB >= 1 && teamPositions.TE >= 1) {
-          badges.push('🎯 Skinny Stack: RB+TE');
+          badges.push('🎯 Power Stack: RB+TE');
         }
         if (teamPositions.RB >= 1 && teamPositions.WR >= 1) {
-          badges.push('⚡ Team Stack: 1RB+1WR');
+          badges.push('⚡ Team Stack: RB+WR');
         }
         if (teamPositions.QB >= 1 && teamPositions.WR >= 2) {
           badges.push('🏈 Game Stack: QB+2WR');
