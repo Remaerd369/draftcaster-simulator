@@ -29,6 +29,7 @@ interface StackAnalysis {
   players: DraftPick[];
   strength: 'Elite' | 'Strong' | 'Decent' | 'Weak';
   description: string;
+  nflTeam?: string;
 }
 
 interface SummaryData {
@@ -43,6 +44,7 @@ interface SummaryData {
   topPicks: DraftPick[];
   questionablePicks: DraftPick[];
   selectedStrategies: string[];
+  improvementAreas?: string[];
 }
 
 export default function DraftSummaryPage() {

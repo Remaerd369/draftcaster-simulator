@@ -593,6 +593,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add missing getLetterGrade function
+  function getLetterGrade(score: number): string {
+    if (score >= 95) return 'A+';
+    if (score >= 90) return 'A';
+    if (score >= 85) return 'A-';
+    if (score >= 80) return 'B+';
+    if (score >= 75) return 'B';
+    if (score >= 70) return 'B-';
+    if (score >= 65) return 'C+';
+    if (score >= 60) return 'C';
+    if (score >= 55) return 'C-';
+    if (score >= 50) return 'D';
+    return 'F';
+  }
+
   // Add draft summary endpoint
   app.get('/api/draft-summary/:sessionId', async (req: Request, res: Response) => {
     try {
@@ -603,7 +618,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Draft room not found' });
       }
 
-      const allPicks = room.allPicks || [];
+      const allPicks = room.picks || [];
       const userTeam = room.teams.find((t: any) => t.isUser);
       
       if (!userTeam) {
