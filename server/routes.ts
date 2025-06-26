@@ -1020,12 +1020,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
     
-    // Check for Week 17 matchups (opposing teams)
+    // Check for Week 17 matchups (2024 NFL Championship Week)
     const week17Pairs = [
-      ['BAL', 'CLE'], ['BUF', 'NE'], ['CIN', 'PIT'], ['DEN', 'KC'],
-      ['HOU', 'TEN'], ['IND', 'JAX'], ['LV', 'LAC'], ['MIA', 'NYJ'],
-      ['CAR', 'ATL'], ['CHI', 'GB'], ['DAL', 'WAS'], ['DET', 'MIN'],
-      ['LAR', 'SEA'], ['NO', 'TB'], ['NYG', 'PHI'], ['AZ', 'SF']
+      ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
+      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['TEN', 'NO'],
+      ['BUF', 'PHI'], ['SF', 'CHI'], ['ATL', 'LAR'], ['CAR', 'SEA'],
+      ['CIN', 'AZ'], ['GB', 'BAL'], ['HOU', 'LAC'], ['LV', 'NYG']
     ];
     
     week17Pairs.forEach(([team1, team2]) => {
