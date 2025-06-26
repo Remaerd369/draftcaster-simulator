@@ -104,13 +104,13 @@ This is a full-stack React and Express application that simulates fantasy footba
 ## Recent Changes
 
 - June 26, 2025: Perfected Stack Badge Hierarchy & Terminology Accuracy
-  - ✅ Fixed bring-back detection to identify lone opposing player position, not primary player position
-  - ✅ SF/CHI matchup now correctly shows "🔄 Bring-Back: vs WR" (DJ Moore is lone CHI player)
-  - ✅ Enhanced Week 17 strategy accuracy with proper team correlation validation
-  - ✅ Corrected RB+WR team stack logic to only show for same-team combinations, not opposing matchups
-  - ✅ Improved skinny stack detection for RB+TE combinations (McCaffrey + Kittle)
-  - → Bring-back badges now strategically accurate: identify the lone player from opposing team
-  - → Week 17 analysis provides authentic strategic insights for championship week planning
+  - ✅ Fixed stack badge hierarchy to show single most appropriate badge per team stack
+  - ✅ Enhanced Super Stack detection for elite 4+ player combinations with QB + 3+ pass-catchers
+  - ✅ Eliminated badge duplication where multiple stack types appeared for same team correlation
+  - ✅ Corrected BAL stack (QB+RB+WR+TE+WR) to display "Super Stack" instead of conflicting badges
+  - ✅ Maintained accurate WR Duo labeling for 2-receiver combinations like GB stack
+  - → Stack badges now show exclusive, strategically accurate terminology for draft analysis
+  - → Elite offensive stacks properly recognized with comprehensive pass-catcher correlations
 
 - June 26, 2025: Enhanced Stack Badges & Strategic Logic Refinement
   - ✅ Fixed critical Week 17 matchup display bug where players appeared under wrong team sections

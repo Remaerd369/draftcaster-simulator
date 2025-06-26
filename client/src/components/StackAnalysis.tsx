@@ -171,19 +171,22 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         }
       }
     } else {
-      // Regular team stack badges with proper hierarchy
+      // Regular team stack badges with proper hierarchy - only show the most relevant badge
       const totalPlayers = players.length;
+      const passReceivers = positionCounts.WR + positionCounts.TE;
       
-      if (totalPlayers >= 3 && positionCounts.QB >= 1) {
+      if (totalPlayers >= 4 && positionCounts.QB >= 1 && passReceivers >= 3) {
         badges.push('Super Stack');
       } else if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
         badges.push('Game Stack');
-      } else if (positionCounts.QB >= 1 && positionCounts.WR >= 1) {
+      } else if (positionCounts.QB >= 1 && passReceivers >= 1) {
         badges.push('Skinny Stack');
       } else if (positionCounts.WR >= 3) {
         badges.push('WR Heavy');
       } else if (positionCounts.WR === 2) {
         badges.push('WR Duo');
+      } else if (positionCounts.RB >= 2) {
+        badges.push('RB Stack');
       }
       
       // Specific RB stack types
