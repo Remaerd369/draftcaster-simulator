@@ -1068,15 +1068,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log('📊 Week 17 Analysis Complete - Found stacks:', stacks.filter(s => s.type === 'Week 17 Matchup').length);
 
-    // Analyze each team group for regular stacks (excluding teams already in Week 17 matchups)
+    // Analyze each team group for regular stacks (ALWAYS include individual team stacks)
     Object.entries(teamGroups).forEach(([team, players]) => {
-      // Skip teams already part of Week 17 matchups to avoid duplicates
-      const isInWeek17Matchup = stacks.some(stack => 
-        stack.type === 'Week 17 Matchup' && 
-        (stack.nflTeam.includes(team))
-      );
+      // Always analyze individual team stacks regardless of Week 17 matchups
+      // Week 17 matchups are cross-team correlations, team stacks are same-team correlations
       
-      if (players.length >= 2 && !isInWeek17Matchup) {
+      console.log(`🔍 Team ${team} Analysis:`, {
+        playerCount: players.length,
+        players: players.map(p => `${p.name} (${p.position})`)
+      });
+      
+      if (players.length >= 2) {
         const qbs = players.filter(p => p.position === 'QB');
         const wrs = players.filter(p => p.position === 'WR');
         const tes = players.filter(p => p.position === 'TE');
@@ -1098,6 +1100,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             stackType = 'Team Stack';
             strength = 'Elite';
             description = `Elite ${team} passing stack with QB and ${passCatchers} receivers`;
+          } else if (rbs.length >= 1) {
+            stackType = 'Team Stack';
+            strength = 'Elite';
+            description = `Elite ${team} stack with RB and ${passCatchers} pass-catchers`;
           } else {
             stackType = 'Mini Stack';
             strength = 'Decent';
@@ -1107,6 +1113,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           stackType = 'Team Stack';
           strength = 'Strong';
           description = `${team} QB + pass catcher - Strong correlation upside`;
+        } else if (rbs.length >= 1 && passCatchers >= 1) {
+          stackType = 'Team Stack';
+          strength = 'Strong';
+          description = `${team} RB + pass catcher - Strong correlation upside`;
         } else if (rbs.length >= 2) {
           stackType = 'RB Stack';
           strength = 'Decent';
@@ -1120,6 +1130,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
           strength = 'Decent';
           description = `${team} mini stack - Light correlation play`;
         }
+        
+        console.log(`✅ Creating ${team} stack:`, {
+          type: stackType,
+          strength,
+          playerCount: players.length,
+          qbs: qbs.length,
+          rbs: rbs.length,
+          passCatchers
+        });
         
         stacks.push({
           type: stackType,
