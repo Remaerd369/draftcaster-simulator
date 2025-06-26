@@ -2225,7 +2225,7 @@ export default function MockDraftPage() {
                       return (
                         <div
                           key={team.id}
-                          className={`text-center p-0.5 text-[7px] sm:text-[8px] font-bold glass-card h-10 sm:h-12 flex flex-col justify-center ${
+                          className={`text-center px-0.5 py-1 text-[7px] sm:text-[8px] font-bold glass-card h-10 sm:h-12 flex flex-col justify-center overflow-hidden ${
                             isUserTeam 
                               ? 'border-primary bg-primary/20 text-primary' 
                               : isCurrentTeam
@@ -2233,18 +2233,18 @@ export default function MockDraftPage() {
                               : 'border-border/30 text-foreground'
                           }`}
                         >
-                          <div className="truncate text-[6px] sm:text-[7px] leading-tight px-0.5">
-                            {team.name.length > 8 ? team.name.substring(0, 8) : team.name}
+                          <div className="truncate text-[6px] sm:text-[7px] leading-tight">
+                            {team.name.length > 6 ? team.name.substring(0, 6) : team.name}
                           </div>
-                          <div className="text-[5px] sm:text-[6px] leading-tight">
+                          <div className="text-[5px] sm:text-[6px] leading-tight mb-0.5">
                             {isCurrentTeam && <span className="bg-red-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">PICK</span>}
                             {isUserTeam && !isCurrentTeam && <span className="bg-blue-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">YOU</span>}
                           </div>
-                          <div className="text-[6px] sm:text-[7px] space-x-0.5 leading-tight">
-                            <span className="bg-red-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "QB").length}</span>
-                            <span className="bg-green-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "RB").length}</span>
-                            <span className="bg-yellow-500 text-black px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "WR").length}</span>
-                            <span className="bg-blue-500 text-white px-0.5 rounded text-[5px] sm:text-[6px]">{team.picks.filter((p: any) => p.position === "TE").length}</span>
+                          <div className="flex justify-center space-x-0.5 leading-tight">
+                            <span className="bg-red-500 text-white rounded text-[5px] sm:text-[6px] w-3 h-3 flex items-center justify-center">{team.picks.filter((p: any) => p.position === "QB").length}</span>
+                            <span className="bg-green-500 text-white rounded text-[5px] sm:text-[6px] w-3 h-3 flex items-center justify-center">{team.picks.filter((p: any) => p.position === "RB").length}</span>
+                            <span className="bg-yellow-500 text-black rounded text-[5px] sm:text-[6px] w-3 h-3 flex items-center justify-center">{team.picks.filter((p: any) => p.position === "WR").length}</span>
+                            <span className="bg-blue-500 text-white rounded text-[5px] sm:text-[6px] w-3 h-3 flex items-center justify-center">{team.picks.filter((p: any) => p.position === "TE").length}</span>
                           </div>
                         </div>
                       );
