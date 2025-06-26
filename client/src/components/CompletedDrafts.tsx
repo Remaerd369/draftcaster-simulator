@@ -1,0 +1,201 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Download } from "lucide-react";
+
+interface CompletedDraft {
+  id: number;
+  sessionId: string;
+  grade: string;
+  completedAt: string;
+  draftPosition: number;
+  totalPicks: number;
+  userPicks: Array<{
+    playerName: string;
+    position: string;
+    team: string;
+    round: number;
+    pick: number;
+    adp?: number;
+  }>;
+}
+
+interface CompletedDraftsProps {}
+
+export default function CompletedDrafts({}: CompletedDraftsProps) {
+  const [completedDrafts, setCompletedDrafts] = useState<CompletedDraft[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchCompletedDrafts();
+  }, []);
+
+  async function fetchCompletedDrafts() {
+    try {
+      const response = await fetch("/api/drafts/completed");
+      if (response.ok) {
+        const drafts = await response.json();
+        setCompletedDrafts(drafts.slice(0, 5)); // Show only last 5
+      }
+    } catch (error) {
+      console.error("Failed to fetch completed drafts:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function exportDraftCSV(draft: CompletedDraft) {
+    try {
+      // Create CSV content with draft summary
+      const headers = [
+        "Round",
+        "Pick",
+        "Player Name", 
+        "Position",
+        "Team",
+        "ADP",
+        "Value"
+      ];
+      
+      const csvRows = [
+        headers.join(","),
+        ...draft.userPicks.map(pick => [
+          pick.round,
+          pick.pick,
+          `"${pick.playerName}"`,
+          pick.position,
+          pick.team,
+          pick.adp || "N/A",
+          pick.adp ? (pick.adp > pick.pick ? "Reach" : "Value") : "N/A"
+        ].join(","))
+      ];
+
+      // Add summary info
+      csvRows.push("");
+      csvRows.push("DRAFT SUMMARY");
+      csvRows.push(`Draft Grade,${draft.grade}`);
+      csvRows.push(`Draft Position,${draft.draftPosition}`);
+      csvRows.push(`Completed Date,"${new Date(draft.completedAt).toLocaleDateString()}"`);
+      
+      const csvContent = csvRows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv" });
+      const url = window.URL.createObjectURL(blob);
+      
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `draft-${draft.sessionId}-${new Date(draft.completedAt).toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Failed to export draft:", error);
+    }
+  }
+
+  function getGradeColor(grade: string) {
+    switch (grade) {
+      case "A+":
+      case "A":
+        return "text-green-400";
+      case "A-":
+      case "B+":
+      case "B":
+        return "text-blue-400";
+      case "B-":
+      case "C+":
+      case "C":
+        return "text-yellow-400";
+      case "C-":
+      case "D":
+        return "text-orange-400";
+      case "F":
+        return "text-red-400";
+      default:
+        return "text-gray-400";
+    }
+  }
+
+  if (loading) {
+    return (
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-white">
+            Completed Drafts
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-gray-400">
+            Loading completed drafts...
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (completedDrafts.length === 0) {
+    return (
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-white">
+            Completed Drafts
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-gray-400">
+            <div>No completed drafts yet</div>
+            <div className="text-sm mt-1">Complete a draft to see your history here</div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="glass-card">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-white">
+          Completed Drafts
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {completedDrafts.map((draft) => {
+          return (
+            <div
+              key={draft.id}
+              className="p-4 border border-border/30 rounded-lg hover:border-primary/50 transition-colors"
+            >
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-3">
+                    <div className="text-white font-medium">
+                      Draft from {new Date(draft.completedAt).toLocaleDateString()}
+                    </div>
+                    <div className={`font-bold text-lg ${getGradeColor(draft.grade)}`}>
+                      {draft.grade}
+                    </div>
+                  </div>
+                  <div className="text-sm text-gray-400">
+                    Position {draft.draftPosition} • {draft.userPicks.length} picks • 100% complete
+                  </div>
+                  <Badge variant="secondary" className="text-xs">
+                    Final Grade: {draft.grade}
+                  </Badge>
+                </div>
+                <Button
+                  onClick={() => exportDraftCSV(draft)}
+                  size="sm"
+                  className="modern-button flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  Export CSV
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}

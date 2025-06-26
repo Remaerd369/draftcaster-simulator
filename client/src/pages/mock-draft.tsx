@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Download, Settings, Award, TrendingDown, Users, BarChart3 } from "lucide-react";
-import ResumeSection from "@/components/ResumeSection";
+import CompletedDrafts from "@/components/CompletedDrafts";
 import type { Player } from "@shared/schema";
 
 interface DraftSetupOptions {
@@ -1155,15 +1155,12 @@ export default function MockDraftPage() {
       <div className="min-h-screen p-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-5xl font-bold gradient-text mb-4">Mock Draft Simulator Pro</h1>
+            <h1 className="text-5xl font-bold gradient-text mb-4">DraftCaster Simulator</h1>
             <p className="text-xl text-muted-foreground">Professional Fantasy Football Draft Experience</p>
           </div>
 
-          {/* Resume Draft Section */}
-          <ResumeSection onResume={(sessionId) => {
-            startPolling(sessionId);
-            setShowSetup(false);
-          }} />
+          {/* Completed Drafts Section */}
+          <CompletedDrafts />
 
           <Card className="glass-card neon-border">
             <CardHeader className="bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-xl">
