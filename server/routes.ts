@@ -1010,7 +1010,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     const stacks: any[] = [];
     
-    // Week 17 Championship Week matchups with context
+    // Week 17 Championship Week matchups - 2024 NFL Schedule
     const WEEK17_MATCHUPS: [string, string, string][] = [
       ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
       ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
@@ -1019,15 +1019,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
       ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
       ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
-      ['TEN', 'NO',  'Cross-Conference — Offensive showcase'],
-      ['BUF', 'PHI', 'Cross-Conference — Elite offenses clash'],
-      ['SF',  'CHI', 'Cross-Conference — Weather factor'],
-      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
-      ['CAR', 'SEA', 'Cross-Conference — Playoff positioning'],
-      ['CIN', 'ARI', 'Cross-Conference — Offensive firepower'],
       ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
       ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
-      ['LV',  'NYG', 'Cross-Conference — Wild card implications'],
+      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
     ];
 
     // Track processed matchups to avoid duplicates
