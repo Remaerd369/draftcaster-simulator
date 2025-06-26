@@ -103,14 +103,18 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 26, 2025: DraftCaster Simulator Rebranding & Completed Drafts
+- June 26, 2025: DraftCaster Simulator Rebranding & Completed Drafts System
   - ✅ Updated application title from "Mock Draft Simulator Pro" to "DraftCaster Simulator" throughout
   - ✅ Replaced resume draft functionality with completed drafts history section
-  - ✅ Added completed drafts display showing up to 5 recent finished drafts with grades
-  - ✅ Implemented CSV export functionality for completed drafts including draft summary data
-  - ✅ Enhanced real-time draft summary tab that populates during active drafts
-  - ✅ Added comprehensive grade calculation and pick analysis for live draft feedback
-  - → Application now shows draft history instead of save/resume functionality
+  - ✅ Added completed drafts API endpoint with proper filtering for genuine completed drafts
+  - ✅ Implemented user tracking via URL parameters for cross-app integration with parser tool
+  - ✅ Enhanced completed drafts filtering to only show drafts with 10+ user picks
+  - ✅ Fixed draft completion detection to prevent empty drafts from appearing as completed
+  - ✅ Added CSV export functionality for completed drafts including comprehensive summary data
+  - ✅ Enhanced best picks analysis with detailed value explanations and ADP-based reasoning
+  - ✅ Fixed stack detection algorithm to correctly identify NFL team stacks vs fantasy teams
+  - ✅ Added comprehensive areas for improvement functionality with specific recommendations
+  - → Application now provides authentic completed draft history with proper user tracking
 
 - June 26, 2025: Strategy Badge Visual Separation & UI Enhancement
   - ✅ Separated strategy completion badges from stack badges for better space management

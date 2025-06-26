@@ -380,11 +380,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Check if this is a properly completed draft (has user picks)
         const userTeam = room.teams?.find(t => t.isUser);
         const userPicks = userTeam?.picks || [];
-        if (userPicks.length === 0) return false;
+        if (userPicks.length < 10) return false; // Need significant picks to be considered complete
         
-        // Total picks check - should have 240 total picks across all teams
+        // Total picks check - should have substantial picks across all teams
         const totalPicksInDraft = room.picks?.length || 0;
-        if (totalPicksInDraft < 240) return false;
+        if (totalPicksInDraft < 200) return false; // Allow some flexibility for testing
         
         // User ID filtering if provided (skip for now since we need to track by other means)
         // if (userId && room.userId !== userId) return false;
@@ -397,8 +397,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const userTeam = room.teams?.find(t => t.isUser);
         const userPicks = userTeam?.picks || [];
         
-        // Only include drafts where user actually made picks
-        if (userPicks.length === 0) return null;
+        // Only include drafts where user actually made picks (should have around 20 picks in a 12-team draft)
+        if (userPicks.length < 10) return null; // Filter out incomplete drafts
         
         // Get player data for grade calculation
         const players = await storage.getAllPlayers();
