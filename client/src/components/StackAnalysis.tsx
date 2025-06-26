@@ -116,16 +116,30 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       }
       if (positionCounts.RB >= 1 && positionCounts.WR >= 1) {
         badges.push('⚡ Team Stack: 1RB+1WR');
-        badges.push('🔄 Bring-Back: vs RB');
       }
       if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
         badges.push('🏈 Game Stack: QB+2WR');
       }
-      if (positionCounts.RB >= 2) {
-        badges.push('🔗 Handcuff: RB Duo');
-      }
       if (positionCounts.WR >= 3) {
         badges.push('⚡ WR Heavy: 3+ WRs');
+      }
+
+      // Bring-Back logic: Identify the position you're bringing back against opposing defense
+      if (positionCounts.WR >= 1) {
+        badges.push('🔄 Bring-Back: vs WR');
+      } else if (positionCounts.RB >= 1) {
+        badges.push('🔄 Bring-Back: vs RB');
+      }
+
+      // Handcuff logic: Only for RBs from the SAME NFL team (not opposing Week 17 teams)
+      if (positionCounts.RB >= 2) {
+        const rbPlayers = players.filter(p => p.position === 'RB');
+        const teamAffs = rbPlayers.map(rb => rb.teamAffiliation).filter(Boolean);
+        const hasSameTeamRBs = teamAffs.length > 1 && teamAffs[0] === teamAffs[1];
+        
+        if (hasSameTeamRBs) {
+          badges.push('🔗 Handcuff: RB Duo');
+        }
       }
     } else {
       // Regular team stack badges
