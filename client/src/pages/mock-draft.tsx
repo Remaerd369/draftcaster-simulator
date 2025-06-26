@@ -579,9 +579,57 @@ export default function MockDraftPage() {
 
     const stacks: any[] = [];
     
-    // Analyze each team group for stacks
+    // Week 17 Championship Week matchups
+    const WEEK17_MATCHUPS: [string, string, string][] = [
+      ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
+      ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
+      ['KC',  'DEN', 'AFC West Clash — Mahomes vs Broncos'],
+      ['CLE', 'PIT', 'AFC North Rivalry — Divisional showdown'],
+      ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
+      ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
+      ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
+      ['TEN', 'NO',  'Cross-Conference — Offensive showcase'],
+      ['BUF', 'PHI', 'Cross-Conference — Elite offenses clash'],
+      ['SF',  'CHI', 'Cross-Conference — Weather factor'],
+      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
+      ['CAR', 'SEA', 'Cross-Conference — Playoff positioning'],
+      ['CIN', 'ARI', 'Cross-Conference — Offensive firepower'],
+      ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
+      ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
+      ['LV',  'NYG', 'Cross-Conference — Wild card implications'],
+    ];
+
+    // Check for Week 17 matchups FIRST (priority)
+    const processedMatchups = new Set<string>();
+    WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
+      const team1Players = teamGroups[team1] || [];
+      const team2Players = teamGroups[team2] || [];
+      const matchupKey = [team1, team2].sort().join('-');
+      
+      if (processedMatchups.has(matchupKey)) return;
+      processedMatchups.add(matchupKey);
+      
+      // If user has players from BOTH opposing teams
+      if (team1Players.length > 0 && team2Players.length > 0) {
+        stacks.push({
+          type: 'Week 17 Matchup',
+          players: [...team1Players, ...team2Players],
+          strength: 'Elite' as 'Elite',
+          description: `${team1} vs ${team2} Championship Week — ${context}`,
+          nflTeam: `${team1}/${team2}`
+        });
+      }
+    });
+    
+    // Analyze each team group for regular stacks (excluding Week 17 matchup teams)
     Object.entries(teamGroups).forEach(([team, players]) => {
-      if (players.length >= 2) {
+      // Skip teams already in Week 17 matchups to avoid duplicates
+      const isInWeek17Matchup = stacks.some(stack => 
+        stack.type === 'Week 17 Matchup' && 
+        (stack.nflTeam.includes(team))
+      );
+      
+      if (players.length >= 2 && !isInWeek17Matchup) {
         const qbs = players.filter(p => p.position === 'QB');
         const wrs = players.filter(p => p.position === 'WR');
         const tes = players.filter(p => p.position === 'TE');

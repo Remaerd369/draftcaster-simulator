@@ -1050,7 +1050,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // Track processed matchups to avoid duplicates
     const processedMatchups = new Set<string>();
 
-    // Check for Week 17 correlations
+    // Check for Week 17 correlations - ANY opposing players create matchup
     WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
       const team1Players = teamGroups[team1] || [];
       const team2Players = teamGroups[team2] || [];
@@ -1059,7 +1059,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (processedMatchups.has(matchupKey)) return;
       processedMatchups.add(matchupKey);
       
-      // If user has players from both teams in this matchup
+      // If user has players from BOTH opposing teams (any amount)
       if (team1Players.length > 0 && team2Players.length > 0) {
         stacks.push({
           type: 'Week 17 Matchup',
@@ -1067,25 +1067,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           strength: 'Elite' as 'Elite',
           description: `${team1} vs ${team2} Championship Week — ${context}`,
           nflTeam: `${team1}/${team2}`
-        });
-      }
-      // If user has multiple players from one team in a Week 17 matchup
-      else if (team1Players.length >= 2) {
-        stacks.push({
-          type: 'Week 17 Team',
-          players: team1Players,
-          strength: 'Strong' as 'Strong',
-          description: `${team1} Championship Week vs ${team2} — ${context}`,
-          nflTeam: team1
-        });
-      }
-      else if (team2Players.length >= 2) {
-        stacks.push({
-          type: 'Week 17 Team',
-          players: team2Players,
-          strength: 'Strong' as 'Strong',
-          description: `${team2} Championship Week vs ${team1} — ${context}`,
-          nflTeam: team2
         });
       }
     });
