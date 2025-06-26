@@ -144,9 +144,9 @@ export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>)
         strength = 'Decent';
         description = `${team} skill position duo`;
       } else if (positionCounts.WR >= 2) {
-        stackType = `${team} WR/TE Pass Stack`;
+        stackType = `${team} WR Duo`;
         strength = 'Decent';
-        description = `${team} receiver duo providing positional correlation`;
+        description = `${team} wide receiver duo providing positional correlation`;
       }
       
       // Use advanced badge taxonomy for team-specific labeling
