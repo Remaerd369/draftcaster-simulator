@@ -124,6 +124,8 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Integrated StackAnalysis component in both mock draft and draft summary pages
   - ✅ Fixed Week 17 matchup data: WAS vs DAL, MIN vs DET, KC vs DEN, CLE vs PIT, etc.
   - ✅ Updated player database with latest DraftKings ADP data (June 2025 rankings)
+  - ✅ Enhanced Week 17 matchup correlation detection for opposing teams (MIA vs TB, etc.)
+  - ✅ Added championship week context descriptions and proper opposing team stack identification
   - → Live stack analysis now automatically updates during drafts with proper team correlation detection
 
 - June 26, 2025: Strategy Badge Visual Separation & UI Enhancement

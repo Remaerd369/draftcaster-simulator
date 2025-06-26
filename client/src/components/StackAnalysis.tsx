@@ -83,7 +83,8 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
               <Badge className={`${getStackStrengthColor(stack.strength)} text-sm`}>
                 {stack.strength}
               </Badge>
-              <Badge variant="outline" className="text-white border-white/30 text-sm">
+              <Badge variant="outline" className="text-white border-white/30 text-sm flex items-center gap-1">
+                <span>{getStackTypeIcon(stack.type)}</span>
                 {stack.type}
               </Badge>
             </div>
@@ -114,7 +115,10 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         {/* Stack Summary */}
         <div className="mt-6 p-4 bg-white/5 rounded-lg border border-white/10">
           <div className="text-sm text-gray-300">
-            <strong className="text-white">Stack Summary:</strong> {stacks.length} team stack{stacks.length !== 1 ? 's' : ''} detected
+            <strong className="text-white">Stack Summary:</strong> {stacks.length} correlation{stacks.length !== 1 ? 's' : ''} detected
+            {stacks.some(s => s.type.includes('Week 17')) && (
+              <span className="text-orange-400 ml-2">• Championship Week matchup included</span>
+            )}
             {stacks.some(s => s.strength === 'Elite') && (
               <span className="text-green-400 ml-2">• Elite correlation potential</span>
             )}
