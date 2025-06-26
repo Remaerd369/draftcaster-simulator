@@ -382,13 +382,13 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         )}
 
         {/* Players Grid */}
-        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 mb-3 sm:mb-4">
           {stack.players.map((player, playerIndex) => {
             const adpBadge = getADPDeltaBadge(player.adpDelta);
             return (
               <div 
                 key={`${player.name}-${playerIndex}`}
-                className={`relative flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+                className={`relative flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
               >
                 <div className="flex-shrink-0">
                   <Badge variant="outline" className="text-xs font-bold">
@@ -396,14 +396,14 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
                   </Badge>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-semibold truncate">{player.name}</div>
+                  <div className="font-semibold text-sm truncate">{player.name}</div>
                   {player.round && (
                     <div className="text-xs opacity-75">Round {player.round}</div>
                   )}
                 </div>
                 {adpBadge && (
                   <div 
-                    className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
+                    className={`absolute top-1 right-1 px-1 sm:px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
                     title={adpBadge.tooltip}
                   >
                     {adpBadge.text}
@@ -452,20 +452,22 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           Stack Analysis
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="space-y-4 sm:space-y-6 p-3 sm:p-6">
         
         {/* Week 17 Championship Matchups Section */}
         {week17Matchups.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <Trophy className="h-5 w-5 text-orange-400" />
-              <h3 className="text-lg font-semibold text-orange-400">Championship Week Matchups</h3>
-              <Badge className="bg-orange-500/20 text-orange-300 border-orange-400/30">
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 sm:mb-4">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 sm:h-5 w-4 sm:w-5 text-orange-400" />
+                <h3 className="text-base sm:text-lg font-semibold text-orange-400">Championship Week Matchups</h3>
+              </div>
+              <Badge className="bg-orange-500/20 text-orange-300 border-orange-400/30 self-start sm:self-auto">
                 Week 17
               </Badge>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {week17Matchups.map((stack, index) => renderStackCard(stack, index, true))}
             </div>
             
@@ -488,16 +490,18 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
 
         {/* Team Stacks Section */}
         {teamStacks.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <Users className="h-5 w-5 text-blue-400" />
-              <h3 className="text-lg font-semibold text-blue-400">Team Stacks</h3>
-              <Badge className="bg-blue-500/20 text-blue-300 border-blue-400/30">
+          <div className="space-y-3 sm:space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3 sm:mb-4">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 sm:h-5 w-4 sm:w-5 text-blue-400" />
+                <h3 className="text-base sm:text-lg font-semibold text-blue-400">Team Stacks</h3>
+              </div>
+              <Badge className="bg-blue-500/20 text-blue-300 border-blue-400/30 self-start sm:self-auto">
                 {teamStacks.length} {teamStacks.length === 1 ? 'Stack' : 'Stacks'}
               </Badge>
             </div>
             
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {teamStacks.map((stack, index) => renderStackCard(stack, index, false))}
             </div>
           </div>
@@ -506,8 +510,8 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
 
 
         {/* Summary Statistics */}
-        <div className="mt-8 p-6 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-500/30">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+        <div className="mt-6 sm:mt-8 p-3 sm:p-6 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-500/30">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-center">
             <div>
               <div className="text-2xl font-bold text-white">{stacks.length}</div>
               <div className="text-xs text-gray-400">Total Correlations</div>
