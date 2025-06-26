@@ -350,10 +350,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/drafts/saved", async (req, res) => {
     try {
       // Get all paused draft rooms (simplified approach)
-      const allRooms = await storage.getAllDraftRooms?.() || [];
-      const pausedRooms = allRooms.filter(room => room.status === "paused");
+      const allRooms = await storage.getAllDraftRooms();
+      const pausedRooms = allRooms.filter((room: any) => room.status === "paused");
       
-      res.json(pausedRooms.map(room => ({
+      res.json(pausedRooms.map((room: any) => ({
         id: room.id,
         sessionId: room.roomCode,
         currentPick: room.picks.length + 1,
@@ -645,11 +645,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'User team not found' });
       }
 
-      const userPicks = userTeam.picks || [];
+      const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id) || [];
       const players = await storage.getAllPlayers();
       
       // Generate comprehensive summary data
-      const summaryData = await generateComprehensiveDraftSummary(userPicks, allPicks, room.teams, players);
+      const summaryData = generateComprehensiveDraftSummary(userPicks, allPicks, room.teams, players);
       
       res.json(summaryData);
     } catch (error) {
@@ -659,7 +659,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Helper function to generate comprehensive draft summary
-  async function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[]) {
+  function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[]) {
     const playerMap = new Map(players.map(p => [p.name, p]));
     
     // Calculate grades

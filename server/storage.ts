@@ -17,7 +17,7 @@ export interface IStorage {
   getDraftRoomByCode(roomCode: string): Promise<DraftRoom | undefined>;
   updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined>;
   getDraftRoomById(id: number): Promise<DraftRoom | undefined>;
-  getAllDraftRooms?(): Promise<DraftRoom[]>;
+  getAllDraftRooms(): Promise<DraftRoom[]>;
 }
 
 export class DatabaseStorage implements IStorage {
