@@ -171,17 +171,12 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       const rightTeamPlayers: StackPlayer[] = [];
 
       stack.players.forEach(player => {
-        console.log(`🔍 Player: ${player.name} - teamAffiliation: "${player.teamAffiliation}" - team1: "${team1}" - team2: "${team2}"`);
-        
-        // Use teamAffiliation field from backend to properly separate players
+        // Use teamAffiliation field to properly separate players by their NFL teams
         if (player.teamAffiliation === team1) {
-          console.log(`✅ ${player.name} assigned to team1 (${team1})`);
           leftTeamPlayers.push(player);
         } else if (player.teamAffiliation === team2) {
-          console.log(`✅ ${player.name} assigned to team2 (${team2})`);
           rightTeamPlayers.push(player);
         } else {
-          console.log(`⚠️ ${player.name} teamAffiliation "${player.teamAffiliation}" doesn't match ${team1} or ${team2} - using fallback`);
           // Fallback if teamAffiliation doesn't match either team
           if (leftTeamPlayers.length <= rightTeamPlayers.length) {
             leftTeamPlayers.push(player);

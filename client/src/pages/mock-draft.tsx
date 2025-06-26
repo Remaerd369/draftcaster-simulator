@@ -589,7 +589,10 @@ export default function MockDraftPage() {
           name: pick.playerName,
           position: pick.position,
           round: Math.ceil(pick.pick / 12),
-          team: team
+          teamAffiliation: team,
+          pick: pick.pick,
+          adp: pick.adp,
+          adpDelta: pick.adp ? (pick.adp - pick.pick) : 0
         });
       }
     });
