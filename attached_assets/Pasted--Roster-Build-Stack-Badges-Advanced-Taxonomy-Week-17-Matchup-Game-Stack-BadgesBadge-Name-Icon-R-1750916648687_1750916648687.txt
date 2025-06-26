@@ -1,0 +1,192 @@
+🏷️ Roster Build/Stack Badges: Advanced Taxonomy
+
+Week 17 Matchup/Game Stack BadgesBadge Name
+Icon
+Requirements
+Example Build
+Description
+Week 17 Correlation
+🏆
+1+ player from each W17-opposing team
+GB + BAL
+Both teams have a player for championship week
+Game Stack (2v2)
+🔥
+2+ players from each team in same NFL game
+GB 2 + BAL 2
+True “game stack” for max shootout upside
+Game Onslaught (3v3+)
+💥
+3+ from each side, same game
+GB 3 + BAL 3
+Maximize game environment, unique upside
+Bring-back Stack
+🔄
+RB/WR/TE from both sides, same game
+GB WR + BAL WR
+“Bring-back” for correlated playoff exposure
+Team Core/Heavy Stack BadgesBadge Name
+Icon
+Requirements
+Example Build
+Description
+Team Triple Core
+👑
+QB + RB + WR from same team
+GB QB, RB, WR
+Team’s offensive core stack
+Team Quad Stack
+🏰
+QB + 2 WR + RB/TE from same team
+GB QB, WR, WR, RB
+Main pass/catch/core group
+WR Avalanche
+🌊
+3+ WR from same team
+BAL WR, WR, WR
+Heavy pass game exposure
+Backfield Stack
+🚚
+2+ RB from same team
+GB RB, RB
+Handcuff or RB committee
+QB + 2 WR Stack
+🎯
+QB + 2 WR from same team
+GB QB, WR, WR
+Classic alpha stack
+QB + TE Stack
+🪝
+QB + TE from same team
+BAL QB, TE
+QB/TE pairing
+RB + WR Stack
+⚡
+RB + WR from same team
+BAL RB, WR
+Primary RB/WR duo
+WR/TE Pass Stack
+✈️
+2+ pass catchers (WR/TE) same team
+BAL WR, TE
+Pass-heavy bet
+Team Onslaught
+🧨
+4+ from same team
+GB QB, RB, WR, WR
+Team onslaught
+Positional/Role Stack BadgesBadge Name
+Icon
+Requirements
+Example Build
+Description
+Skinny Stack
+🩻
+QB + one skill (WR/RB/TE)
+GB QB + WR
+Simple two-man connection
+Double Stack
+👬
+QB + two skill players
+GB QB + WR + RB
+High-upside double up
+Triple Stack
+👪
+QB + three skill players
+GB QB + WR + WR + TE
+True triple threat
+Handcuff Stack
+🔗
+2 RBs from same team
+GB RB, RB
+RB + handcuff protection
+QB+TE Stack
+🪝
+QB + TE
+BAL QB + TE
+Rare, high-upside for elite TEs
+RB + WR Stack
+⚡
+RB + WR from same team
+BAL RB, WR
+Dual skill bet
+Construction/Strategy Badges (Detect Roster Archetypes)Badge Name
+Icon
+Requirements
+Description
+Anchor RB
+🦸
+1 RB in first 3 rounds, WR-heavy start
+Hero RB archetype
+Zero RB
+🚫
+No RBs first 5 rounds
+WR avalanche, Zero-RB build
+Double Hero RB
+👯
+2 RB in first 3, then heavy WR
+2 anchors then WR
+Robust RB
+💪
+3+ RB in first 5
+RB-heavy, old-school
+Hyperfragile
+🔺
+2–3 RBs early, then only WR/TE
+Risky, high-upside
+4WR Early
+⚡
+4 WR in first 6 rounds
+WR first approach
+Late QB
+⏰
+First QB after round 8
+Streaming QB play
+Team Stack Focused
+🧬
+2+ team stacks of QB+2 skill positions
+Multiple core stacks
+Game Stack Focused
+🔥
+2+ game stacks (multi-team)
+True game environment focus
+Balanced
+⚖️
+2+ QB, 4+ RB, 4+ WR, 2+ TE
+Classic even build
+Naked QB
+🕴️
+Only QB from that team, no stack
+“Naked” upside QB
+Uniqueness/High-Risk BadgesBadge Name
+Icon
+Requirements
+Description
+Contrarian Stack
+👽
+3+ players from low-ADP team
+Fades chalk, unique
+Max Correlation
+📈
+3+ correlated players from both teams, same game
+Upside/variance play
+Diversified
+🌐
+No more than 1 from any team
+Max floor, zero correlation
+Onslaught Only
+🔥
+5+ from one team
+All-in on one offense
+Mega Bring-back
+♻️
+3 from each side, same game
+“Bring-back” on steroids
+How to Use:
+• Display these badges under the draft summary, player hover, or as icons next to the roster grid/board.
+• Show only when requirements are met—e.g., don’t show “Team Quad Stack” unless all pieces are rostered.
+• Combine badges for ultimate stacks: If user has “GB QB+RB+WR” and “BAL WR+WR+RB” and both are Week 17 matchups, show all relevant badges:
+• “🏆 Week 17 Correlation: GB vs BAL”
+• “👑 GB Team Triple Core”
+• “🌊 BAL WR Avalanche” (if 3+ WR)
+• “💥 Game Onslaught (3v3)”
