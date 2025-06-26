@@ -1806,7 +1806,7 @@ export default function MockDraftPage() {
                     <div
                       key={player.id}
                       onClick={() => isUserTurn && handleDraftPick(player)}
-                      className={`p-3 rounded-lg border transition-all cursor-pointer ${
+                      className={`p-3 rounded-lg border transition-all cursor-pointer relative ${
                         isUserTurn
                           ? "hover:border-primary hover:bg-primary/10"
                           : "opacity-60 cursor-not-allowed"
@@ -1820,6 +1820,76 @@ export default function MockDraftPage() {
                           : "border-blue-500/30 bg-blue-500/5"
                       }`}
                     >
+                      {/* Strategy Completion Badges - Top Right Corner */}
+                      {strategyBadges.length > 0 && (
+                        <div className="absolute -top-1 -right-1 flex flex-col gap-1 z-10">
+                          {strategyBadges.slice(0, 3).map((badge, index) => {
+                            const getCompletionBadgeStyle = (color: string) => {
+                              switch (color) {
+                                case "indigo":
+                                  return "bg-indigo-600 border-indigo-400";
+                                case "emerald":
+                                  return "bg-emerald-600 border-emerald-400";
+                                case "green":
+                                  return "bg-green-600 border-green-400";
+                                case "lime":
+                                  return "bg-lime-600 border-lime-400";
+                                case "cyan":
+                                  return "bg-cyan-600 border-cyan-400";
+                                case "sky":
+                                  return "bg-sky-600 border-sky-400";
+                                case "slate":
+                                  return "bg-slate-600 border-slate-400";
+                                case "amber":
+                                  return "bg-amber-600 border-amber-400";
+                                default:
+                                  return "bg-primary border-primary";
+                              }
+                            };
+
+                            const getCompletionEmoji = (type: string) => {
+                              switch (type) {
+                                case 'ZeroRB': return '🚫';
+                                case 'HeroRB': return '🦸';
+                                case 'DoubleHeroRB': return '👯';
+                                case 'RobustRB': return '💪';
+                                case 'WRAvalanche': return '🌊';
+                                case '4WREarly': return '⚡';
+                                case 'LateQB': return '⏰';
+                                case 'Hyperfragile': return '🔺';
+                                default: return '✓';
+                              }
+                            };
+
+                            return (
+                              <div
+                                key={index}
+                                className={`w-6 h-6 rounded-full border-2 ${getCompletionBadgeStyle(badge.color)} text-white flex items-center justify-center text-xs font-bold shadow-lg backdrop-blur-sm relative group cursor-help`}
+                                title={badge.text}
+                              >
+                                {getCompletionEmoji(badge.type)}
+                                
+                                {/* Strategy Completion Tooltip */}
+                                <div className="absolute bottom-full right-0 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50">
+                                  <div className="font-semibold">{badge.text}</div>
+                                  <div className="text-gray-300 mt-1 text-[10px]">
+                                    {badge.type === 'ZeroRB' && 'No RBs in first 5 rounds - prioritizing WR depth'}
+                                    {badge.type === 'HeroRB' && '1 elite RB + WR heavy - balanced upside approach'}
+                                    {badge.type === 'DoubleHeroRB' && '2 RBs early then WR focus - stability strategy'}
+                                    {badge.type === 'RobustRB' && '3+ RBs early - position strength approach'}
+                                    {badge.type === 'WRAvalanche' && '5+ WRs by round 7 - ceiling maximizing'}
+                                    {badge.type === '4WREarly' && '4 WRs in first 6 rounds - receiver priority'}
+                                    {badge.type === 'LateQB' && 'QB after round 8 - streaming approach'}
+                                    {badge.type === 'Hyperfragile' && 'Few RBs + many WRs - high risk/reward'}
+                                  </div>
+                                  <div className="absolute top-full right-2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
                       <div className="space-y-2">
                         <div className="flex items-center gap-2">
                           <Badge
@@ -1845,8 +1915,8 @@ export default function MockDraftPage() {
                           )}
                         </div>
                         
-                        {/* Advanced Stack & Strategy Badges */}
-                        {(highlights.stackBadges?.length > 0 || strategyBadges.length > 0 || highlights.strategyGuidance?.length > 0) && (
+                        {/* Stack & Strategy Guidance Badges (Bottom Area) */}
+                        {(highlights.stackBadges?.length > 0 || highlights.strategyGuidance?.length > 0) && (
                           <div className="space-y-1">
                             {/* Strategy Guidance Badges */}
                             {highlights.strategyGuidance && highlights.strategyGuidance.length > 0 && (
@@ -1869,7 +1939,7 @@ export default function MockDraftPage() {
                             {/* Stack Badges */}
                             {highlights.stackBadges && highlights.stackBadges.length > 0 && (
                               <div className="flex flex-wrap gap-1">
-                                {highlights.stackBadges.slice(0, 3).map((badge, index) => {
+                                {highlights.stackBadges.slice(0, 4).map((badge, index) => {
                                   const getBadgeStyle = (color: string) => {
                                     switch (color) {
                                       case "gradient-blue-green":
@@ -1910,60 +1980,6 @@ export default function MockDraftPage() {
                                           <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
                                         </div>
                                       )}
-                                    </span>
-                                  );
-                                })}
-                              </div>
-                            )}
-                            
-                            {/* Strategy Badges */}
-                            {strategyBadges.length > 0 && (
-                              <div className="flex flex-wrap gap-1">
-                                {strategyBadges.slice(0, 2).map((badge, index) => {
-                                  const getStrategyStyle = (color: string) => {
-                                    switch (color) {
-                                      case "indigo":
-                                        return "bg-gradient-to-r from-indigo-600/80 to-indigo-400/80 text-white border border-indigo-400/30";
-                                      case "emerald":
-                                        return "bg-gradient-to-r from-emerald-600/80 to-emerald-400/80 text-white border border-emerald-400/30";
-                                      case "green":
-                                        return "bg-gradient-to-r from-green-600/80 to-green-400/80 text-white border border-green-400/30";
-                                      case "lime":
-                                        return "bg-gradient-to-r from-lime-600/80 to-lime-400/80 text-white border border-lime-400/30";
-                                      case "cyan":
-                                        return "bg-gradient-to-r from-cyan-600/80 to-cyan-400/80 text-white border border-cyan-400/30";
-                                      case "sky":
-                                        return "bg-gradient-to-r from-sky-600/80 to-sky-400/80 text-white border border-sky-400/30";
-                                      case "slate":
-                                        return "bg-gradient-to-r from-slate-600/80 to-slate-400/80 text-white border border-slate-400/30";
-                                      case "amber":
-                                        return "bg-gradient-to-r from-amber-600/80 to-amber-400/80 text-black border border-amber-400/30";
-                                      default:
-                                        return "bg-gray-600/80 text-white border border-gray-400/30";
-                                    }
-                                  };
-
-                                  return (
-                                    <span
-                                      key={index}
-                                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shadow-md backdrop-blur-sm ${getStrategyStyle(badge.color)} relative group cursor-help`}
-                                    >
-                                      {badge.text}
-                                      {/* Strategy Tooltip with explanation */}
-                                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-50 max-w-xs">
-                                        <div className="font-semibold">{badge.text}</div>
-                                        <div className="text-gray-300 mt-1 text-[10px]">
-                                          {badge.type === 'ZeroRB' && 'No RBs in first 5 rounds - prioritizing WR depth'}
-                                          {badge.type === 'HeroRB' && '1 elite RB + WR heavy - balanced upside approach'}
-                                          {badge.type === 'DoubleHeroRB' && '2 RBs early then WR focus - stability strategy'}
-                                          {badge.type === 'RobustRB' && '3+ RBs early - position strength approach'}
-                                          {badge.type === 'WRAvalanche' && '5+ WRs by round 7 - ceiling maximizing'}
-                                          {badge.type === '4WREarly' && '4 WRs in first 6 rounds - receiver priority'}
-                                          {badge.type === 'LateQB' && 'QB after round 8 - streaming approach'}
-                                          {badge.type === 'Hyperfragile' && 'Few RBs + many WRs - high risk/reward'}
-                                        </div>
-                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
-                                      </div>
                                     </span>
                                   );
                                 })}

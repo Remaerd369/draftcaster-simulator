@@ -103,6 +103,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- June 26, 2025: Strategy Badge Visual Separation & UI Enhancement
+  - ✅ Separated strategy completion badges from stack badges for better space management
+  - ✅ Added circular strategy badges (🚫 Zero RB, 🦸 Hero RB, etc.) in top-right corner of player cards
+  - ✅ Enhanced visual hierarchy with distinct styling for completion vs guidance badges
+  - ✅ Improved tooltip system with detailed strategy explanations and proper positioning
+  - ✅ Optimized badge display allowing more stack badges (up to 4) in bottom section
+  - → Strategy completion badges now visually separated with dedicated circular design
+
 - June 24, 2025: Advanced Stack Highlighting & Live Strategy Detection
   - ✅ Complete replacement of static strategy selection with dynamic real-time detection
   - ✅ Advanced stack detection: Super Stack, Double Stack, Skinny Stack, Team Stack, Handcuffs, Week 17, Game Stack, Onslaught
