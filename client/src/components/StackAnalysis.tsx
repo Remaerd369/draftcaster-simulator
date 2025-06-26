@@ -27,8 +27,17 @@ interface StackAnalysisProps {
 
 export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   // Separate team stacks from Week 17 matchups
-  const teamStacks = stacks.filter(stack => !stack.type.includes('Week 17'));
-  const week17Matchups = stacks.filter(stack => stack.type.includes('Week 17'));
+  // Properly separate Week 17 matchups from regular team stacks
+  const week17Matchups = stacks.filter(stack => stack.type === 'Week 17 Matchup');
+  const teamStacks = stacks.filter(stack => stack.type !== 'Week 17 Matchup');
+  
+  console.log('🔍 StackAnalysis Debug:', {
+    totalStacks: stacks.length,
+    week17Count: week17Matchups.length,
+    teamStackCount: teamStacks.length,
+    week17Teams: week17Matchups.map(s => s.nflTeam),
+    teamStackTeams: teamStacks.map(s => ({ team: s.nflTeam, type: s.type }))
+  });
 
   function getStackStrengthColor(strength: string) {
     switch (strength) {
@@ -176,21 +185,21 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
             rightTeamPlayers.push(player);
           }
         } else {
-          // Fallback: name-based detection for existing data
-          if (stack.description.includes('CIN vs ARI')) {
-            if (['Ja\'Marr Chase', 'Joe Burrow'].includes(player.name)) {
+          // Fallback: detect team by player NFL team for MIA vs TB matchup
+          if (stack.description.includes('MIA vs TB')) {
+            if (['Tyreek Hill', 'Tua Tagovailoa'].includes(player.name)) {
               leftTeamPlayers.push(player);
-            } else {
+            } else if (['Mike Evans', 'Chris Godwin', 'Baker Mayfield'].includes(player.name)) {
               rightTeamPlayers.push(player);
             }
-          } else if (stack.description.includes('HOU vs LAC')) {
-            if (['Joe Mixon', 'C.J. Stroud'].includes(player.name)) {
+          } else if (stack.description.includes('MIN vs DET')) {
+            if (['Justin Jefferson', 'Aaron Jones'].includes(player.name)) {
               leftTeamPlayers.push(player);
-            } else {
+            } else if (['Amon-Ra St. Brown', 'Jahmyr Gibbs'].includes(player.name)) {
               rightTeamPlayers.push(player);
             }
           } else {
-            // Default split by index
+            // For other matchups, split evenly
             if (leftTeamPlayers.length <= rightTeamPlayers.length) {
               leftTeamPlayers.push(player);
             } else {

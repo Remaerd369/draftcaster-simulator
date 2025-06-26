@@ -1088,10 +1088,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
         let description = '';
         
-        if (qbs.length >= 1 && passCatchers >= 2) {
-          stackType = 'Super Stack';
-          strength = 'Elite';
-          description = `${team} QB + ${passCatchers} pass catchers - Elite ceiling potential`;
+        // Enhanced scoring logic based on your specifications
+        if (passCatchers >= 2) {
+          if (qbs.length >= 1 && rbs.length >= 1) {
+            stackType = 'Balanced Stack';
+            strength = 'Strong';
+            description = `Complete ${team} offensive stack with QB, RB, and ${passCatchers} pass-catchers`;
+          } else if (qbs.length >= 1) {
+            stackType = 'Team Stack';
+            strength = 'Elite';
+            description = `Elite ${team} passing stack with QB and ${passCatchers} receivers`;
+          } else {
+            stackType = 'Mini Stack';
+            strength = 'Decent';
+            description = `${team} receiving corps with ${passCatchers} pass-catchers`;
+          }
         } else if (qbs.length >= 1 && passCatchers >= 1) {
           stackType = 'Team Stack';
           strength = 'Strong';
