@@ -953,49 +953,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
   
   function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>) {
-    const teamGroups: { [key: string]: any[] } = {};
+    // Group picks by NFL team using playerTeam field from draft picks
+    const teamGroups: { [team: string]: any[] } = {};
     
     userPicks.forEach(pick => {
-      const player = playerMap.get(pick.playerName);
-      if (player && player.team) {  // Use player.team which is the NFL team
-        if (!teamGroups[player.team]) {
-          teamGroups[player.team] = [];
+      // Use playerTeam directly from the pick data (more reliable than looking up in playerMap)
+      const team = pick.playerTeam;
+      if (team) {
+        if (!teamGroups[team]) {
+          teamGroups[team] = [];
         }
-        teamGroups[player.team].push({
-          playerName: pick.playerName,
+        teamGroups[team].push({
+          name: pick.playerName,
           position: pick.position,
-          team: player.team,  // NFL team not fantasy team
           round: Math.ceil(pick.pick / 12),
-          pick: pick.pick,
-          adp: player.adp
+          team: team
         });
       }
     });
-    
+
     const stacks: any[] = [];
     
+    // Analyze each team group for stacks
     Object.entries(teamGroups).forEach(([team, players]) => {
       if (players.length >= 2) {
-        const qb = players.find(p => p.position === 'QB');
-        const passers = players.filter(p => ['WR', 'TE'].includes(p.position));
+        const qbs = players.filter(p => p.position === 'QB');
+        const wrs = players.filter(p => p.position === 'WR');
+        const tes = players.filter(p => p.position === 'TE');
+        const rbs = players.filter(p => p.position === 'RB');
         
-        if (qb && passers.length >= 1) {
-          stacks.push({
-            type: passers.length >= 2 ? 'Super Stack' : 'Team Stack',
-            players: [qb, ...passers],
-            strength: passers.length >= 2 ? 'Elite' : 'Strong',
-            description: `${team} ${qb.playerName} + ${passers.map(p => p.playerName).join(', ')}`,
-            nflTeam: team
-          });
-        } else if (players.length >= 2) {
-          stacks.push({
-            type: 'Team Stack',
-            players: players,
-            strength: 'Decent',
-            description: `${team} stack: ${players.map(p => p.playerName).join(', ')}`,
-            nflTeam: team
-          });
+        const passCatchers = wrs.length + tes.length;
+        
+        let stackType = 'Mini Stack';
+        let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
+        let description = '';
+        
+        if (qbs.length >= 1 && passCatchers >= 2) {
+          stackType = 'Super Stack';
+          strength = 'Elite';
+          description = `${team} QB + ${passCatchers} pass catchers - Elite ceiling potential`;
+        } else if (qbs.length >= 1 && passCatchers >= 1) {
+          stackType = 'Team Stack';
+          strength = 'Strong';
+          description = `${team} QB + pass catcher - Strong correlation upside`;
+        } else if (rbs.length >= 2) {
+          stackType = 'RB Stack';
+          strength = 'Decent';
+          description = `${team} backfield - Handcuff protection or committee bet`;
+        } else if (players.length >= 3) {
+          stackType = 'Heavy Stack';
+          strength = 'Strong';
+          description = `${team} heavy exposure - High correlation risk/reward`;
+        } else {
+          stackType = 'Mini Stack';
+          strength = 'Decent';
+          description = `${team} mini stack - Light correlation play`;
         }
+        
+        stacks.push({
+          type: stackType,
+          players: players,
+          strength,
+          description,
+          nflTeam: team
+        });
       }
     });
     

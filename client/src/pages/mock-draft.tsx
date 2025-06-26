@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Download, Settings, Award, TrendingDown, Users, BarChart3 } from "lucide-react";
 import CompletedDrafts from "@/components/CompletedDrafts";
+import StackAnalysis from "@/components/StackAnalysis";
 import type { Player } from "@shared/schema";
 
 interface DraftSetupOptions {
@@ -519,33 +520,69 @@ export default function MockDraftPage() {
   }
 
   function analyzeStacks(picks: any[]): any[] {
-    const stacks: any[] = [];
-    const teams = picks.reduce((acc: any, pick) => {
-      if (!acc[pick.team]) acc[pick.team] = [];
-      acc[pick.team].push(pick);
-      return acc;
-    }, {});
-
-    Object.entries(teams).forEach(([team, players]: [string, any]) => {
-      if (players.length >= 2) {
-        const hasQB = players.some((p: any) => p.position === 'QB');
-        const hasWR = players.some((p: any) => p.position === 'WR');
-        
-        if (hasQB && hasWR) {
-          stacks.push({
-            type: `${team} QB+WR Stack`,
-            players,
-            strength: players.length >= 3 ? 'Elite' : 'Strong',
-            description: `${players.length} players from ${team} create upside correlation`
-          });
-        } else {
-          stacks.push({
-            type: `${team} Team Stack`,
-            players,
-            strength: 'Decent',
-            description: `${players.length} players from same team`
-          });
+    // Group picks by NFL team using playerTeam field
+    const teamGroups: { [team: string]: any[] } = {};
+    
+    picks.forEach(pick => {
+      const team = pick.playerTeam || pick.team;
+      if (team) {
+        if (!teamGroups[team]) {
+          teamGroups[team] = [];
         }
+        teamGroups[team].push({
+          name: pick.playerName,
+          position: pick.position,
+          round: Math.ceil(pick.pick / 12),
+          team: team
+        });
+      }
+    });
+
+    const stacks: any[] = [];
+    
+    // Analyze each team group for stacks
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      if (players.length >= 2) {
+        const qbs = players.filter(p => p.position === 'QB');
+        const wrs = players.filter(p => p.position === 'WR');
+        const tes = players.filter(p => p.position === 'TE');
+        const rbs = players.filter(p => p.position === 'RB');
+        
+        const passCatchers = wrs.length + tes.length;
+        
+        let stackType = 'Mini Stack';
+        let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
+        let description = '';
+        
+        if (qbs.length >= 1 && passCatchers >= 2) {
+          stackType = 'Super Stack';
+          strength = 'Elite';
+          description = `${team} QB + ${passCatchers} pass catchers - Elite ceiling potential`;
+        } else if (qbs.length >= 1 && passCatchers >= 1) {
+          stackType = 'Team Stack';
+          strength = 'Strong';
+          description = `${team} QB + pass catcher - Strong correlation upside`;
+        } else if (rbs.length >= 2) {
+          stackType = 'RB Stack';
+          strength = 'Decent';
+          description = `${team} backfield - Handcuff protection or committee bet`;
+        } else if (players.length >= 3) {
+          stackType = 'Heavy Stack';
+          strength = 'Strong';
+          description = `${team} heavy exposure - High correlation risk/reward`;
+        } else {
+          stackType = 'Mini Stack';
+          strength = 'Decent';
+          description = `${team} mini stack - Light correlation play`;
+        }
+        
+        stacks.push({
+          type: stackType,
+          players: players,
+          strength,
+          description,
+          nflTeam: team
+        });
       }
     });
 
