@@ -970,43 +970,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
   
   function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>) {
-    // Group picks by NFL team using playerTeam field from draft picks
+    console.log('🔍 FRESH Stack Analysis - Processing picks:', userPicks.map(p => `${p.playerName}(${p.position},${p.playerTeam})`));
+    
+    // STEP 1: Group ALL picks by exact playerTeam field (no validation, use as-is)
     const teamGroups: { [team: string]: any[] } = {};
     
     userPicks.forEach(pick => {
-      // Validate team assignment against authentic NFL roster data
-      const validatedTeam = validatePlayerTeam(pick.playerName, pick.playerTeam);
+      const nflTeam = pick.playerTeam;
       
-      if (validatedTeam) {
-        if (!teamGroups[validatedTeam]) {
-          teamGroups[validatedTeam] = [];
+      if (nflTeam) {
+        if (!teamGroups[nflTeam]) {
+          teamGroups[nflTeam] = [];
         }
         const player = playerMap.get(pick.playerName);
-        const adpDelta = player?.adp ? (player.adp - pick.pick) : 0;
         
-        teamGroups[validatedTeam].push({
+        teamGroups[nflTeam].push({
           name: pick.playerName,
           position: pick.position,
           round: Math.ceil(pick.pick / 12),
-          teamAffiliation: validatedTeam,
+          teamAffiliation: nflTeam,
           pick: pick.pick,
           adp: player?.adp || 0,
-          adpDelta: adpDelta
+          adpDelta: player?.adp ? (player.adp - pick.pick) : 0
         });
       }
     });
 
-    console.log('🔍 Stack Analysis Debug - Team Groups:', teamGroups);
-    console.log('🔍 Team Groups Keys:', Object.keys(teamGroups));
-    console.log('🔍 Team Groups Sizes:', Object.entries(teamGroups).map(([team, players]) => `${team}: ${players.length} players`));
-    
-    // Debug individual team analysis
-    Object.entries(teamGroups).forEach(([team, players]) => {
-      if (players.length >= 2) {
-        console.log(`🔍 Analyzing ${team} with ${players.length} players:`, 
-          players.map(p => `${p.name} (${p.position})`));
-      }
-    });
+    console.log('🔍 Current Team Groups:', Object.entries(teamGroups).map(([team, players]) => 
+      `${team}: ${players.map(p => `${p.name}(${p.position})`).join(', ')}`
+    ));
 
     const stacks: any[] = [];
     
