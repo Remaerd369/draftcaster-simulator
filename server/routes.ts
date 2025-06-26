@@ -1036,20 +1036,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (team1Players.length > 0 && team2Players.length > 0) {
         console.log(`✅ Week 17 Matchup Found: ${team1} vs ${team2}`);
         
-        // Add team info and ADP delta calculation for players
+        // Add team info and ADP delta calculation for players - FIXED team assignment
         const team1PlayersWithTeam = team1Players.map(p => {
-          const adpDelta = p.adp && p.round ? (p.adp - ((p.round - 1) * 12 + 6)) : 0; // Approximate pick calculation
+          const player = playerMap.get(p.name);
+          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
           return {
             ...p,
-            teamAffiliation: team1,
+            teamAffiliation: team1, // This player is actually ON team1
             adpDelta: adpDelta
           };
         });
         const team2PlayersWithTeam = team2Players.map(p => {
-          const adpDelta = p.adp && p.round ? (p.adp - ((p.round - 1) * 12 + 6)) : 0; // Approximate pick calculation
+          const player = playerMap.get(p.name);
+          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
           return {
             ...p,
-            teamAffiliation: team2,
+            teamAffiliation: team2, // This player is actually ON team2
             adpDelta: adpDelta
           };
         });

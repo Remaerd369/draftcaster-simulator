@@ -240,18 +240,7 @@ export default function MockDraftPage() {
       const result = await res.json();
       console.log('✅ Pick successful:', result);
       
-      // Force immediate state refresh after pick
-      setTimeout(async () => {
-        try {
-          const roomRes = await fetch(`/api/draft/rooms/${draftState.sessionId}`);
-          if (roomRes.ok) {
-            const roomData = await roomRes.json();
-            setDraftState(prev => prev ? { ...prev, ...roomData } : null);
-          }
-        } catch (refreshError) {
-          console.error('Failed to refresh after pick:', refreshError);
-        }
-      }, 100);
+      // Let the polling mechanism handle the state update naturally
       
     } catch (error) {
       console.error('❌ Pick failed:', error);
