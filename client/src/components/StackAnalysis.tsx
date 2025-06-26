@@ -1,6 +1,7 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Trophy, Users, Zap, Crown } from "lucide-react";
 
 interface StackPlayer {
   name: string;
@@ -21,46 +22,134 @@ interface StackAnalysisProps {
 }
 
 export default function StackAnalysis({ stacks }: StackAnalysisProps) {
+  // Separate team stacks from Week 17 matchups
+  const teamStacks = stacks.filter(stack => !stack.type.includes('Week 17'));
+  const week17Matchups = stacks.filter(stack => stack.type.includes('Week 17'));
+
   function getStackStrengthColor(strength: string) {
     switch (strength) {
       case 'Elite':
-        return 'bg-green-600 text-white';
+        return 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg';
       case 'Strong':
-        return 'bg-blue-600 text-white';
+        return 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg';
       case 'Decent':
-        return 'bg-yellow-600 text-white';
+        return 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white shadow-lg';
       case 'Weak':
-        return 'bg-red-600 text-white';
+        return 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg';
       default:
-        return 'bg-gray-600 text-white';
+        return 'bg-gradient-to-r from-gray-500 to-slate-500 text-white shadow-lg';
     }
   }
 
   function getPositionColor(position: string) {
     switch (position) {
       case 'QB':
-        return 'bg-blue-500 text-white';
+        return 'bg-red-500/90 text-white border-red-400 shadow-md';
       case 'RB':
-        return 'bg-orange-500 text-white';
+        return 'bg-green-500/90 text-white border-green-400 shadow-md';
       case 'WR':
-        return 'bg-purple-500 text-white';
+        return 'bg-yellow-500/90 text-black border-yellow-400 shadow-md';
       case 'TE':
-        return 'bg-teal-500 text-white';
+        return 'bg-blue-500/90 text-white border-blue-400 shadow-md';
       default:
-        return 'bg-gray-500 text-white';
+        return 'bg-gray-500/90 text-white border-gray-400 shadow-md';
     }
   }
 
-  if (!stacks || stacks.length === 0) {
+  function getStackTypeIcon(type: string) {
+    if (type.includes('Week 17')) return '🏆';
+    if (type.includes('Super')) return '⭐';
+    if (type.includes('Heavy')) return '💪';
+    if (type.includes('RB')) return '🏃';
+    return '🤝';
+  }
+
+  function renderStackCard(stack: StackAnalysis, index: number, isMatchup = false) {
+    return (
+      <div 
+        key={`${stack.nflTeam}-${index}`} 
+        className={`relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl ${
+          isMatchup 
+            ? 'bg-gradient-to-br from-orange-900/30 via-red-900/20 to-purple-900/30 border-orange-500/50' 
+            : 'bg-gradient-to-br from-slate-800/50 via-slate-700/30 to-slate-600/20 border-slate-500/30'
+        }`}
+      >
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.15)_1px,transparent_0)] [background-size:20px_20px]"></div>
+        </div>
+        
+        {/* Header Section */}
+        <div className="relative z-10 flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <div className={`px-4 py-2 rounded-full font-bold text-lg ${
+              isMatchup 
+                ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' 
+                : 'bg-gradient-to-r from-slate-600 to-slate-700 text-white'
+            } shadow-lg`}>
+              {stack.nflTeam}
+            </div>
+            <Badge className={`${getStackStrengthColor(stack.strength)} px-3 py-1 text-sm font-semibold`}>
+              {stack.strength}
+            </Badge>
+          </div>
+          
+          <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
+            isMatchup 
+              ? 'bg-orange-500/20 text-orange-300 border border-orange-400/30' 
+              : 'bg-slate-500/20 text-slate-300 border border-slate-400/30'
+          }`}>
+            <span className="text-lg">{getStackTypeIcon(stack.type)}</span>
+            {stack.type}
+          </div>
+        </div>
+
+        {/* Players Grid */}
+        <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+          {stack.players.map((player, playerIndex) => (
+            <div 
+              key={`${player.name}-${playerIndex}`}
+              className={`flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+            >
+              <div className="flex-shrink-0">
+                <Badge variant="outline" className="text-xs font-bold">
+                  {player.position}
+                </Badge>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold truncate">{player.name}</div>
+                {player.round && (
+                  <div className="text-xs opacity-75">Round {player.round}</div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Description */}
+        <div className="relative z-10 p-3 rounded-lg bg-black/20 backdrop-blur-sm border border-white/10">
+          <p className="text-sm text-gray-300 leading-relaxed italic">
+            {stack.description}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (stacks.length === 0) {
     return (
       <Card className="glass-card">
         <CardHeader>
-          <CardTitle className="text-white">Stack Analysis</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-white">
+            <Users className="h-5 w-5" />
+            Stack Analysis
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-8 text-gray-400">
-            <div>No team stacks detected</div>
-            <div className="text-sm mt-1">Draft players from the same NFL team to build stacks</div>
+          <div className="text-center py-12">
+            <Users className="h-16 w-16 text-gray-500 mx-auto mb-4" />
+            <div className="text-gray-400 text-lg mb-2">No correlations detected</div>
+            <div className="text-sm text-gray-500">Consider building QB + WR stacks for ceiling potential</div>
           </div>
         </CardContent>
       </Card>
@@ -70,58 +159,79 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   return (
     <Card className="glass-card">
       <CardHeader>
-        <CardTitle className="text-white">Stack Analysis</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-white">
+          <Zap className="h-5 w-5 text-blue-400" />
+          Stack Analysis
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        {stacks.map((stack, index) => (
-          <div key={`${stack.nflTeam}-${index}`} className="stack-card bg-white/5 rounded-lg p-4 border border-white/10">
-            {/* Stack Header with Badges */}
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <Badge className="bg-gray-700 text-white font-mono text-sm">
-                {stack.nflTeam}
-              </Badge>
-              <Badge className={`${getStackStrengthColor(stack.strength)} text-sm`}>
-                {stack.strength}
-              </Badge>
-              <Badge variant="outline" className="text-white border-white/30 text-sm flex items-center gap-1">
-                <span>{getStackTypeIcon(stack.type)}</span>
-                {stack.type}
+      <CardContent className="space-y-6">
+        
+        {/* Week 17 Championship Matchups Section */}
+        {week17Matchups.length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Trophy className="h-5 w-5 text-orange-400" />
+              <h3 className="text-lg font-semibold text-orange-400">Championship Week Matchups</h3>
+              <Badge className="bg-orange-500/20 text-orange-300 border-orange-400/30">
+                Week 17
               </Badge>
             </div>
-
-            {/* Player Chips */}
-            <div className="flex flex-wrap gap-2 mb-3">
-              {stack.players.map((player, playerIndex) => (
-                <span 
-                  key={`${player.name}-${playerIndex}`}
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${getPositionColor(player.position)}`}
-                >
-                  {player.name}
-                  <span className="text-xs opacity-80">({player.position})</span>
-                  {player.round && (
-                    <span className="text-xs opacity-60">R{player.round}</span>
-                  )}
-                </span>
-              ))}
+            
+            <div className="space-y-4">
+              {week17Matchups.map((stack, index) => renderStackCard(stack, index, true))}
             </div>
-
-            {/* Stack Description */}
-            <div className="text-sm text-gray-300 italic">
-              {stack.description}
+            
+            <div className="p-4 rounded-lg bg-gradient-to-r from-orange-500/10 to-red-500/10 border border-orange-500/20">
+              <div className="flex items-center gap-2 mb-2">
+                <Crown className="h-4 w-4 text-orange-400" />
+                <span className="text-sm font-semibold text-orange-300">Championship Week Advantage</span>
+              </div>
+              <p className="text-xs text-gray-300 leading-relaxed">
+                Having players from both sides of a Week 17 matchup creates elite ceiling potential when both teams need wins for playoff positioning.
+              </p>
             </div>
           </div>
-        ))}
-        
-        {/* Stack Summary */}
-        <div className="mt-6 p-4 bg-white/5 rounded-lg border border-white/10">
-          <div className="text-sm text-gray-300">
-            <strong className="text-white">Stack Summary:</strong> {stacks.length} correlation{stacks.length !== 1 ? 's' : ''} detected
-            {stacks.some(s => s.type.includes('Week 17')) && (
-              <span className="text-orange-400 ml-2">• Championship Week matchup included</span>
-            )}
-            {stacks.some(s => s.strength === 'Elite') && (
-              <span className="text-green-400 ml-2">• Elite correlation potential</span>
-            )}
+        )}
+
+        {/* Separator if both sections exist */}
+        {week17Matchups.length > 0 && teamStacks.length > 0 && (
+          <Separator className="my-6 bg-gradient-to-r from-transparent via-slate-500 to-transparent" />
+        )}
+
+        {/* Team Stacks Section */}
+        {teamStacks.length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="h-5 w-5 text-blue-400" />
+              <h3 className="text-lg font-semibold text-blue-400">Team Correlations</h3>
+              <Badge className="bg-blue-500/20 text-blue-300 border-blue-400/30">
+                {teamStacks.length} Stack{teamStacks.length !== 1 ? 's' : ''}
+              </Badge>
+            </div>
+            
+            <div className="grid gap-4">
+              {teamStacks.map((stack, index) => renderStackCard(stack, index, false))}
+            </div>
+          </div>
+        )}
+
+        {/* Summary Statistics */}
+        <div className="mt-8 p-6 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-500/30">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+            <div>
+              <div className="text-2xl font-bold text-white">{stacks.length}</div>
+              <div className="text-xs text-gray-400">Total Correlations</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-orange-400">{week17Matchups.length}</div>
+              <div className="text-xs text-gray-400">Week 17 Matchups</div>
+            </div>
+            <div>
+              <div className="text-2xl font-bold text-green-400">
+                {stacks.filter(s => s.strength === 'Elite').length}
+              </div>
+              <div className="text-xs text-gray-400">Elite Strength</div>
+            </div>
           </div>
         </div>
       </CardContent>
