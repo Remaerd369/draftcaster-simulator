@@ -135,17 +135,20 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         badges.push('⚡ WR Heavy: 3+ WRs');
       }
 
-      // Bring-Back logic: Prioritize by draft position/importance (earliest round = primary target)
-      const sortedPlayers = players.filter(p => p.round).sort((a, b) => (a.round || 99) - (b.round || 99));
-      const primaryPlayer = sortedPlayers[0];
+      // Bring-Back logic: Find the lone player from opposing team
+      const teamCounts = players.reduce((acc, player) => {
+        const team = player.teamAffiliation || '';
+        acc[team] = (acc[team] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
       
-      if (primaryPlayer) {
-        if (primaryPlayer.position === 'RB') {
-          badges.push('🔄 Bring-Back: vs RB');
-        } else if (primaryPlayer.position === 'WR') {
-          badges.push('🔄 Bring-Back: vs WR');
-        } else if (primaryPlayer.position === 'QB') {
-          badges.push('🔄 Bring-Back: vs QB');
+      // Find the team with only 1 player (the lone player)
+      const loneTeam = Object.entries(teamCounts).find(([team, count]) => count === 1);
+      
+      if (loneTeam) {
+        const lonePlayer = players.find(p => p.teamAffiliation === loneTeam[0]);
+        if (lonePlayer && ['RB', 'WR', 'QB', 'TE'].includes(lonePlayer.position)) {
+          badges.push(`🔄 Bring-Back: vs ${lonePlayer.position}`);
         }
       }
 
