@@ -508,15 +508,54 @@ export default function MockDraftPage() {
   }
 
   function findMissedOpportunities(picks: any[]): any[] {
-    // Simplified - would need full draft data for proper analysis
-    return picks
-      .filter((pick, index) => index < 5 && pick.adp && pick.pick > pick.adp + 10)
-      .map(pick => ({
-        round: Math.ceil(pick.pick / 12),
-        userPick: pick,
-        reasoning: `Better value available at ${pick.position} position`,
-        betterOptions: [] // Would need full player pool data
-      }));
+    if (!draftState?.allPicks || draftState.allPicks.length === 0) {
+      return [];
+    }
+
+    const missed: any[] = [];
+    
+    picks.forEach(userPick => {
+      // Find picks within 3 spots of user's pick
+      const pickRange = draftState.allPicks.filter((p: any) => 
+        Math.abs(p.pick - userPick.pick) <= 3 && 
+        p.team !== userPick.team
+      );
+      
+      // Find better options that were available
+      const betterOptions = pickRange
+        .filter((pick: any) => {
+          const userValue = userPick.adp ? userPick.adp - userPick.pick : 0;
+          const pickValue = pick.adp ? pick.adp - pick.pick : 0;
+          return pickValue > userValue + 5; // Significantly better value
+        })
+        .map((pick: any) => ({
+          playerName: pick.playerName,
+          position: pick.position,
+          team: pick.playerTeam,
+          round: Math.ceil(pick.pick / 12),
+          pick: pick.pick,
+          adp: pick.adp
+        }))
+        .slice(0, 2);
+      
+      if (betterOptions.length > 0) {
+        missed.push({
+          round: Math.ceil(userPick.pick / 12),
+          userPick: {
+            playerName: userPick.playerName,
+            position: userPick.position,
+            team: userPick.playerTeam,
+            round: Math.ceil(userPick.pick / 12),
+            pick: userPick.pick,
+            adp: userPick.adp
+          },
+          betterOptions,
+          reasoning: `Better value available within ${Math.abs(betterOptions[0].pick - userPick.pick)} picks`
+        });
+      }
+    });
+    
+    return missed.slice(0, 3);
   }
 
   function analyzeStacks(picks: any[]): any[] {

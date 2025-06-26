@@ -1021,25 +1021,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
     
     // Check for Week 17 matchups (2024 NFL Championship Week)
-    const week17Pairs = [
-      ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
-      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['TEN', 'NO'],
-      ['BUF', 'PHI'], ['SF', 'CHI'], ['ATL', 'LAR'], ['CAR', 'SEA'],
-      ['CIN', 'AZ'], ['GB', 'BAL'], ['HOU', 'LAC'], ['LV', 'NYG']
-    ];
-    
-    week17Pairs.forEach(([team1, team2]) => {
-      const team1Players = teamGroups[team1] || [];
-      const team2Players = teamGroups[team2] || [];
-      
-      if (team1Players.length > 0 && team2Players.length > 0) {
-        stacks.push({
-          type: 'Week 17 Matchup',
-          players: [...team1Players, ...team2Players],
-          strength: 'Strong',
-          description: `Week 17 ${team1} vs ${team2}: ${[...team1Players, ...team2Players].map(p => p.playerName).join(', ')}`,
-          nflTeam: `${team1}/${team2}`
-        });
+    const week17Matchups = {
+      'WAS': 'DAL', 'DAL': 'WAS',
+      'MIN': 'DET', 'DET': 'MIN', 
+      'KC': 'DEN', 'DEN': 'KC',
+      'CLE': 'PIT', 'PIT': 'CLE',
+      'LAR': 'SEA', 'SEA': 'LAR',
+      'IND': 'JAX', 'JAX': 'IND',
+      'NO': 'TB', 'TB': 'NO',
+      'NYG': 'PHI', 'PHI': 'NYG',
+      'BUF': 'NYJ', 'NYJ': 'BUF',
+      'MIA': 'NE', 'NE': 'MIA',
+      'TEN': 'HOU', 'HOU': 'TEN',
+      'CAR': 'ATL', 'ATL': 'CAR',
+      'ARI': 'SF', 'SF': 'ARI',
+      'LV': 'LAC', 'LAC': 'LV',
+      'CHI': 'GB', 'GB': 'CHI',
+      'BAL': 'CIN', 'CIN': 'BAL'
+    };
+
+    // Check if user has players from ANY team and find championship week correlations
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      if (players.length > 0 && week17Matchups[team]) {
+        const opponent = week17Matchups[team];
+        const opponentPlayers = teamGroups[opponent] || [];
+        
+        // Even if user doesn't have opponent players, note the Week 17 situation
+        if (players.length >= 2) {
+          stacks.push({
+            type: 'Week 17 Team',
+            players: players,
+            strength: 'Strong' as 'Strong',
+            description: `${team} faces ${opponent} in Week 17 Championship - Multiple ${team} players for playoff correlation`,
+            nflTeam: team
+          });
+        }
+        
+        // If user has both sides of matchup, create opposing stack
+        if (opponentPlayers.length > 0) {
+          stacks.push({
+            type: 'Week 17 Matchup',
+            players: [...players, ...opponentPlayers],
+            strength: 'Elite' as 'Elite',
+            description: `${team} vs ${opponent} Championship Week matchup - High-scoring game stack potential`,
+            nflTeam: `${team}/${opponent}`
+          });
+        }
       }
     });
     
