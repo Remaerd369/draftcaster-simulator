@@ -107,33 +107,41 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
     });
 
     if (isWeek17Matchup) {
-      // Week 17 specific strategy badges
-      if (positionCounts.QB >= 1 && positionCounts.RB >= 1) {
-        badges.push('🎯 Skinny Stack: QB+RB');
-      }
-      if (positionCounts.QB >= 1 && positionCounts.WR >= 1) {
-        badges.push('🎯 Skinny Stack: QB+WR');
-      }
-      if (positionCounts.RB >= 1 && positionCounts.TE >= 1) {
-        badges.push('🎯 Skinny Stack: RB+TE');
-      }
-      if (positionCounts.RB >= 1 && positionCounts.WR >= 1) {
-        // Only show if they're actually on the same team, not opposing Week 17 teams
-        const rbPlayers = players.filter(p => p.position === 'RB');
-        const wrPlayers = players.filter(p => p.position === 'WR');
-        const sameTeamStack = rbPlayers.some(rb => 
-          wrPlayers.some(wr => rb.teamAffiliation === wr.teamAffiliation)
-        );
-        if (sameTeamStack) {
+      // Week 17 specific strategy badges - validate same-team combinations only
+      const teamGroups = players.reduce((acc, player) => {
+        const team = player.teamAffiliation || '';
+        if (!acc[team]) acc[team] = [];
+        acc[team].push(player);
+        return acc;
+      }, {} as Record<string, typeof players>);
+
+      // Check for actual same-team stacks
+      Object.values(teamGroups).forEach(teamPlayers => {
+        const teamPositions = teamPlayers.reduce((acc, p) => {
+          acc[p.position] = (acc[p.position] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>);
+
+        // Only show badges for legitimate same-team combinations
+        if (teamPositions.QB >= 1 && teamPositions.RB >= 1) {
+          badges.push('🎯 Skinny Stack: QB+RB');
+        }
+        if (teamPositions.QB >= 1 && teamPositions.WR >= 1) {
+          badges.push('🎯 Skinny Stack: QB+WR');
+        }
+        if (teamPositions.RB >= 1 && teamPositions.TE >= 1) {
+          badges.push('🎯 Skinny Stack: RB+TE');
+        }
+        if (teamPositions.RB >= 1 && teamPositions.WR >= 1) {
           badges.push('⚡ Team Stack: 1RB+1WR');
         }
-      }
-      if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
-        badges.push('🏈 Game Stack: QB+2WR');
-      }
-      if (positionCounts.WR >= 3) {
-        badges.push('⚡ WR Heavy: 3+ WRs');
-      }
+        if (teamPositions.QB >= 1 && teamPositions.WR >= 2) {
+          badges.push('🏈 Game Stack: QB+2WR');
+        }
+        if (teamPositions.WR >= 3) {
+          badges.push('⚡ WR Heavy: 3+ WRs');
+        }
+      });
 
       // Bring-Back logic: Find the lone player from opposing team
       const teamCounts = players.reduce((acc, player) => {
