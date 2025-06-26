@@ -10,79 +10,153 @@ export interface StackBadge {
 
 export const STACK_BADGE_TAXONOMY: Record<string, StackBadge> = {
   // Week 17 Matchup/Game Stack Badges
-  'WEEK_17_CORRELATION': {
-    name: 'Week 17 Correlation',
+  'WEEK_17_MATCHUP': {
+    name: 'Week 17 Matchup',
     icon: '🏆',
-    requirements: '1+ player from each W17-opposing team',
-    description: 'Both teams have a player for championship week'
+    requirements: '1+ from each team, playing each other in W17',
+    description: 'Both sides of W17 matchup'
   },
   'GAME_STACK_2V2': {
-    name: 'Game Stack (2v2)',
-    icon: '🔥', 
-    requirements: '2+ players from each team in same NFL game',
-    description: 'True "game stack" for max shootout upside'
+    name: 'Game Stack',
+    icon: '🏈',
+    requirements: '2v2, same NFL game',
+    description: '2+ from both teams in one game'
   },
-  'GAME_ONSLAUGHT_3V3': {
-    name: 'Game Onslaught (3v3+)',
+  'GAME_STACK_3V3': {
+    name: 'Game Stack',
     icon: '💥',
-    requirements: '3+ from each side, same game',
-    description: 'Maximize game environment, unique upside'
+    requirements: '3v3+, same NFL game',
+    description: '3+ from both teams in one game'
   },
-  'BRING_BACK_STACK': {
-    name: 'Bring-back Stack',
+  'BRING_BACK': {
+    name: 'Bring-Back',
     icon: '🔄',
-    requirements: 'RB/WR/TE from both sides, same game',
-    description: '"Bring-back" for correlated playoff exposure'
+    requirements: 'RB/WR/TE from both sides',
+    description: 'Skill player from each team, same game'
   },
 
   // Team Core/Heavy Stack Badges  
-  'TEAM_TRIPLE_CORE': {
-    name: 'Team Triple Core',
-    icon: '👑',
-    requirements: 'QB + RB + WR from same team',
-    description: "Team's offensive core stack"
+  'TEAM_STACK': {
+    name: 'Team Stack',
+    icon: '🤝',
+    requirements: '2+ players, same team',
+    description: 'Usually QB + WR or RB'
   },
-  'TEAM_QUAD_STACK': {
-    name: 'Team Quad Stack', 
-    icon: '🏰',
-    requirements: 'QB + 2 WR + RB/TE from same team',
-    description: 'Main pass/catch/core group'
+  'WR_DUO': {
+    name: 'WR Duo',
+    icon: '🤝',
+    requirements: 'WR + WR',
+    description: '2+ WR, same team'
+  },
+  'SKILL_STACK': {
+    name: 'Skill Stack',
+    icon: '🤝',
+    requirements: 'RB+WR+TE, etc.',
+    description: '3+ RB/WR/TE, same team'
+  },
+  'SKINNY_STACK': {
+    name: 'Skinny Stack',
+    icon: '🤝',
+    requirements: 'QB + WR or RB or TE',
+    description: 'QB + one skill, same team'
+  },
+  'HANDCUFF': {
+    name: 'Handcuff',
+    icon: '🔗',
+    requirements: 'RB + RB',
+    description: '2 RB, same team'
+  },
+  'POWER_STACK': {
+    name: 'Power Stack',
+    icon: '🎯',
+    requirements: 'RB + TE',
+    description: 'RB + TE, same team'
+  },
+  'QB_STACK': {
+    name: 'QB Stack',
+    icon: '🎯',
+    requirements: 'QB + WR, QB + WR + WR, etc.',
+    description: 'QB + skill(s), same team'
+  },
+  'DOUBLE_STACK': {
+    name: 'Double Stack',
+    icon: '👬',
+    requirements: 'QB + WR + WR',
+    description: 'QB + 2 WR, same team'
+  },
+  'TEAM_CORE': {
+    name: 'Team Core',
+    icon: '👑',
+    requirements: 'All three',
+    description: 'QB + RB + WR, same team'
+  },
+  'ONSLAUGHT': {
+    name: 'Onslaught',
+    icon: '🧨',
+    requirements: 'Any 4+',
+    description: '4+ same team'
   },
   'WR_AVALANCHE': {
     name: 'WR Avalanche',
     icon: '🌊',
-    requirements: '3+ WR from same team',
-    description: 'Heavy pass game exposure'
+    requirements: 'Either type',
+    description: '3+ WR, same team or 5+ WR on roster'
   },
-  'BACKFIELD_STACK': {
-    name: 'Backfield Stack',
-    icon: '🚚',
-    requirements: '2+ RB from same team', 
-    description: 'Handcuff or RB committee'
+
+  // Draft Strategy Badges
+  'ANCHOR_RB': {
+    name: 'Anchor RB',
+    icon: '🦸',
+    requirements: '1 RB in rounds 1–3',
+    description: '1 RB early, WR-heavy after'
   },
-  'QB_2WR_STACK': {
-    name: 'QB + 2 WR Stack',
-    icon: '🎯',
-    requirements: 'QB + 2 WR from same team',
-    description: 'Classic alpha stack'
+  'ZERO_RB': {
+    name: 'Zero RB',
+    icon: '🚫',
+    requirements: 'No RBs rounds 1–5',
+    description: 'No RB rounds 1–5'
   },
-  'QB_TE_STACK': {
-    name: 'QB + TE Stack',
-    icon: '🪝',
-    requirements: 'QB + TE from same team',
-    description: 'QB/TE pairing'
+  'ROBUST_RB': {
+    name: 'Robust RB',
+    icon: '💪',
+    requirements: 'RB in rounds 1,2,5',
+    description: '3+ RB in first 5'
   },
-  'RB_WR_STACK': {
-    name: 'RB + WR Stack',
+  '4WR_EARLY': {
+    name: '4WR Early',
     icon: '⚡',
-    requirements: 'RB + WR from same team',
-    description: 'Primary RB/WR duo'
+    requirements: 'WR in rounds 1–6',
+    description: '4+ WR in first 6'
   },
-  'TEAM_ONSLAUGHT': {
-    name: 'Team Onslaught',
-    icon: '🧨',
-    requirements: '4+ from same team',
-    description: 'Team onslaught'
+  'LATE_QB': {
+    name: 'Late QB',
+    icon: '⏰',
+    requirements: 'No QB before round 9',
+    description: 'First QB after round 8'
+  },
+  'HYPERFRAGILE': {
+    name: 'Hyperfragile',
+    icon: '🔺',
+    requirements: '2–3 RBs by round 7, rest WR/TE',
+    description: '2–3 RBs total, all early, rest WR/TE'
+  },
+  'DIVERSIFIED': {
+    name: 'Diversified',
+    icon: '🌐',
+    requirements: 'Roster constraint',
+    description: 'No more than 1 from any team'
+  },
+  'CONTRARIAN': {
+    name: 'Contrarian',
+    icon: '👽',
+    requirements: 'Under-the-radar teams',
+    description: '3+ players from <20% drafted teams'
+  },
+  'MAXIMUM_CORRELATION': {
+    name: 'Maximum Correlation',
+    icon: '🔥',
+    requirements: 'Multiple stacks in lineup',
+    description: '2+ game stacks'
   }
 };
 
@@ -102,24 +176,29 @@ export function generateTeamSpecificBadges(
   const hasRB = positionCounts.RB >= 1;
   const hasWR = positionCounts.WR >= 1;
   const hasTE = positionCounts.TE >= 1;
+  const totalPlayers = players.length;
 
-  // Team-specific badge generation with proper hierarchy
-  if (players.length >= 4 && hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
-    badges.push(`🧨 ${team} Team Onslaught`);
+  // Apply complete badge taxonomy with team-specific naming (only most relevant badge)
+  if (totalPlayers >= 4) {
+    badges.push(`🧨 ${team} Onslaught`);
   } else if (hasQB && hasRB && hasWR) {
-    badges.push(`👑 ${team} Team Triple Core`);
-  } else if (hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
-    badges.push(`🏰 ${team} Team Quad Stack`);
+    badges.push(`👑 ${team} Team Core`);
+  } else if (hasQB && positionCounts.WR >= 2) {
+    badges.push(`👬 ${team} Double Stack`);
   } else if (positionCounts.WR >= 3) {
     badges.push(`🌊 ${team} WR Avalanche`);
-  } else if (hasQB && positionCounts.WR >= 2) {
-    badges.push(`🎯 ${team} QB + 2 WR Stack`);
+  } else if (hasQB && (hasWR || hasRB || hasTE)) {
+    badges.push(`🎯 ${team} QB Stack`);
+  } else if (hasRB && hasTE) {
+    badges.push(`🎯 ${team} Power Stack`);
   } else if (positionCounts.RB >= 2) {
-    badges.push(`🚚 ${team} Backfield Stack`);
-  } else if (hasQB && hasTE) {
-    badges.push(`🪝 ${team} QB + TE Stack`);
-  } else if (hasRB && hasWR) {
-    badges.push(`⚡ ${team} RB + WR Stack`);
+    badges.push(`🔗 ${team} Handcuff`);
+  } else if (positionCounts.WR >= 2) {
+    badges.push(`🤝 ${team} WR Duo`);
+  } else if (hasQB && (hasWR || hasRB || hasTE)) {
+    badges.push(`🤝 ${team} Skinny Stack`);
+  } else if (totalPlayers >= 2) {
+    badges.push(`🤝 ${team} Team Stack`);
   }
 
   return badges;

@@ -1,3 +1,5 @@
+import { generateTeamSpecificBadges, generateWeek17MatchupBadges } from './stackBadges.js';
+
 const DEBUG = !!process.env.DEBUG;
 
 // Week 17 Championship Week matchups - externalized for easy maintenance
@@ -147,13 +149,43 @@ export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>)
         description = `${team} receiver duo providing positional correlation`;
       }
       
+      // Use advanced badge taxonomy for team-specific labeling
+      const teamBadges = generateTeamSpecificBadges(team, players);
+      const finalStackType = teamBadges.length > 0 ? teamBadges[0] : stackType;
+      
       stacks.push({
-        type: stackType,
+        type: finalStackType,
         players: players,
         strength: strength,
         description: description,
         nflTeam: team
       });
+    }
+  });
+
+  // Handle Week 17 matchup stacks using the correct data structure
+  const WEEK17_PAIRS = [
+    ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
+    ['MIA', 'TB'], ['GB', 'BAL'], ['LAR', 'ARI'], ['ATL', 'CAR']
+  ];
+  
+  WEEK17_PAIRS.forEach(([team1, team2]) => {
+    const team1Players = teamGroups.get(team1) || [];
+    const team2Players = teamGroups.get(team2) || [];
+    
+    if (team1Players.length > 0 && team2Players.length > 0) {
+      const allMatchupPlayers = [...team1Players, ...team2Players];
+      const matchupBadges = generateWeek17MatchupBadges(team1, team1Players, team2, team2Players);
+      
+      if (matchupBadges.length > 0) {
+        stacks.push({
+          type: matchupBadges[0], // Primary badge
+          players: allMatchupPlayers,
+          strength: 'Elite' as const,
+          description: `Championship week correlation between ${team1} and ${team2}`,
+          nflTeam: `${team1} vs ${team2}`
+        });
+      }
     }
   });
 
