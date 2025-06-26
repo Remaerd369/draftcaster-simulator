@@ -8,6 +8,9 @@ interface StackPlayer {
   position: string;
   round?: number;
   teamAffiliation?: string;
+  pick?: number;
+  adp?: number;
+  adpDelta?: number;
 }
 
 interface StackAnalysis {
@@ -40,6 +43,31 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       default:
         return 'bg-gradient-to-r from-gray-500 to-slate-500 text-white shadow-lg';
     }
+  }
+
+  function getADPDeltaBadge(adpDelta?: number) {
+    if (!adpDelta || Math.abs(adpDelta) < 3) {
+      return null; // Neutral picks don't show badge
+    }
+    
+    const isSteal = adpDelta >= 3;
+    const isReach = adpDelta <= -3;
+    
+    if (isSteal) {
+      return {
+        text: `+${adpDelta.toFixed(1)}`,
+        color: 'bg-green-500/90 text-white border-green-400',
+        tooltip: `Steal - ADP ${adpDelta.toFixed(1)} spots later`
+      };
+    } else if (isReach) {
+      return {
+        text: `${adpDelta.toFixed(1)}`,
+        color: 'bg-red-500/90 text-white border-red-400',
+        tooltip: `Reach - ADP ${Math.abs(adpDelta).toFixed(1)} spots earlier`
+      };
+    }
+    
+    return null;
   }
 
   function getPositionColor(position: string) {

@@ -979,11 +979,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!teamGroups[team]) {
           teamGroups[team] = [];
         }
+        const player = playerMap.get(pick.playerName);
+        const adpDelta = player?.adp ? (player.adp - pick.pick) : 0;
+        
         teamGroups[team].push({
           name: pick.playerName,
           position: pick.position,
           round: Math.ceil(pick.pick / 12),
-          team: team
+          team: team,
+          pick: pick.pick,
+          adp: player?.adp || 0,
+          adpDelta: adpDelta
         });
       }
     });
@@ -1030,15 +1036,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (team1Players.length > 0 && team2Players.length > 0) {
         console.log(`✅ Week 17 Matchup Found: ${team1} vs ${team2}`);
         
-        // Add team info to players for proper column separation
-        const team1PlayersWithTeam = team1Players.map(p => ({
-          ...p,
-          teamAffiliation: team1
-        }));
-        const team2PlayersWithTeam = team2Players.map(p => ({
-          ...p,
-          teamAffiliation: team2
-        }));
+        // Add team info and ADP delta calculation for players
+        const team1PlayersWithTeam = team1Players.map(p => {
+          const adpDelta = p.adp && p.round ? (p.adp - ((p.round - 1) * 12 + 6)) : 0; // Approximate pick calculation
+          return {
+            ...p,
+            teamAffiliation: team1,
+            adpDelta: adpDelta
+          };
+        });
+        const team2PlayersWithTeam = team2Players.map(p => {
+          const adpDelta = p.adp && p.round ? (p.adp - ((p.round - 1) * 12 + 6)) : 0; // Approximate pick calculation
+          return {
+            ...p,
+            teamAffiliation: team2,
+            adpDelta: adpDelta
+          };
+        });
         
         stacks.push({
           type: 'Week 17 Matchup',
