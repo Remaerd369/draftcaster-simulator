@@ -122,24 +122,35 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           {teamName}
         </div>
         <div className="space-y-2">
-          {teamPlayers.map((player, playerIndex) => (
-            <div 
-              key={`${player.name}-${playerIndex}`}
-              className={`flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
-            >
-              <div className="flex-shrink-0">
-                <Badge variant="outline" className="text-xs font-bold">
-                  {player.position}
-                </Badge>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold truncate">{player.name}</div>
-                {player.round && (
-                  <div className="text-xs opacity-75">Round {player.round}</div>
+          {teamPlayers.map((player, playerIndex) => {
+            const adpBadge = getADPDeltaBadge(player.adpDelta);
+            return (
+              <div 
+                key={`${player.name}-${playerIndex}`}
+                className={`relative flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+              >
+                <div className="flex-shrink-0">
+                  <Badge variant="outline" className="text-xs font-bold">
+                    {player.position}
+                  </Badge>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold truncate">{player.name}</div>
+                  {player.round && (
+                    <div className="text-xs opacity-75">Round {player.round}</div>
+                  )}
+                </div>
+                {adpBadge && (
+                  <div 
+                    className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
+                    title={adpBadge.tooltip}
+                  >
+                    {adpBadge.text}
+                  </div>
                 )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     );
@@ -293,24 +304,35 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
 
         {/* Players Grid */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          {stack.players.map((player, playerIndex) => (
-            <div 
-              key={`${player.name}-${playerIndex}`}
-              className={`flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
-            >
-              <div className="flex-shrink-0">
-                <Badge variant="outline" className="text-xs font-bold">
-                  {player.position}
-                </Badge>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-semibold truncate">{player.name}</div>
-                {player.round && (
-                  <div className="text-xs opacity-75">Round {player.round}</div>
+          {stack.players.map((player, playerIndex) => {
+            const adpBadge = getADPDeltaBadge(player.adpDelta);
+            return (
+              <div 
+                key={`${player.name}-${playerIndex}`}
+                className={`relative flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+              >
+                <div className="flex-shrink-0">
+                  <Badge variant="outline" className="text-xs font-bold">
+                    {player.position}
+                  </Badge>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-semibold truncate">{player.name}</div>
+                  {player.round && (
+                    <div className="text-xs opacity-75">Round {player.round}</div>
+                  )}
+                </div>
+                {adpBadge && (
+                  <div 
+                    className={`absolute top-1 right-1 px-1.5 py-0.5 text-xs font-bold rounded-full border ${adpBadge.color}`}
+                    title={adpBadge.tooltip}
+                  >
+                    {adpBadge.text}
+                  </div>
                 )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Description */}
