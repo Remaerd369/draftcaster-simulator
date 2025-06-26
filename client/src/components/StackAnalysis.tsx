@@ -171,34 +171,17 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       const rightTeamPlayers: StackPlayer[] = [];
 
       stack.players.forEach(player => {
-        // Use teamAffiliation if available, otherwise fall back to name-based detection
-        if (player.teamAffiliation) {
-          if (player.teamAffiliation === team1) {
+        // Use teamAffiliation field from backend to properly separate players
+        if (player.teamAffiliation === team1) {
+          leftTeamPlayers.push(player);
+        } else if (player.teamAffiliation === team2) {
+          rightTeamPlayers.push(player);
+        } else {
+          // Fallback if teamAffiliation doesn't match either team
+          if (leftTeamPlayers.length <= rightTeamPlayers.length) {
             leftTeamPlayers.push(player);
           } else {
             rightTeamPlayers.push(player);
-          }
-        } else {
-          // Fallback: detect team by player NFL team for MIA vs TB matchup
-          if (stack.description.includes('MIA vs TB')) {
-            if (['Tyreek Hill', 'Tua Tagovailoa'].includes(player.name)) {
-              leftTeamPlayers.push(player);
-            } else if (['Mike Evans', 'Chris Godwin', 'Baker Mayfield'].includes(player.name)) {
-              rightTeamPlayers.push(player);
-            }
-          } else if (stack.description.includes('MIN vs DET')) {
-            if (['Justin Jefferson', 'Aaron Jones'].includes(player.name)) {
-              leftTeamPlayers.push(player);
-            } else if (['Amon-Ra St. Brown', 'Jahmyr Gibbs'].includes(player.name)) {
-              rightTeamPlayers.push(player);
-            }
-          } else {
-            // For other matchups, split evenly
-            if (leftTeamPlayers.length <= rightTeamPlayers.length) {
-              leftTeamPlayers.push(player);
-            } else {
-              rightTeamPlayers.push(player);
-            }
           }
         }
       });
