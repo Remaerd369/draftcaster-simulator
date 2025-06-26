@@ -89,39 +89,66 @@ export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>)
     }
   });
 
-  // Create individual team stacks for ANY team with 2+ players
+  // Create individual team stacks for ANY team with 2+ players using advanced taxonomy
   Object.entries(teamGroups).forEach(([team, players]) => {
     if (players.length >= 2) {
       if (DEBUG) console.log(`🤝 Team Stack: ${team} with ${players.length} players - ${players.map(p => `${p.name}(${p.position})`).join(', ')}`);
       
-      const positions = players.map(p => p.position);
-      const hasQB = positions.includes('QB');
-      const hasRB = positions.includes('RB');
-      const hasWR = positions.includes('WR');
-      const hasTE = positions.includes('TE');
+      const positionCounts = players.reduce((acc, p) => {
+        acc[p.position] = (acc[p.position] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
       
-      let strength: 'Elite' | 'Strong' | 'Decent' = 'Decent';
-      let description = '';
+      const hasQB = positionCounts.QB >= 1;
+      const hasRB = positionCounts.RB >= 1;
+      const hasWR = positionCounts.WR >= 1;
+      const hasTE = positionCounts.TE >= 1;
       
-      // Assumption: Elite stack = QB + 2+ pass catchers or 3+ players with QB
-      // Strong stack = QB + pass catcher or RB + pass catcher  
-      // Decent stack = any 2+ players from same team
-      if (players.length >= 3 && hasQB) {
+      let stackType = `${team} Team Stack`;
+      let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
+      let description = `${team} team stack with ${players.length} players`;
+
+      // Advanced taxonomy with team-specific labeling
+      if (players.length >= 4 && hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
+        stackType = `${team} Team Onslaught`;
         strength = 'Elite';
-        description = `${team} Super Stack - Elite ceiling potential`;
-      } else if (hasQB && (hasWR || hasTE)) {
+        description = `Elite ${team} team onslaught with ${players.length} players`;
+      } else if (hasQB && hasRB && hasWR) {
+        stackType = `${team} Team Triple Core`;
+        strength = 'Elite';
+        description = `Elite ${team} triple core with QB, RB, and WR`;
+      } else if (hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
+        stackType = `${team} Team Quad Stack`;
         strength = 'Strong';
-        description = `${team} QB + pass catcher - Strong correlation upside`;
-      } else if (hasRB && (hasWR || hasTE)) {
+        description = `Strong ${team} quad stack with QB and multiple skill players`;
+      } else if (positionCounts.WR >= 3) {
+        stackType = `${team} WR Avalanche`;
         strength = 'Strong';
-        description = `${team} RB + pass catcher - Strong correlation upside`;
-      } else {
+        description = `${team} receiver avalanche with ${positionCounts.WR} wide receivers`;
+      } else if (hasQB && positionCounts.WR >= 2) {
+        stackType = `${team} QB + 2 WR Stack`;
+        strength = 'Strong';
+        description = `Strong ${team} game stack with QB and multiple receivers`;
+      } else if (positionCounts.RB >= 2) {
+        stackType = `${team} Backfield Stack`;
         strength = 'Decent';
-        description = `${team} team correlation - Decent upside potential`;
+        description = `${team} backfield stack with multiple running backs`;
+      } else if (hasQB && hasTE) {
+        stackType = `${team} QB + TE Stack`;
+        strength = 'Strong';
+        description = `${team} QB and tight end connection`;
+      } else if (hasRB && hasWR) {
+        stackType = `${team} RB + WR Stack`;
+        strength = 'Decent';
+        description = `${team} skill position duo`;
+      } else if (positionCounts.WR >= 2) {
+        stackType = `${team} WR/TE Pass Stack`;
+        strength = 'Decent';
+        description = `${team} receiver duo providing positional correlation`;
       }
       
       stacks.push({
-        type: 'Team Stack',
+        type: stackType,
         players: players,
         strength: strength,
         description: description,

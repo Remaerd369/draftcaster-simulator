@@ -98,13 +98,6 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
 
   function getStackTypeBadges(players: StackPlayer[], isWeek17Matchup: boolean = false) {
     const badges = [];
-    const positionCounts = { QB: 0, RB: 0, WR: 0, TE: 0 };
-    
-    players.forEach(p => {
-      if (positionCounts.hasOwnProperty(p.position)) {
-        positionCounts[p.position as keyof typeof positionCounts]++;
-      }
-    });
     
     if (isWeek17Matchup) {
       // Week 17 matchup badges with team-specific labeling
@@ -118,20 +111,16 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       const teamNames = Object.keys(teamGroups);
       const teamCounts = teamNames.map(team => teamGroups[team].length);
       
-      // Game Onslaught (3v3+)
+      // Game environment badges based on team distribution
       if (teamCounts.every(count => count >= 3)) {
         badges.push(`💥 Game Onslaught: ${teamNames[0]} ${teamCounts[0]} + ${teamNames[1]} ${teamCounts[1]}`);
-      }
-      // Game Stack (2v2)
-      else if (teamCounts.every(count => count >= 2)) {
+      } else if (teamCounts.every(count => count >= 2)) {
         badges.push(`🔥 Game Stack: ${teamNames[0]} ${teamCounts[0]} + ${teamNames[1]} ${teamCounts[1]}`);
-      }
-      // Week 17 Correlation (basic)
-      else {
+      } else {
         badges.push(`🏆 Week 17 Correlation: ${teamNames.join(' vs ')}`);
       }
 
-      // Team-specific badges for each side
+      // Team-specific badges for each side using advanced taxonomy
       Object.entries(teamGroups).forEach(([team, teamPlayers]) => {
         if (teamPlayers.length >= 2) {
           const teamPositions = teamPlayers.reduce((acc, p) => {
@@ -139,65 +128,81 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
             return acc;
           }, {} as Record<string, number>);
 
-          // Team-specific stack detection with proper hierarchy
-          if (teamPositions.QB >= 1 && teamPositions.RB >= 1 && teamPositions.WR >= 1) {
+          const hasQB = teamPositions.QB >= 1;
+          const hasRB = teamPositions.RB >= 1;
+          const hasWR = teamPositions.WR >= 1;
+          const hasTE = teamPositions.TE >= 1;
+
+          // Team-specific badge generation with proper hierarchy
+          if (teamPlayers.length >= 4 && hasQB && teamPositions.WR >= 2 && (hasRB || hasTE)) {
+            badges.push(`🧨 ${team} Team Onslaught`);
+          } else if (hasQB && hasRB && hasWR) {
             badges.push(`👑 ${team} Team Triple Core`);
-          } else if (teamPositions.QB >= 1 && teamPositions.WR >= 2) {
-            badges.push(`🔥 ${team} Game Stack`);
-          } else if (teamPositions.QB >= 1 && (teamPositions.WR >= 1 || teamPositions.TE >= 1)) {
-            badges.push(`🎯 ${team} Skinny Stack`);
-          } else if (teamPositions.WR >= 2) {
-            badges.push(`🌊 ${team} WR Duo`);
+          } else if (hasQB && teamPositions.WR >= 2 && (hasRB || hasTE)) {
+            badges.push(`🏰 ${team} Team Quad Stack`);
+          } else if (teamPositions.WR >= 3) {
+            badges.push(`🌊 ${team} WR Avalanche`);
+          } else if (hasQB && teamPositions.WR >= 2) {
+            badges.push(`🎯 ${team} QB + 2 WR Stack`);
           } else if (teamPositions.RB >= 2) {
             badges.push(`🚚 ${team} Backfield Stack`);
+          } else if (hasQB && hasTE) {
+            badges.push(`🪝 ${team} QB + TE Stack`);
+          } else if (hasRB && hasWR) {
+            badges.push(`⚡ ${team} RB + WR Stack`);
           }
         }
       });
 
-      // Bring-Back logic: Find the lone player from opposing team
+      // Bring-back detection for Week 17 matchups
       const bringBackTeamCounts = players.reduce((acc, player) => {
         const team = player.teamAffiliation || '';
         acc[team] = (acc[team] || 0) + 1;
         return acc;
       }, {} as Record<string, number>);
       
-      // Find the team with only 1 player (the lone player)
       const loneTeam = Object.entries(bringBackTeamCounts).find(([team, count]) => count === 1);
-      
       if (loneTeam) {
         const lonePlayer = players.find(p => p.teamAffiliation === loneTeam[0]);
         if (lonePlayer && ['RB', 'WR', 'QB', 'TE'].includes(lonePlayer.position)) {
           badges.push(`🔄 Bring-Back: vs ${lonePlayer.position}`);
         }
       }
-
-      // Handcuff logic: Only for RBs from the SAME NFL team (not opposing Week 17 teams)
-      if (positionCounts.RB >= 2) {
-        const rbPlayers = players.filter(p => p.position === 'RB');
-        const teamAffs = rbPlayers.map(rb => rb.teamAffiliation).filter(Boolean);
-        const hasSameTeamRBs = teamAffs.length > 1 && teamAffs[0] === teamAffs[1];
-        
-        if (hasSameTeamRBs) {
-          badges.push('🔗 Handcuff: RB Duo');
-        }
-      }
     } else {
-      // Regular team stack badges with proper hierarchy - only show the most relevant badge
+      // Regular team stack badges with team-specific labeling
+      const team = players[0]?.teamAffiliation || 'Team';
+      const positionCounts = players.reduce((acc, p) => {
+        acc[p.position] = (acc[p.position] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+
+      const hasQB = positionCounts.QB >= 1;
+      const hasRB = positionCounts.RB >= 1;
+      const hasWR = positionCounts.WR >= 1;
+      const hasTE = positionCounts.TE >= 1;
       const totalPlayers = players.length;
-      const passReceivers = positionCounts.WR + positionCounts.TE;
-      
-      if (totalPlayers >= 4 && positionCounts.QB >= 1 && passReceivers >= 3) {
-        badges.push('Super Stack');
-      } else if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
-        badges.push('Game Stack');
-      } else if (positionCounts.QB >= 1 && passReceivers >= 1) {
-        badges.push('Skinny Stack');
+
+      // Apply advanced taxonomy with team-specific naming
+      if (totalPlayers >= 4 && hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
+        badges.push(`🧨 ${team} Team Onslaught`);
+      } else if (hasQB && hasRB && hasWR) {
+        badges.push(`👑 ${team} Team Triple Core`);
+      } else if (hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
+        badges.push(`🏰 ${team} Team Quad Stack`);
       } else if (positionCounts.WR >= 3) {
-        badges.push('WR Heavy');
-      } else if (positionCounts.WR === 2) {
-        badges.push('WR Duo');
+        badges.push(`🌊 ${team} WR Avalanche`);
+      } else if (hasQB && positionCounts.WR >= 2) {
+        badges.push(`🎯 ${team} QB + 2 WR Stack`);
       } else if (positionCounts.RB >= 2) {
-        badges.push('RB Stack');
+        badges.push(`🚚 ${team} Backfield Stack`);
+      } else if (hasQB && hasTE) {
+        badges.push(`🪝 ${team} QB + TE Stack`);
+      } else if (hasRB && hasWR) {
+        badges.push(`⚡ ${team} RB + WR Stack`);
+      } else if (positionCounts.WR >= 2) {
+        badges.push(`✈️ ${team} WR/TE Pass Stack`);
+      } else {
+        badges.push(`🤝 ${team} Team Stack`);
       }
     }
 
