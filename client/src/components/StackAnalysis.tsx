@@ -433,22 +433,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
           </div>
         )}
 
-        {/* Team Stacks Section */}
-        {teamStacks.length > 0 && (
-          <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-4">
-              <Users className="h-5 w-5 text-blue-400" />
-              <h3 className="text-lg font-semibold text-blue-400">Team Correlations</h3>
-              <Badge className="bg-blue-500/20 text-blue-300 border-blue-400/30">
-                {teamStacks.length} Stack{teamStacks.length !== 1 ? 's' : ''}
-              </Badge>
-            </div>
-            
-            <div className="grid gap-4">
-              {teamStacks.map((stack, index) => renderStackCard(stack, index, false))}
-            </div>
-          </div>
-        )}
+
 
         {/* Summary Statistics */}
         <div className="mt-8 p-6 rounded-xl bg-gradient-to-r from-slate-800/50 to-slate-700/30 border border-slate-500/30">

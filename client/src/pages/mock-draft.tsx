@@ -581,7 +581,6 @@ export default function MockDraftPage() {
     
     picks.forEach(pick => {
       const team = pick.playerTeam || pick.team;
-      console.log(`🔍 Processing pick: ${pick.playerName} (${pick.position}) on team ${team}`);
       if (team && team !== 'UNKNOWN') {
         if (!teamGroups[team]) {
           teamGroups[team] = [];
@@ -592,13 +591,8 @@ export default function MockDraftPage() {
           round: Math.ceil(pick.pick / 12),
           team: team
         });
-        console.log(`✅ Added ${pick.playerName} to ${team} group (now ${teamGroups[team].length} players)`);
       }
     });
-
-    console.log('🔍 Frontend Stack Analysis - Team Groups:', teamGroups);
-    console.log('🔍 Team Groups Keys:', Object.keys(teamGroups));
-    console.log('🔍 Team Groups Sizes:', Object.entries(teamGroups).map(([team, players]) => `${team}: ${players.length} players`));
 
     const stacks: any[] = [];
     
@@ -702,14 +696,7 @@ export default function MockDraftPage() {
           description = `${team} mini stack - Light correlation play`;
         }
         
-        console.log(`✅ Creating ${team} stack:`, {
-          type: stackType,
-          strength,
-          playerCount: players.length,
-          qbs: qbs.length,
-          rbs: rbs.length,
-          passCatchers
-        });
+
         
         stacks.push({
           type: stackType,
@@ -721,13 +708,7 @@ export default function MockDraftPage() {
       }
     });
 
-    console.log('📊 Frontend Stack Analysis Complete:', {
-      totalStacks: stacks.length,
-      week17Count: stacks.filter(s => s.type === 'Week 17 Matchup').length,
-      teamStackCount: stacks.filter(s => s.type !== 'Week 17 Matchup').length,
-      week17Teams: stacks.filter(s => s.type === 'Week 17 Matchup').map(s => s.nflTeam),
-      teamStackTeams: stacks.filter(s => s.type !== 'Week 17 Matchup').map(s => s.nflTeam)
-    });
+
 
     return stacks;
   }
