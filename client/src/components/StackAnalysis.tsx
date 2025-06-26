@@ -31,13 +31,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   const week17Matchups = stacks.filter(stack => stack.type === 'Week 17 Matchup');
   const teamStacks = stacks.filter(stack => stack.type !== 'Week 17 Matchup');
   
-  console.log('🔍 StackAnalysis Debug:', {
-    totalStacks: stacks.length,
-    week17Count: week17Matchups.length,
-    teamStackCount: teamStacks.length,
-    week17Teams: week17Matchups.map(s => s.nflTeam),
-    teamStackTeams: teamStacks.map(s => ({ team: s.nflTeam, type: s.type }))
-  });
+
 
   function getStackStrengthColor(strength: string) {
     switch (strength) {
