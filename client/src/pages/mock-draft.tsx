@@ -309,13 +309,20 @@ export default function MockDraftPage() {
 
   // Draft Summary Analysis - Enhanced with real-time updates
   function generateDraftSummary() {
-    if (!draftState) return null;
+    if (!draftState) {
+      console.log("🚨 generateDraftSummary: No draftState");
+      return null;
+    }
 
     const userTeam = draftState.teams.find(t => t.isUser);
-    if (!userTeam) return null;
+    if (!userTeam) {
+      console.log("🚨 generateDraftSummary: No userTeam found", draftState.teams);
+      return null;
+    }
 
     // Get user picks from the team's picks array (real-time data)
     const userPicks = (userTeam.picks || []).sort((a: any, b: any) => a.pick - b.pick);
+    console.log("📊 generateDraftSummary: userPicks count:", userPicks.length, userPicks);
     
     if (userPicks.length === 0) {
       return {
@@ -1789,7 +1796,7 @@ export default function MockDraftPage() {
 
                   <TabsContent value="team" className="space-y-4">
                     <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-medium text-white">My Draft Selections</h4>
+                      <h4 className="font-medium text-white">My Draft Selections ({summary.userTeam?.length || 0} picks)</h4>
                       <Button onClick={exportUserTeamOnly} size="sm" className="modern-button">
                         <Download className="h-4 w-4 mr-2" />
                         Export CSV
