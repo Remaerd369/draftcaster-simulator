@@ -388,7 +388,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return {
           id: room.id,
           sessionId: room.roomCode,
-          grade: gradeData.overallGrade,
+          grade: getLetterGrade(gradeData.score),
           completedAt: room.updatedAt || room.createdAt,
           draftPosition: userTeam?.id || 1,
           totalPicks: 240,

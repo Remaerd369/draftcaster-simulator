@@ -236,14 +236,21 @@ export default function DraftSummaryPage() {
                   <div className="space-y-3">
                     {summaryData.topPicks && summaryData.topPicks.length > 0 ? (
                       summaryData.topPicks.map((pick, index) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
-                          <div>
-                            <div className="font-medium text-white">{pick.playerName}</div>
-                            <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                        <div key={index} className="p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                          <div className="flex items-center justify-between mb-2">
+                            <div>
+                              <div className="font-medium text-white">{pick.player || pick.playerName}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • Round {pick.round}</div>
+                            </div>
+                            <div className="text-sm text-green-400 font-bold">
+                              {pick.value}
+                            </div>
                           </div>
-                          <div className="text-sm text-green-400">
-                            R{pick.round}.{pick.pick % 12 || 12}
-                          </div>
+                          {pick.reasoning && (
+                            <div className="text-xs text-gray-300 mt-2 p-2 bg-black/20 rounded">
+                              {pick.reasoning}
+                            </div>
+                          )}
                         </div>
                       ))
                     ) : (
