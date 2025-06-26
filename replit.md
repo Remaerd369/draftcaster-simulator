@@ -103,6 +103,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- June 26, 2025: Critical Draft Pick System Fixes & Enhanced Error Handling
+  - ✅ Fixed draft interface freezing when selecting QB picks from Available Players section
+  - ✅ Enhanced POST /api/draft/pick endpoint with comprehensive error handling and validation
+  - ✅ Added detailed logging for draft pick processing with player ID, user ID, and room code tracking
+  - ✅ Improved client-side error handling with specific error messages and immediate state refresh
+  - ✅ Verified snake draft logic working correctly with proper team turn detection
+  - ✅ Added Week 17 matchup debugging logs to track MIA vs TB correlation detection
+  - → Draft interface now handles all player selections smoothly without freezing or errors
+
 - June 26, 2025: DraftCaster Simulator Rebranding & Completed Drafts System
   - ✅ Updated application title from "Mock Draft Simulator Pro" to "DraftCaster Simulator" throughout
   - ✅ Replaced resume draft functionality with completed drafts history section

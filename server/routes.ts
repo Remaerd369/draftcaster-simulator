@@ -666,10 +666,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/draft/pick", async (req, res) => {
     try {
       const { roomCode, playerId, userId } = req.body;
+      
+      if (!roomCode || !playerId || !userId) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Missing required fields: roomCode, playerId, userId" 
+        });
+      }
+      
+      console.log(`🎯 Processing pick: Player ${playerId} for ${userId} in room ${roomCode}`);
+      
       await handleDraftPick(roomCode, playerId, userId);
       res.json({ success: true });
+      
     } catch (e) {
-      res.status(500).json({ message: "Failed to make pick" });
+      console.error('Draft pick error:', e);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to make pick",
+        error: e.message 
+      });
     }
   });
 
@@ -1022,6 +1038,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
     });
+    
+    console.log('📊 Week 17 Analysis Complete - Found stacks:', stacks.filter(s => s.type === 'Week 17 Matchup').length);
 
     // Analyze each team group for regular stacks (excluding teams already in Week 17 matchups)
     Object.entries(teamGroups).forEach(([team, players]) => {
