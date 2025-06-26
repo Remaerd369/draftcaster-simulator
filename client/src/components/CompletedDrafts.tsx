@@ -33,7 +33,13 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
 
   async function fetchCompletedDrafts() {
     try {
-      const response = await fetch("/api/drafts/completed");
+      // Try to get userId from URL parameters if available
+      const urlParams = new URLSearchParams(window.location.search);
+      const userId = urlParams.get('userId');
+      
+      const url = userId ? `/api/drafts/completed?userId=${userId}` : "/api/drafts/completed";
+      const response = await fetch(url);
+      
       if (response.ok) {
         const drafts = await response.json();
         setCompletedDrafts(drafts.slice(0, 5)); // Show only last 5

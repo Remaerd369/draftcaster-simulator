@@ -32,11 +32,14 @@ export const drafts = pgTable("drafts", {
 export const draftRooms = pgTable("draft_rooms", {
   id: serial("id").primaryKey(),
   roomCode: text("room_code").notNull().unique(),
+  userId: text("user_id"), // Track which user created this draft
+  draftPosition: integer("draft_position").notNull().default(1),
   status: text("status").notNull().default("waiting"), // waiting, active, completed
   currentRound: integer("current_round").notNull().default(1),
   currentPick: integer("current_pick").notNull().default(1),
   currentTeam: integer("current_team").notNull().default(1),
   timeRemaining: integer("time_remaining").notNull().default(30),
+  totalPicks: integer("total_picks").notNull().default(0), // Track actual picks made
   picks: jsonb("picks").$type<DraftPick[]>().notNull().default([]),
   teams: jsonb("teams").$type<DraftTeam[]>().notNull().default([]),
   createdAt: timestamp("created_at").notNull().defaultNow(),

@@ -374,11 +374,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get all draft rooms with completed status and actual picks
       const allRooms = await storage.getAllDraftRooms();
-      const completedRooms = allRooms.filter(room => 
-        room.status === 'completed' && 
-        room.totalPicks >= 240 && // Must have all picks completed
-        (!userId || room.userId === userId) // Filter by user if provided
-      );
+      const completedRooms = allRooms.filter(room => {
+        if (room.status !== 'completed') return false;
+        
+        // Check if this is a properly completed draft (has user picks)
+        const userTeam = room.teams?.find(t => t.isUser);
+        const userPicks = userTeam?.picks || [];
+        if (userPicks.length === 0) return false;
+        
+        // Total picks check - should have 240 total picks across all teams
+        const totalPicksInDraft = room.picks?.length || 0;
+        if (totalPicksInDraft < 240) return false;
+        
+        // User ID filtering if provided (skip for now since we need to track by other means)
+        // if (userId && room.userId !== userId) return false;
+        
+        return true;
+      });
       
       // Convert to completed draft format with user picks and grades
       const completedDrafts = await Promise.all(completedRooms.map(async room => {
