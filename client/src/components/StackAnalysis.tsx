@@ -198,7 +198,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   }
 
   function renderStackCard(stack: StackAnalysis, index: number, isMatchup = false) {
-    const stackTypeBadges = getStackTypeBadges(stack.players);
+    const stackTypeBadges = getStackTypeBadges(stack.players, isMatchup);
 
     // For Week 17 matchups, separate players by team
     if (isMatchup && stack.nflTeam.includes('/')) {
