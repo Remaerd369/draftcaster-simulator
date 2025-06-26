@@ -581,7 +581,8 @@ export default function MockDraftPage() {
     
     picks.forEach(pick => {
       const team = pick.playerTeam || pick.team;
-      if (team) {
+      console.log(`🔍 Processing pick: ${pick.playerName} (${pick.position}) on team ${team}`);
+      if (team && team !== 'UNKNOWN') {
         if (!teamGroups[team]) {
           teamGroups[team] = [];
         }
@@ -591,8 +592,13 @@ export default function MockDraftPage() {
           round: Math.ceil(pick.pick / 12),
           team: team
         });
+        console.log(`✅ Added ${pick.playerName} to ${team} group (now ${teamGroups[team].length} players)`);
       }
     });
+
+    console.log('🔍 Frontend Stack Analysis - Team Groups:', teamGroups);
+    console.log('🔍 Team Groups Keys:', Object.keys(teamGroups));
+    console.log('🔍 Team Groups Sizes:', Object.entries(teamGroups).map(([team, players]) => `${team}: ${players.length} players`));
 
     const stacks: any[] = [];
     
@@ -638,15 +644,12 @@ export default function MockDraftPage() {
       }
     });
     
-    // Analyze each team group for regular stacks (excluding Week 17 matchup teams)
+    // Analyze each team group for regular stacks (ALWAYS include individual team stacks)
     Object.entries(teamGroups).forEach(([team, players]) => {
-      // Skip teams already in Week 17 matchups to avoid duplicates
-      const isInWeek17Matchup = stacks.some(stack => 
-        stack.type === 'Week 17 Matchup' && 
-        (stack.nflTeam.includes(team))
-      );
+      // Always create individual team stacks regardless of Week 17 matchups
+      // Week 17 matchups are cross-team correlations, team stacks are same-team correlations
       
-      if (players.length >= 2 && !isInWeek17Matchup) {
+      if (players.length >= 2) {
         const qbs = players.filter(p => p.position === 'QB');
         const wrs = players.filter(p => p.position === 'WR');
         const tes = players.filter(p => p.position === 'TE');
@@ -658,14 +661,33 @@ export default function MockDraftPage() {
         let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
         let description = '';
         
-        if (qbs.length >= 1 && passCatchers >= 2) {
-          stackType = 'Super Stack';
-          strength = 'Elite';
-          description = `${team} QB + ${passCatchers} pass catchers - Elite ceiling potential`;
+        // Enhanced scoring logic to properly detect RB + WR combinations
+        if (passCatchers >= 2) {
+          if (qbs.length >= 1 && rbs.length >= 1) {
+            stackType = 'Balanced Stack';
+            strength = 'Strong';
+            description = `Complete ${team} offensive stack with QB, RB, and ${passCatchers} pass-catchers`;
+          } else if (qbs.length >= 1) {
+            stackType = 'Team Stack';
+            strength = 'Elite';
+            description = `Elite ${team} passing stack with QB and ${passCatchers} receivers`;
+          } else if (rbs.length >= 1) {
+            stackType = 'Team Stack';
+            strength = 'Elite';
+            description = `Elite ${team} stack with RB and ${passCatchers} pass-catchers`;
+          } else {
+            stackType = 'Mini Stack';
+            strength = 'Decent';
+            description = `${team} receiving corps with ${passCatchers} pass-catchers`;
+          }
         } else if (qbs.length >= 1 && passCatchers >= 1) {
           stackType = 'Team Stack';
           strength = 'Strong';
           description = `${team} QB + pass catcher - Strong correlation upside`;
+        } else if (rbs.length >= 1 && passCatchers >= 1) {
+          stackType = 'Team Stack';
+          strength = 'Strong';
+          description = `${team} RB + pass catcher - Strong correlation upside`;
         } else if (rbs.length >= 2) {
           stackType = 'RB Stack';
           strength = 'Decent';

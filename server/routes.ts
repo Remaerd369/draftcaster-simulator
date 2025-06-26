@@ -995,6 +995,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
 
     console.log('🔍 Stack Analysis Debug - Team Groups:', teamGroups);
+    console.log('🔍 Team Groups Keys:', Object.keys(teamGroups));
+    console.log('🔍 Team Groups Sizes:', Object.entries(teamGroups).map(([team, players]) => `${team}: ${players.length} players`));
+    
+    // Debug individual team analysis
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      if (players.length >= 2) {
+        console.log(`🔍 Analyzing ${team} with ${players.length} players:`, 
+          players.map(p => `${p.name} (${p.position})`));
+      }
+    });
 
     const stacks: any[] = [];
     
@@ -1140,9 +1150,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           passCatchers
         });
         
+        // Add ADP delta information to each player in the stack
+        const playersWithAdp = players.map(p => {
+          const player = playerMap.get(p.name);
+          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
+          return {
+            ...p,
+            adpDelta: adpDelta
+          };
+        });
+        
         stacks.push({
           type: stackType,
-          players: players,
+          players: playersWithAdp,
           strength,
           description,
           nflTeam: team
