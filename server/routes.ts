@@ -1002,162 +1002,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     const stacks: any[] = [];
     
-    // Week 17 Championship Week matchups - 2024 NFL Schedule
-    const WEEK17_MATCHUPS: [string, string, string][] = [
-      ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
-      ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
-      ['KC',  'DEN', 'AFC West Clash — Mahomes vs Broncos'],
-      ['CLE', 'PIT', 'AFC North Rivalry — Divisional showdown'],
-      ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
-      ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
-      ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
-      ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
-      ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
-      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
-    ];
+    // STEP 2: Authentic 2024 NFL Week 17 matchups - rebuild fresh
+    const WEEK17_MATCHUPS = new Map([
+      ['WAS', { opponent: 'DAL', context: 'NFC East Rivalry — Division title implications' }],
+      ['DAL', { opponent: 'WAS', context: 'NFC East Rivalry — Division title implications' }],
+      ['MIN', { opponent: 'DET', context: 'NFC North Battle — Division crown at stake' }],
+      ['DET', { opponent: 'MIN', context: 'NFC North Battle — Division crown at stake' }],
+      ['KC', { opponent: 'DEN', context: 'AFC West Clash — Mahomes vs Broncos' }],
+      ['DEN', { opponent: 'KC', context: 'AFC West Clash — Mahomes vs Broncos' }],
+      ['CLE', { opponent: 'PIT', context: 'AFC North Rivalry — Divisional showdown' }],
+      ['PIT', { opponent: 'CLE', context: 'AFC North Rivalry — Divisional showdown' }],
+      ['IND', { opponent: 'JAX', context: 'AFC South Battle — Division title stakes' }],
+      ['JAX', { opponent: 'IND', context: 'AFC South Battle — Division title stakes' }],
+      ['MIA', { opponent: 'TB', context: 'Cross-Conference — High-scoring potential' }],
+      ['TB', { opponent: 'MIA', context: 'Cross-Conference — High-scoring potential' }],
+      ['NYJ', { opponent: 'NE', context: 'AFC East Rivalry — Season finale' }],
+      ['NE', { opponent: 'NYJ', context: 'AFC East Rivalry — Season finale' }],
+      ['GB', { opponent: 'BAL', context: 'Cross-Conference — Elite QBs face off' }],
+      ['BAL', { opponent: 'GB', context: 'Cross-Conference — Elite QBs face off' }],
+      ['HOU', { opponent: 'LAC', context: 'Cross-Conference — Young stars showcase' }],
+      ['LAC', { opponent: 'HOU', context: 'Cross-Conference — Young stars showcase' }],
+      ['ATL', { opponent: 'LAR', context: 'Cross-Conference — High-scoring potential' }],
+      ['LAR', { opponent: 'ATL', context: 'Cross-Conference — High-scoring potential' }]
+    ]);
 
-    // Track processed matchups to avoid duplicates
+    // STEP 3: Check for Week 17 matchup stacks (fresh logic)
     const processedMatchups = new Set<string>();
-
-    // Check for Week 17 correlations FIRST (priority over individual team stacks)
-    WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
-      const team1Players = teamGroups[team1] || [];
-      const team2Players = teamGroups[team2] || [];
-      const matchupKey = [team1, team2].sort().join('-');
+    
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      const matchupInfo = WEEK17_MATCHUPS.get(team);
+      if (!matchupInfo || players.length === 0) return;
       
-      console.log(`🏆 Week 17 Check: ${team1} (${team1Players.length}) vs ${team2} (${team2Players.length})`);
+      const opponent = matchupInfo.opponent;
+      const opponentPlayers = teamGroups[opponent] || [];
+      const matchupKey = [team, opponent].sort().join('-');
+      
+      console.log(`🏆 Week 17 Check: ${team}(${players.length}) vs ${opponent}(${opponentPlayers.length})`);
       
       if (processedMatchups.has(matchupKey)) return;
       processedMatchups.add(matchupKey);
       
-      // If user has players from BOTH opposing teams (any amount)
-      if (team1Players.length > 0 && team2Players.length > 0) {
-        console.log(`✅ Week 17 Matchup Found: ${team1} vs ${team2}`);
-        
-        // Add team info and ADP delta calculation for players - FIXED team assignment
-        const team1PlayersWithTeam = team1Players.map(p => {
-          const player = playerMap.get(p.name);
-          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
-          return {
-            ...p,
-            teamAffiliation: team1, // This player is actually ON team1
-            adpDelta: adpDelta
-          };
-        });
-        const team2PlayersWithTeam = team2Players.map(p => {
-          const player = playerMap.get(p.name);
-          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
-          return {
-            ...p,
-            teamAffiliation: team2, // This player is actually ON team2
-            adpDelta: adpDelta
-          };
-        });
+      // Only create Week 17 stack if user has players from BOTH teams
+      if (players.length > 0 && opponentPlayers.length > 0) {
+        console.log(`✅ Week 17 Matchup Stack: ${team} vs ${opponent}`);
         
         stacks.push({
           type: 'Week 17 Matchup',
-          players: [...team1PlayersWithTeam, ...team2PlayersWithTeam],
-          strength: 'Elite' as 'Elite',
-          description: `${team1} vs ${team2} Championship Week — ${context}`,
-          nflTeam: `${team1}/${team2}`
+          players: [...players, ...opponentPlayers],
+          strength: 'Elite',
+          description: `${team} vs ${opponent} Championship Week — ${matchupInfo.context}`,
+          nflTeam: `${team}/${opponent}`
         });
       }
     });
     
-    console.log('📊 Week 17 Analysis Complete - Found stacks:', stacks.filter(s => s.type === 'Week 17 Matchup').length);
+    console.log('📊 Week 17 stacks found:', stacks.filter(s => s.type === 'Week 17 Matchup').length);
 
-    // Analyze each team group for regular stacks (ALWAYS include individual team stacks)
+    // STEP 4: Create individual team stacks for ANY team with 2+ players
     Object.entries(teamGroups).forEach(([team, players]) => {
-      // Always analyze individual team stacks regardless of Week 17 matchups
-      // Week 17 matchups are cross-team correlations, team stacks are same-team correlations
-      
-      console.log(`🔍 Team ${team} Analysis:`, {
-        playerCount: players.length,
-        players: players.map(p => `${p.name} (${p.position})`)
-      });
-      
       if (players.length >= 2) {
-        const qbs = players.filter(p => p.position === 'QB');
-        const wrs = players.filter(p => p.position === 'WR');
-        const tes = players.filter(p => p.position === 'TE');
-        const rbs = players.filter(p => p.position === 'RB');
+        console.log(`🤝 Team Stack: ${team} with ${players.length} players - ${players.map(p => `${p.name}(${p.position})`).join(', ')}`);
         
-        const passCatchers = wrs.length + tes.length;
+        const positions = players.map(p => p.position);
+        const hasQB = positions.includes('QB');
+        const hasRB = positions.includes('RB');
+        const hasWR = positions.includes('WR');
+        const hasTE = positions.includes('TE');
         
-        let stackType = 'Mini Stack';
-        let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
+        let strength: 'Elite' | 'Strong' | 'Decent' = 'Decent';
         let description = '';
         
-        // Enhanced scoring logic based on your specifications
-        if (passCatchers >= 2) {
-          if (qbs.length >= 1 && rbs.length >= 1) {
-            stackType = 'Balanced Stack';
-            strength = 'Strong';
-            description = `Complete ${team} offensive stack with QB, RB, and ${passCatchers} pass-catchers`;
-          } else if (qbs.length >= 1) {
-            stackType = 'Team Stack';
-            strength = 'Elite';
-            description = `Elite ${team} passing stack with QB and ${passCatchers} receivers`;
-          } else if (rbs.length >= 1) {
-            stackType = 'Team Stack';
-            strength = 'Elite';
-            description = `Elite ${team} stack with RB and ${passCatchers} pass-catchers`;
-          } else {
-            stackType = 'Mini Stack';
-            strength = 'Decent';
-            description = `${team} receiving corps with ${passCatchers} pass-catchers`;
-          }
-        } else if (qbs.length >= 1 && passCatchers >= 1) {
-          stackType = 'Team Stack';
+        if (players.length >= 3 && hasQB) {
+          strength = 'Elite';
+          description = `${team} Super Stack - Elite ceiling potential`;
+        } else if (hasQB && (hasWR || hasTE)) {
           strength = 'Strong';
           description = `${team} QB + pass catcher - Strong correlation upside`;
-        } else if (rbs.length >= 1 && passCatchers >= 1) {
-          stackType = 'Team Stack';
+        } else if (hasRB && (hasWR || hasTE)) {
           strength = 'Strong';
           description = `${team} RB + pass catcher - Strong correlation upside`;
-        } else if (rbs.length >= 2) {
-          stackType = 'RB Stack';
-          strength = 'Decent';
-          description = `${team} backfield - Handcuff protection or committee bet`;
-        } else if (players.length >= 3) {
-          stackType = 'Heavy Stack';
-          strength = 'Strong';
-          description = `${team} heavy exposure - High correlation risk/reward`;
         } else {
-          stackType = 'Mini Stack';
           strength = 'Decent';
-          description = `${team} mini stack - Light correlation play`;
+          description = `${team} team correlation - Decent upside potential`;
         }
         
-        console.log(`✅ Creating ${team} stack:`, {
-          type: stackType,
-          strength,
-          playerCount: players.length,
-          qbs: qbs.length,
-          rbs: rbs.length,
-          passCatchers
-        });
-        
-        // Add ADP delta information to each player in the stack
-        const playersWithAdp = players.map(p => {
-          const player = playerMap.get(p.name);
-          const adpDelta = player?.adp ? (player.adp - p.pick) : 0;
-          return {
-            ...p,
-            adpDelta: adpDelta
-          };
-        });
-        
         stacks.push({
-          type: stackType,
-          players: playersWithAdp,
-          strength,
-          description,
+          type: 'Team Stack',
+          players: players,
+          strength: strength,
+          description: description,
           nflTeam: team
         });
       }
     });
 
+    console.log('📊 FINAL Stack Analysis Complete:', stacks.length, 'total stacks');
+    stacks.forEach(stack => {
+      console.log(`📊 ${stack.type}: ${stack.nflTeam} - ${stack.players.map(p => `${p.name}(${p.position})`).join(', ')}`);
+    });
     
     return stacks;
   }
