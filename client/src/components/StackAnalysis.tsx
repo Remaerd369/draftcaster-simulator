@@ -114,8 +114,19 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       if (positionCounts.QB >= 1 && positionCounts.WR >= 1) {
         badges.push('🎯 Skinny Stack: QB+WR');
       }
+      if (positionCounts.RB >= 1 && positionCounts.TE >= 1) {
+        badges.push('🎯 Skinny Stack: RB+TE');
+      }
       if (positionCounts.RB >= 1 && positionCounts.WR >= 1) {
-        badges.push('⚡ Team Stack: 1RB+1WR');
+        // Only show if they're actually on the same team, not opposing Week 17 teams
+        const rbPlayers = players.filter(p => p.position === 'RB');
+        const wrPlayers = players.filter(p => p.position === 'WR');
+        const sameTeamStack = rbPlayers.some(rb => 
+          wrPlayers.some(wr => rb.teamAffiliation === wr.teamAffiliation)
+        );
+        if (sameTeamStack) {
+          badges.push('⚡ Team Stack: 1RB+1WR');
+        }
       }
       if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
         badges.push('🏈 Game Stack: QB+2WR');
