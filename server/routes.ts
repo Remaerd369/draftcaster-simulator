@@ -1029,9 +1029,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // If user has players from BOTH opposing teams (any amount)
       if (team1Players.length > 0 && team2Players.length > 0) {
         console.log(`✅ Week 17 Matchup Found: ${team1} vs ${team2}`);
+        
+        // Add team info to players for proper column separation
+        const team1PlayersWithTeam = team1Players.map(p => ({
+          ...p,
+          teamAffiliation: team1
+        }));
+        const team2PlayersWithTeam = team2Players.map(p => ({
+          ...p,
+          teamAffiliation: team2
+        }));
+        
         stacks.push({
           type: 'Week 17 Matchup',
-          players: [...team1Players, ...team2Players],
+          players: [...team1PlayersWithTeam, ...team2PlayersWithTeam],
           strength: 'Elite' as 'Elite',
           description: `${team1} vs ${team2} Championship Week — ${context}`,
           nflTeam: `${team1}/${team2}`

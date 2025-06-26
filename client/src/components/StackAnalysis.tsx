@@ -7,6 +7,7 @@ interface StackPlayer {
   name: string;
   position: string;
   round?: number;
+  teamAffiliation?: string;
 }
 
 interface StackAnalysis {
@@ -64,15 +65,166 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
     return '🤝';
   }
 
+  function getStackTypeBadges(players: StackPlayer[]) {
+    const badges = [];
+    const positionCounts = { QB: 0, RB: 0, WR: 0, TE: 0 };
+    
+    players.forEach(p => {
+      if (positionCounts.hasOwnProperty(p.position)) {
+        positionCounts[p.position as keyof typeof positionCounts]++;
+      }
+    });
+
+    // Stack type detection logic (same as draft badging)
+    if (positionCounts.QB >= 1 && positionCounts.WR >= 2) badges.push('Game Stack');
+    if (positionCounts.QB >= 1 && positionCounts.WR >= 1) badges.push('Skinny Stack');
+    if (positionCounts.WR >= 3) badges.push('WR Heavy');
+    if (positionCounts.RB >= 2) badges.push('RB Stack');
+    if (positionCounts.QB >= 2) badges.push('QB Stack');
+
+    return badges;
+  }
+
+  function renderTeamColumn(teamPlayers: StackPlayer[], teamName: string, isLeft: boolean) {
+    return (
+      <div className={`flex-1 ${isLeft ? 'pr-3' : 'pl-3'}`}>
+        <div className={`text-center mb-3 px-3 py-2 rounded-lg font-bold text-sm ${
+          isLeft ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30' : 'bg-red-500/20 text-red-300 border border-red-400/30'
+        }`}>
+          {teamName}
+        </div>
+        <div className="space-y-2">
+          {teamPlayers.map((player, playerIndex) => (
+            <div 
+              key={`${player.name}-${playerIndex}`}
+              className={`flex items-center gap-3 p-3 rounded-lg border ${getPositionColor(player.position)} backdrop-blur-sm`}
+            >
+              <div className="flex-shrink-0">
+                <Badge variant="outline" className="text-xs font-bold">
+                  {player.position}
+                </Badge>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-semibold truncate">{player.name}</div>
+                {player.round && (
+                  <div className="text-xs opacity-75">Round {player.round}</div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   function renderStackCard(stack: StackAnalysis, index: number, isMatchup = false) {
+    const stackTypeBadges = getStackTypeBadges(stack.players);
+
+    // For Week 17 matchups, separate players by team
+    if (isMatchup && stack.nflTeam.includes('/')) {
+      const [team1, team2] = stack.nflTeam.split('/');
+      
+      // Split players based on team affiliation from description
+      const leftTeamPlayers: StackPlayer[] = [];
+      const rightTeamPlayers: StackPlayer[] = [];
+
+      stack.players.forEach(player => {
+        // Use teamAffiliation if available, otherwise fall back to name-based detection
+        if (player.teamAffiliation) {
+          if (player.teamAffiliation === team1) {
+            leftTeamPlayers.push(player);
+          } else {
+            rightTeamPlayers.push(player);
+          }
+        } else {
+          // Fallback: name-based detection for existing data
+          if (stack.description.includes('CIN vs ARI')) {
+            if (['Ja\'Marr Chase', 'Joe Burrow'].includes(player.name)) {
+              leftTeamPlayers.push(player);
+            } else {
+              rightTeamPlayers.push(player);
+            }
+          } else if (stack.description.includes('HOU vs LAC')) {
+            if (['Joe Mixon', 'C.J. Stroud'].includes(player.name)) {
+              leftTeamPlayers.push(player);
+            } else {
+              rightTeamPlayers.push(player);
+            }
+          } else {
+            // Default split by index
+            if (leftTeamPlayers.length <= rightTeamPlayers.length) {
+              leftTeamPlayers.push(player);
+            } else {
+              rightTeamPlayers.push(player);
+            }
+          }
+        }
+      });
+
+      return (
+        <div 
+          key={`${stack.nflTeam}-${index}`} 
+          className="relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-orange-900/30 via-red-900/20 to-purple-900/30 border-orange-500/50"
+        >
+          {/* Background Pattern */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.15)_1px,transparent_0)] [background-size:20px_20px]"></div>
+          </div>
+          
+          {/* Header Section */}
+          <div className="relative z-10 flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <div className="px-4 py-2 rounded-full font-bold text-lg bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg">
+                {stack.nflTeam}
+              </div>
+              <Badge className={`${getStackStrengthColor(stack.strength)} px-3 py-1 text-sm font-semibold`}>
+                {stack.strength}
+              </Badge>
+            </div>
+            
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-orange-500/20 text-orange-300 border border-orange-400/30">
+              <span className="text-lg">{getStackTypeIcon(stack.type)}</span>
+              {stack.type}
+            </div>
+          </div>
+
+          {/* Stack Type Badges */}
+          {stackTypeBadges.length > 0 && (
+            <div className="relative z-10 flex flex-wrap gap-2 mb-4">
+              {stackTypeBadges.map((badge, badgeIndex) => (
+                <Badge 
+                  key={badgeIndex} 
+                  variant="outline" 
+                  className="text-xs bg-orange-500/10 text-orange-300 border-orange-400/30"
+                >
+                  {badge}
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {/* Two Column Layout */}
+          <div className="relative z-10 flex gap-4 mb-4">
+            {renderTeamColumn(leftTeamPlayers, team1, true)}
+            <div className="w-px bg-gradient-to-b from-transparent via-orange-400/30 to-transparent"></div>
+            {renderTeamColumn(rightTeamPlayers, team2, false)}
+          </div>
+
+          {/* Description */}
+          <div className="relative z-10 p-3 rounded-lg bg-black/20 backdrop-blur-sm border border-white/10">
+            <p className="text-sm text-gray-300 leading-relaxed italic">
+              {stack.description}
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    // Regular team stack rendering
     return (
       <div 
         key={`${stack.nflTeam}-${index}`} 
-        className={`relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl ${
-          isMatchup 
-            ? 'bg-gradient-to-br from-orange-900/30 via-red-900/20 to-purple-900/30 border-orange-500/50' 
-            : 'bg-gradient-to-br from-slate-800/50 via-slate-700/30 to-slate-600/20 border-slate-500/30'
-        }`}
+        className="relative overflow-hidden rounded-xl p-6 border-2 transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl bg-gradient-to-br from-slate-800/50 via-slate-700/30 to-slate-600/20 border-slate-500/30"
       >
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-5">
@@ -82,11 +234,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         {/* Header Section */}
         <div className="relative z-10 flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className={`px-4 py-2 rounded-full font-bold text-lg ${
-              isMatchup 
-                ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white' 
-                : 'bg-gradient-to-r from-slate-600 to-slate-700 text-white'
-            } shadow-lg`}>
+            <div className="px-4 py-2 rounded-full font-bold text-lg bg-gradient-to-r from-slate-600 to-slate-700 text-white shadow-lg">
               {stack.nflTeam}
             </div>
             <Badge className={`${getStackStrengthColor(stack.strength)} px-3 py-1 text-sm font-semibold`}>
@@ -94,15 +242,26 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
             </Badge>
           </div>
           
-          <div className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${
-            isMatchup 
-              ? 'bg-orange-500/20 text-orange-300 border border-orange-400/30' 
-              : 'bg-slate-500/20 text-slate-300 border border-slate-400/30'
-          }`}>
+          <div className="flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium bg-slate-500/20 text-slate-300 border border-slate-400/30">
             <span className="text-lg">{getStackTypeIcon(stack.type)}</span>
             {stack.type}
           </div>
         </div>
+
+        {/* Stack Type Badges */}
+        {stackTypeBadges.length > 0 && (
+          <div className="relative z-10 flex flex-wrap gap-2 mb-4">
+            {stackTypeBadges.map((badge, badgeIndex) => (
+              <Badge 
+                key={badgeIndex} 
+                variant="outline" 
+                className="text-xs bg-slate-500/10 text-slate-300 border-slate-400/30"
+              >
+                {badge}
+              </Badge>
+            ))}
+          </div>
+        )}
 
         {/* Players Grid */}
         <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -196,6 +355,23 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
         {/* Separator if both sections exist */}
         {week17Matchups.length > 0 && teamStacks.length > 0 && (
           <Separator className="my-6 bg-gradient-to-r from-transparent via-slate-500 to-transparent" />
+        )}
+
+        {/* Team Stacks Section */}
+        {teamStacks.length > 0 && (
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-4">
+              <Users className="h-5 w-5 text-blue-400" />
+              <h3 className="text-lg font-semibold text-blue-400">Team Stacks</h3>
+              <Badge className="bg-blue-500/20 text-blue-300 border-blue-400/30">
+                {teamStacks.length} {teamStacks.length === 1 ? 'Stack' : 'Stacks'}
+              </Badge>
+            </div>
+            
+            <div className="space-y-4">
+              {teamStacks.map((stack, index) => renderStackCard(stack, index, false))}
+            </div>
+          </div>
         )}
 
         {/* Team Stacks Section */}
