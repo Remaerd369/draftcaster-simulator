@@ -96,7 +96,7 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
     return '🤝';
   }
 
-  function getStackTypeBadges(players: StackPlayer[]) {
+  function getStackTypeBadges(players: StackPlayer[], isWeek17Matchup: boolean = false) {
     const badges = [];
     const positionCounts = { QB: 0, RB: 0, WR: 0, TE: 0 };
     
@@ -106,12 +106,50 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
       }
     });
 
-    // Stack type detection logic (same as draft badging)
-    if (positionCounts.QB >= 1 && positionCounts.WR >= 2) badges.push('Game Stack');
-    if (positionCounts.QB >= 1 && positionCounts.WR >= 1) badges.push('Skinny Stack');
-    if (positionCounts.WR >= 3) badges.push('WR Heavy');
-    if (positionCounts.RB >= 2) badges.push('RB Stack');
-    if (positionCounts.QB >= 2) badges.push('QB Stack');
+    if (isWeek17Matchup) {
+      // Week 17 specific strategy badges
+      if (positionCounts.QB >= 1 && positionCounts.RB >= 1) {
+        badges.push('🎯 Skinny Stack: QB+RB');
+      }
+      if (positionCounts.QB >= 1 && positionCounts.WR >= 1) {
+        badges.push('🎯 Skinny Stack: QB+WR');
+      }
+      if (positionCounts.RB >= 1 && positionCounts.WR >= 1) {
+        badges.push('⚡ Team Stack: 1RB+1WR');
+        badges.push('🔄 Bring-Back: vs RB');
+      }
+      if (positionCounts.QB >= 1 && positionCounts.WR >= 2) {
+        badges.push('🏈 Game Stack: QB+2WR');
+      }
+      if (positionCounts.RB >= 2) {
+        badges.push('🔗 Handcuff: RB Duo');
+      }
+      if (positionCounts.WR >= 3) {
+        badges.push('⚡ WR Heavy: 3+ WRs');
+      }
+    } else {
+      // Regular team stack badges
+      if (positionCounts.QB >= 1 && positionCounts.WR >= 2) badges.push('Game Stack');
+      if (positionCounts.QB >= 1 && positionCounts.WR >= 1) badges.push('Skinny Stack');
+      if (positionCounts.WR >= 3) badges.push('WR Heavy');
+      
+      // Specific RB stack types
+      if (positionCounts.RB >= 2) {
+        const rbPlayers = players.filter(p => p.position === 'RB');
+        const hasStarter = rbPlayers.some(rb => rb.round && rb.round <= 6);
+        const hasBackup = rbPlayers.some(rb => rb.round && rb.round > 6);
+        
+        if (hasStarter && hasBackup) {
+          badges.push('Handcuff');
+        } else {
+          badges.push('RB Stack');
+        }
+      }
+      
+      if (positionCounts.QB >= 2) badges.push('QB Stack');
+      if (positionCounts.QB >= 1 && positionCounts.TE >= 1) badges.push('Pass Stack');
+      if (positionCounts.RB >= 1 && positionCounts.WR >= 1 && positionCounts.QB === 0) badges.push('Skill Stack');
+    }
 
     return badges;
   }

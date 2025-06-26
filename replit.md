@@ -103,15 +103,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 26, 2025: Code Organization & Stack Display Fix
+- June 26, 2025: Enhanced Stack Badges & Display Bug Resolution
   - ✅ Fixed critical Week 17 matchup display bug where players appeared under wrong team sections
   - ✅ Corrected frontend display logic to use teamAffiliation field from backend instead of hardcoded name matching
+  - ✅ Enhanced stack badge system with specific labels: handcuff, pass stack, skill stack replacing generic terms
+  - ✅ Implemented intelligent handcuff detection based on draft round positioning (starter + backup logic)
+  - ✅ Added comprehensive stack type badges matching Available Players section style
   - ✅ Created modular draftAnalysis.ts file with externalized Week 17 matchups and analysis functions
   - ✅ Added DEBUG environment variable toggle to reduce console log noise in production
-  - ✅ Implemented proper team separation for ATL vs LAR Week 17 matchups (Davante Adams now correctly under LAR)
+  - ✅ Implemented proper team separation for ATL vs LAR Week 17 matchups (players correctly grouped by team)
   - ✅ Enhanced stack analysis with comprehensive documentation of grading assumptions
-  - ✅ Externalized Week 17 matchup data for easy maintenance and configuration management
-  - → Clean, modular code architecture with proper separation of concerns
+  - → Stack display now shows specific meaningful badges like "Handcuff" instead of generic "RB Stack"
   - → Accurate stack display with players correctly grouped by authentic NFL team assignments
 
 - June 26, 2025: Authentic NFL Roster Data Integration & Week 17 Schedule Correction
