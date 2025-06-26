@@ -367,6 +367,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get completed drafts with grades and export data
+  app.get("/api/drafts/completed", async (req, res) => {
+    try {
+      // Get all draft rooms with completed status
+      const allRooms = await storage.getAllDraftRooms();
+      const completedRooms = allRooms.filter(room => room.status === 'completed');
+      
+      // Convert to completed draft format with user picks and grades
+      const completedDrafts = await Promise.all(completedRooms.map(async room => {
+        const userTeam = room.teams?.find(t => t.isUser);
+        const userPicks = userTeam?.picks || [];
+        
+        // Get player data for grade calculation
+        const players = await storage.getAllPlayers();
+        
+        // Calculate final grade based on picks
+        const gradeData = calculateDraftGrade(userPicks, players);
+        
+        return {
+          id: room.id,
+          sessionId: room.roomCode,
+          grade: gradeData.overallGrade,
+          completedAt: room.updatedAt || room.createdAt,
+          draftPosition: userTeam?.id || 1,
+          totalPicks: 240,
+          userPicks: userPicks.map(pick => {
+            const player = players.find(p => p.id === pick.playerId);
+            return {
+              playerName: pick.playerName,
+              position: pick.position,
+              team: pick.playerTeam,
+              round: pick.round,
+              pick: pick.pick,
+              adp: player?.adp
+            };
+          })
+        };
+      }));
+
+      // Sort by completion date (most recent first) and limit to 5
+      completedDrafts.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+      
+      res.json(completedDrafts.slice(0, 5));
+    } catch (error) {
+      console.error("Error fetching completed drafts:", error);
+      res.status(500).json({ error: "Failed to fetch completed drafts" });
+    }
+  });
+
   // Helper function to calculate draft grade
   function calculateDraftGrade(userPicks: any[], playerPool: any[]) {
     let score = 0;
@@ -771,6 +820,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!player || !player.adp) return null;
         
         const value = player.adp - pick.pick;
+        let reasoning = '';
+        
+        if (value >= 20) {
+          reasoning = `Excellent value - drafted ${value.toFixed(1)} spots ahead of ADP ${player.adp}. This player was consistently going much later in other drafts.`;
+        } else if (value >= 10) {
+          reasoning = `Good value pick - got ${pick.playerName} ${value.toFixed(1)} spots before their average draft position. Smart selection.`;
+        } else if (pick.position === 'QB' && Math.ceil(pick.pick / 12) >= 8) {
+          reasoning = `Late QB strategy executed well. Waited until round ${Math.ceil(pick.pick / 12)} to take a starting quarterback, maximizing value at other positions.`;
+        } else if (pick.position === 'TE' && player.tier <= 2) {
+          reasoning = `Elite TE secured. Getting a top-tier tight end provides consistent weekly advantage over streaming options.`;
+        } else if (value >= 5) {
+          reasoning = `Solid value pick - drafted ${value.toFixed(1)} spots ahead of ADP. Good timing on this selection.`;
+        } else {
+          return null;
+        }
+        
         return {
           playerName: pick.playerName,
           position: pick.position,
@@ -778,11 +843,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           round: Math.ceil(pick.pick / 12),
           pick: pick.pick,
           adp: player.adp,
-          value: value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1)
+          value: value > 0 ? `+${value.toFixed(1)}` : value.toFixed(1),
+          reasoning: reasoning
         };
       })
-      .filter(pick => pick && parseFloat(pick.value) > 5)
-      .sort((a, b) => parseFloat(b.value) - parseFloat(a.value));
+      .filter(Boolean)
+      .sort((a, b) => parseFloat(b.value) - parseFloat(a.value))
+      .slice(0, 3);
   }
   
   function findQuestionablePicks(userPicks: any[], playerMap: Map<string, any>) {
@@ -868,18 +935,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     userPicks.forEach(pick => {
       const player = playerMap.get(pick.playerName);
-      if (player && player.nflTeam) {
-        if (!teamGroups[player.nflTeam]) {
-          teamGroups[player.nflTeam] = [];
+      if (player && player.team) {  // Use player.team which is the NFL team
+        if (!teamGroups[player.team]) {
+          teamGroups[player.team] = [];
         }
-        teamGroups[player.nflTeam].push({
+        teamGroups[player.team].push({
           playerName: pick.playerName,
           position: pick.position,
-          team: pick.playerTeam,
+          team: player.team,  // NFL team not fantasy team
           round: Math.ceil(pick.pick / 12),
           pick: pick.pick,
-          adp: player.adp,
-          nflTeam: player.nflTeam
+          adp: player.adp
         });
       }
     });
@@ -901,13 +967,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         } else if (players.length >= 2) {
           stacks.push({
-            type: 'Bring Back',
+            type: 'Team Stack',
             players: players,
             strength: 'Decent',
             description: `${team} stack: ${players.map(p => p.playerName).join(', ')}`,
             nflTeam: team
           });
         }
+      }
+    });
+    
+    // Check for Week 17 matchups (opposing teams)
+    const week17Pairs = [
+      ['BAL', 'CLE'], ['BUF', 'NE'], ['CIN', 'PIT'], ['DEN', 'KC'],
+      ['HOU', 'TEN'], ['IND', 'JAX'], ['LV', 'LAC'], ['MIA', 'NYJ'],
+      ['CAR', 'ATL'], ['CHI', 'GB'], ['DAL', 'WAS'], ['DET', 'MIN'],
+      ['LAR', 'SEA'], ['NO', 'TB'], ['NYG', 'PHI'], ['AZ', 'SF']
+    ];
+    
+    week17Pairs.forEach(([team1, team2]) => {
+      const team1Players = teamGroups[team1] || [];
+      const team2Players = teamGroups[team2] || [];
+      
+      if (team1Players.length > 0 && team2Players.length > 0) {
+        stacks.push({
+          type: 'Week 17 Matchup',
+          players: [...team1Players, ...team2Players],
+          strength: 'Strong',
+          description: `Week 17 ${team1} vs ${team2}: ${[...team1Players, ...team2Players].map(p => p.playerName).join(', ')}`,
+          nflTeam: `${team1}/${team2}`
+        });
       }
     });
     
@@ -924,27 +1013,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   function generateImprovementAreas(gradeData: any, rosterConstruction: any, stackAnalysis: any[]) {
     const areas: string[] = [];
     
-    if (gradeData.value < 70) {
-      areas.push('Focus on better value picks - several players were drafted above their ADP');
+    if (gradeData.breakdown?.valueGrabbed < 70) {
+      areas.push('Focus on better value picks - several players were drafted above their ADP. Try targeting players in later rounds who provide similar production.');
     }
     
-    if (gradeData.balance < 70) {
-      areas.push('Improve positional balance - consider roster construction guidelines');
+    if (gradeData.breakdown?.positionBalance < 70) {
+      areas.push('Improve positional balance - consider the recommended 2QB/6RB/7WR/2TE roster construction for optimal depth.');
+    }
+    
+    if (gradeData.breakdown?.strategyAdherence < 60) {
+      areas.push('Better strategy execution - stick to your draft plan and avoid reaches that conflict with your selected approach.');
     }
     
     if (stackAnalysis.length === 0) {
-      areas.push('Consider building team stacks for ceiling potential');
+      areas.push('Consider building team stacks for ceiling potential - QB/WR combos from high-scoring offenses can provide weekly upside.');
     }
     
     if ((rosterConstruction.RB || 0) < 4) {
-      areas.push('Draft more RB depth for bye weeks and injury protection');
+      areas.push('Draft more RB depth for bye weeks and injury protection - running backs have higher injury rates.');
     }
     
     if ((rosterConstruction.WR || 0) < 6) {
-      areas.push('Add more WR depth for flexibility and matchup plays');
+      areas.push('Add more WR depth for weekly flexibility - wide receivers provide more consistent scoring floors.');
     }
     
-    return areas.slice(0, 5);
+    if ((rosterConstruction.QB || 0) === 1) {
+      areas.push('Consider drafting a backup QB for bye week coverage and potential streaming matchups.');
+    }
+    
+    return areas.slice(0, 4);
   }
 
   return httpServer;
