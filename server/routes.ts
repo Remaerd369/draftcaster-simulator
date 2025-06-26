@@ -106,34 +106,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // --- AI Auto-pick Logic ---
   async function handleAIAutoPick(roomCode: string) {
-    const room = await storage.getDraftRoomByCode(roomCode);
-    if (!room || room.status !== 'active') return;
-    
-    // Check if current pick is user's turn - if so, STOP
-    const currentPickNumber = room.picks.length + 1;
-    const currentTeamNumber = getSnakeTeamIndex(currentPickNumber, 12);
-    const userTeam = room.teams.find(t => t.isUser);
-    
-    if (userTeam && currentTeamNumber === userTeam.id) {
-      console.log(`🛑 AI auto-pick stopped - Pick ${currentPickNumber} is USER team ${userTeam.id}`);
-      return;
+    try {
+      const room = await storage.getDraftRoomByCode(roomCode);
+      if (!room || room.status !== 'active') {
+        console.log(`🛑 AI auto-pick stopped - room status: ${room?.status || 'not found'}`);
+        return;
+      }
+      
+      // Check if current pick is user's turn - if so, STOP
+      const currentPickNumber = room.picks.length + 1;
+      
+      // Check if draft is complete
+      if (currentPickNumber > 240) {
+        console.log(`🏁 Draft complete - ${room.picks.length} picks made`);
+        await storage.updateDraftRoom(room.id, { status: 'completed' });
+        return;
+      }
+      
+      const currentTeamNumber = getSnakeTeamIndex(currentPickNumber, 12);
+      const userTeam = room.teams.find(t => t.isUser);
+      
+      if (userTeam && currentTeamNumber === userTeam.id) {
+        console.log(`🛑 AI auto-pick stopped - Pick ${currentPickNumber} is USER team ${userTeam.id}`);
+        return;
+      }
+      
+      const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
+      const allPlayers = await storage.getAllPlayers();
+      const available = allPlayers.filter(p => !draftedIds.has(p.id));
+      
+      if (!available.length) {
+        console.log(`❌ No players available for pick ${currentPickNumber}`);
+        return;
+      }
+      
+      // Best available by ADP
+      available.sort((a, b) => {
+        if (a.adp === 0 && b.adp > 0) return 1;
+        if (a.adp > 0 && b.adp === 0) return -1;
+        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
+        return a.adp - b.adp;
+      });
+      
+      console.log(`🤖 AI drafting pick ${currentPickNumber} for Team ${currentTeamNumber}: ${available[0].name} (ADP ${available[0].adp})`);
+      await handleDraftPick(roomCode, available[0].id, 'AI');
+      
+    } catch (error) {
+      console.error('❌ AI auto-pick error:', error);
     }
-    
-    const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
-    const allPlayers = await storage.getAllPlayers();
-    const available = allPlayers.filter(p => !draftedIds.has(p.id));
-    if (!available.length) return;
-    
-    // Best available by ADP
-    available.sort((a, b) => {
-      if (a.adp === 0 && b.adp > 0) return 1;
-      if (a.adp > 0 && b.adp === 0) return -1;
-      if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
-      return a.adp - b.adp;
-    });
-    
-    console.log(`🤖 AI drafting pick ${currentPickNumber} for Team ${currentTeamNumber}: ${available[0].name} (ADP ${available[0].adp})`);
-    await handleDraftPick(roomCode, available[0].id, 'AI');
   }
 
   // --- WebSocket Connections ---
@@ -609,7 +629,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // Add draft summary endpoint
-  app.get('/api/draft-summary/:sessionId', async (req: Request, res: Response) => {
+  app.get('/api/draft-summary/:sessionId', async (req, res) => {
     try {
       const { sessionId } = req.params;
       const room = await storage.getDraftRoomByCode(sessionId);

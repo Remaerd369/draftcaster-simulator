@@ -241,6 +241,10 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return updatedRoom || undefined;
   }
+
+  async getAllDraftRooms(): Promise<DraftRoom[]> {
+    return await db.select().from(draftRooms);
+  }
 }
 
 export const storage = new DatabaseStorage();
