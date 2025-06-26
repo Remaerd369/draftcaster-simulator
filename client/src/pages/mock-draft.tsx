@@ -1800,32 +1800,7 @@ export default function MockDraftPage() {
                   </TabsContent>
 
                   <TabsContent value="stacks" className="space-y-4">
-                    <div>
-                      <h4 className="flex items-center gap-2 font-medium text-white mb-3">
-                        <Users className="h-4 w-4" />
-                        Stack Analysis
-                      </h4>
-                      <div className="space-y-4">
-                        {summary.stackAnalysis.map((stack: any, index: number) => (
-                          <div key={index} className="border border-border/30 rounded-lg p-4">
-                            <div className="flex items-center justify-between mb-3">
-                              <h5 className="font-medium text-white">{stack.type}</h5>
-                              <Badge className={`${stack.strength === 'Elite' ? 'bg-green-600' : stack.strength === 'Strong' ? 'bg-blue-600' : 'bg-yellow-600'} text-white`}>
-                                {stack.strength}
-                              </Badge>
-                            </div>
-                            <div className="flex flex-wrap gap-2 mb-3">
-                              {stack.players.map((player: any, idx: number) => (
-                                <Badge key={idx} variant="outline" className="text-white border-gray-600">
-                                  {player.playerName} ({player.position})
-                                </Badge>
-                              ))}
-                            </div>
-                            <p className="text-sm text-gray-300">{stack.description}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <StackAnalysis stacks={summary.stackAnalysis || []} />
                   </TabsContent>
 
                   <TabsContent value="team" className="space-y-4">
