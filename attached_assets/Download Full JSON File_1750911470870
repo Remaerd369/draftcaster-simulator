@@ -1,0 +1,1584 @@
+{
+  "CIN": {
+    "QB": [
+      "Joe Burrow",
+      "Jake Browning",
+      "Payton Thorne",
+      "Logan Woodside"
+    ],
+    "RB": [
+      "Chase Brown",
+      "Zack Moss",
+      "Tahj Brooks",
+      "Samaje Perine",
+      "Gary Brightwell",
+      "Kendall Milton"
+    ],
+    "WR": [
+      "Ja'Marr Chase",
+      "Tee Higgins",
+      "Andrei Iosivas",
+      "Jermaine Burton",
+      "Charlie Jones",
+      "Kendric Pryor",
+      "Isaiah Williams",
+      "Mitchell Tinsley",
+      "Cole Burgess",
+      "Rashod Owens"
+    ],
+    "TE": [
+      "Mike Gesicki",
+      "Erick All Jr.",
+      "Cal Adomitis",
+      "Tanner McLachlan",
+      "Tanner Hudson",
+      "Drew Sample",
+      "Cam Grandy"
+    ]
+  },
+  "PHI": {
+    "QB": [
+      "Jalen Hurts",
+      "Tanner McKee",
+      "Kyle McCord",
+      "Dorian Thompson-Robinson"
+    ],
+    "RB": [
+      "Saquon Barkley",
+      "Will Shipley",
+      "A.J. Dillon",
+      "Montrell Johnson Jr.",
+      "Lew Nichols",
+      "Avery Williams",
+      "Keilan Robinson"
+    ],
+    "WR": [
+      "A.J. Brown",
+      "DeVonta Smith",
+      "Jahan Dotson",
+      "Ainias Smith",
+      "Johnny Wilson",
+      "Terrace Marshall Jr.",
+      "Elijah Cooks",
+      "Danny Gray",
+      "Giles Jackson"
+    ],
+    "TE": [
+      "Dallas Goedert",
+      "Grant Calcaterra",
+      "Harrison Bryant",
+      "Kylen Granson",
+      "E.J. Jenkins",
+      "Cameron Latu",
+      "Nick Muse"
+    ]
+  },
+  "MIN": {
+    "QB": [
+      "J.J. McCarthy",
+      "Sam Howell",
+      "Brett Rypien",
+      "Max Brosmer"
+    ],
+    "RB": [
+      "Aaron Jones Sr.",
+      "Jordan Mason",
+      "Ty Chandler",
+      "C.J. Ham",
+      "Zavier Scott",
+      "Tre Stewart"
+    ],
+    "WR": [
+      "Justin Jefferson",
+      "Jordan Addison",
+      "Jalen Nailor",
+      "Tai Felton",
+      "Rondale Moore",
+      "Lucky Jackson",
+      "Tim Jones",
+      "Silas Bolden",
+      "Thayer Thomas",
+      "Jeshaun Jones",
+      "Dontae Fleming",
+      "Robert Lewis"
+    ],
+    "TE": [
+      "T.J. Hockenson",
+      "Josh Oliver",
+      "Ben Yurosek",
+      "Bryson Nesbit",
+      "Andrew DePaola",
+      "Giovanni Ricci",
+      "Gavin Bartholomew"
+    ]
+  },
+  "ATL": {
+    "QB": [
+      "Michael Penix Jr.",
+      "Kirk Cousins",
+      "Easton Stick",
+      "Emory Jones"
+    ],
+    "RB": [
+      "Bijan Robinson",
+      "Tyler Allgeier",
+      "Elijah Dotson",
+      "Jase McClellan",
+      "Jashaun Corbin",
+      "Carlos Washington Jr."
+    ],
+    "WR": [
+      "Drake London",
+      "Darnell Mooney",
+      "Ray-Ray McCloud III",
+      "Nick Nash",
+      "Casey Washington",
+      "KhaDarel Hodge",
+      "Jamal Agnew",
+      "Chris Blair",
+      "Makai Polk",
+      "Jesse Matthews",
+      "Dylan Drummond",
+      "David Sills V"
+    ],
+    "TE": [
+      "Kyle Pitts",
+      "Joshua Simon",
+      "Charlie Woerner",
+      "Feleipe Franks",
+      "Teagan Quitoriano",
+      "Nikola Kalinic"
+    ]
+  },
+  "DET": {
+    "QB": [
+      "Jared Goff",
+      "Hendon Hooker",
+      "Kyle Allen"
+    ],
+    "RB": [
+      "Jahmyr Gibbs",
+      "David Montgomery",
+      "Sione Vaki",
+      "Craig Reynolds"
+    ],
+    "WR": [
+      "Amon-Ra St. Brown",
+      "Jameson Williams",
+      "Isaac TeSlaa",
+      "Kalif Raymond",
+      "Tim Patrick",
+      "Jackson Meeks",
+      "Dominic Lovett",
+      "Malik Taylor",
+      "Ronnie Bell",
+      "Tom Kennedy",
+      "Donovan Peoples-Jones"
+    ],
+    "TE": [
+      "Sam LaPorta",
+      "Kenny Yeboah",
+      "Brock Wright",
+      "Shane Zylstra"
+    ]
+  },
+  "DAL": {
+    "QB": [
+      "Dak Prescott",
+      "Joe Milton III",
+      "Will Grier"
+    ],
+    "RB": [
+      "Javonte Williams",
+      "Jaydon Blue",
+      "Miles Sanders",
+      "Phil Mafah",
+      "Deuce Vaughn",
+      "Hunter Luepke"
+    ],
+    "WR": [
+      "CeeDee Lamb",
+      "George Pickens",
+      "Jalen Tolbert",
+      "KaVontae Turpin",
+      "Jonathan Mingo",
+      "Parris Campbell",
+      "Ryan Flournoy",
+      "Jalen Brooks",
+      "Traeshon Holden",
+      "Kelvin Harmon",
+      "Josh Kelly",
+      "Jalen Cropper"
+    ],
+    "TE": [
+      "Jake Ferguson",
+      "Luke Schoonmaker",
+      "Brevyn Spann-Ford",
+      "John Stephens Jr.",
+      "Princeton Fant",
+      "Rivaldo Fairweather"
+    ]
+  },
+  "LV": {
+    "QB": [
+      "Geno Smith",
+      "Aidan O'Connell",
+      "Carter Bradley",
+      "Tommy Mellott",
+      "Cam Miller"
+    ],
+    "RB": [
+      "Ashton Jeanty",
+      "Raheem Mostert",
+      "Sincere McCormick",
+      "Zamir White",
+      "Dylan Laube",
+      "Chris Collier"
+    ],
+    "WR": [
+      "Jakobi Meyers",
+      "Jack Bech",
+      "Tre Tucker",
+      "Dont'e Thornton Jr.",
+      "Kyle Philips",
+      "Collin Johnson",
+      "Alex Bachman",
+      "Shedrick Jackson",
+      "Zakhari Franklin"
+    ],
+    "TE": [
+      "Brock Bowers",
+      "Michael Mayer",
+      "Ian Thomas",
+      "Justin Shorter",
+      "Carter Runyon",
+      "Qadir Ismail"
+    ]
+  },
+  "NYG": {
+    "QB": [
+      "Jaxson Dart",
+      "Russell Wilson",
+      "Jameis Winston",
+      "Tommy DeVito"
+    ],
+    "RB": [
+      "Tyrone Tracy Jr.",
+      "Cam Skattebo",
+      "Devin Singletary",
+      "Dante Miller",
+      "Eric Gray"
+    ],
+    "WR": [
+      "Malik Nabers",
+      "Wan'Dale Robinson",
+      "Darius Slayton",
+      "Jalin Hyatt",
+      "Lil'Jordan Humphrey",
+      "Da'Quan Felton",
+      "Montrell Washington",
+      "Ihmir Smith-Marsette",
+      "Antwane Wells Jr.",
+      "Beaux Collins",
+      "Zach Pascal",
+      "Bryce Ford-Wheaton"
+    ],
+    "TE": [
+      "Theo Johnson",
+      "Greg Dulcich",
+      "Daniel Bellinger",
+      "Chris Manhertz",
+      "Thomas Fidone II"
+    ]
+  },
+  "LAR": {
+    "QB": [
+      "Matthew Stafford",
+      "Jimmy Garoppolo",
+      "Stetson Bennett"
+    ],
+    "RB": [
+      "Kyren Williams",
+      "Blake Corum",
+      "Jarquez Hunter",
+      "Ronnie Rivers",
+      "Cody Schrader"
+    ],
+    "WR": [
+      "Puka Nacua",
+      "Davante Adams",
+      "Tutu Atwell",
+      "Jordan Whittington",
+      "Mario Williams",
+      "Xavier Smith",
+      "Brennan Presley",
+      "Britain Covey",
+      "Quintez Cephus",
+      "Drake Stoops",
+      "Konata Mumpfield"
+    ],
+    "TE": [
+      "Terrance Ferguson",
+      "Tyler Higbee",
+      "Colby Parkinson",
+      "Davis Allen"
+    ]
+  },
+  "BAL": {
+    "QB": [
+      "Lamar Jackson",
+      "Cooper Rush",
+      "Devin Leary"
+    ],
+    "RB": [
+      "Derrick Henry",
+      "Justice Hill",
+      "Keaton Mitchell",
+      "Patrick Ricard",
+      "Rasheen Ali",
+      "Marcus Major Jr."
+    ],
+    "WR": [
+      "Zay Flowers",
+      "Rashod Bateman",
+      "DeAndre Hopkins",
+      "LaJohntay Wester",
+      "Devontez Walker",
+      "Tylan Wallace",
+      "Dayton Wade",
+      "Anthony Miller",
+      "Malik Cunningham",
+      "Keith Kirkwood",
+      "Jahmal Banks"
+    ],
+    "TE": [
+      "Mark Andrews",
+      "Isaiah Likely",
+      "Charlie Kolar",
+      "Zaire Mitchell-Paden"
+    ]
+  },
+  "SF": {
+    "QB": [
+      "Brock Purdy",
+      "Mac Jones",
+      "Kurtis Rourke",
+      "Tanner Mordecai"
+    ],
+    "RB": [
+      "Christian McCaffrey",
+      "Isaac Guerendo",
+      "Jordan James",
+      "Kyle Juszczyk",
+      "Patrick Taylor Jr.",
+      "Corey Kiner",
+      "Israel Abanikanda"
+    ],
+    "WR": [
+      "Jauan Jennings",
+      "Ricky Pearsall",
+      "Brandon Aiyuk",
+      "Demarcus Robinson",
+      "Jacob Cowing",
+      "Isaiah Neyor",
+      "Terique Owens",
+      "Trent Taylor",
+      "Jordan Watkins",
+      "Russell Gage Jr.",
+      "Malik Knowles",
+      "Isaiah Hodgins",
+      "Junior Bergen"
+    ],
+    "TE": [
+      "George Kittle",
+      "Luke Farrell",
+      "Mason Pline",
+      "Jake Tonges",
+      "Ross Dwelley",
+      "Brayden Willis"
+    ]
+  },
+  "HOU": {
+    "QB": [
+      "C.J. Stroud",
+      "Davis Mills",
+      "Kedon Slovis",
+      "Graham Mertz"
+    ],
+    "RB": [
+      "Joe Mixon",
+      "Nick Chubb",
+      "Woody Marks",
+      "Dameon Pierce",
+      "Dare Ogunbowale",
+      "J.J. Taylor",
+      "British Brooks",
+      "Jawhar Jordan"
+    ],
+    "WR": [
+      "Nico Collins",
+      "Jayden Higgins",
+      "Christian Kirk",
+      "Jaylin Noel",
+      "Tank Dell",
+      "John Metchie III",
+      "Justin Watson",
+      "Xavier Hutchinson",
+      "Johnny Johnson III",
+      "Daniel Jackson",
+      "Braxton Berrios",
+      "Jared Wayne",
+      "Xavier Johnson"
+    ],
+    "TE": [
+      "Dalton Schultz",
+      "Cade Stover",
+      "Luke Lachey",
+      "Brevin Jordan",
+      "Irv Smith Jr.",
+      "Jakob Johnson"
+    ]
+  },
+  "JAX": {
+    "QB": [
+      "Trevor Lawrence",
+      "Nick Mullens",
+      "John Wolford",
+      "Seth Henigan"
+    ],
+    "RB": [
+      "Travis Etienne Jr.",
+      "Bhayshul Tuten",
+      "Tank Bigsby",
+      "LeQuint Allen Jr.",
+      "Ja'Quinden Jackson"
+    ],
+    "WR": [
+      "Brian Thomas Jr.",
+      "Travis Hunter",
+      "Dyami Brown",
+      "Parker Washington",
+      "Louis Rees-Zammit",
+      "Austin Trammell",
+      "David White Jr.",
+      "Joshua Cephus",
+      "Dorian Singer",
+      "Trenton Irwin",
+      "Chandler Brayboy"
+    ],
+    "TE": [
+      "Brenton Strange",
+      "Johnny Mundt",
+      "Quintin Morris",
+      "Hunter Long",
+      "Patrick Murtagh",
+      "Shawn Bowman"
+    ]
+  },
+  "LAC": {
+    "QB": [
+      "Justin Herbert",
+      "Trey Lance",
+      "Taylor Heinicke",
+      "DJ Uiagalelei"
+    ],
+    "RB": [
+      "Omarion Hampton",
+      "Najee Harris",
+      "Raheim Sanders",
+      "Kimani Vidal",
+      "Hassan Haskins",
+      "Jaret Patterson",
+      "Scott Matlock"
+    ],
+    "WR": [
+      "Ladd McConkey",
+      "Tre Harris",
+      "Quentin Johnston",
+      "Mike Williams",
+      "KeAndre Lambert-Smith",
+      "Brenden Rice",
+      "Jaylen Johnson",
+      "Derius Davis",
+      "Luke Grimm",
+      "Jalen Reagor",
+      "Dez Fitzpatrick"
+    ],
+    "TE": [
+      "Oronde Gadsden II",
+      "Will Dissly",
+      "Tyler Conklin",
+      "Tucker Fisk",
+      "McCallan Castles",
+      "Stevo Klotz",
+      "Jordan Petaia"
+    ]
+  },
+  "MIA": {
+    "QB": [
+      "Tua Tagovailoa",
+      "Quinn Ewers",
+      "Zach Wilson"
+    ],
+    "RB": [
+      "De'Von Achane",
+      "Jaylen Wright",
+      "Ollie Gordon II",
+      "Alexander Mattison",
+      "Alec Ingold",
+      "Nate Noel"
+    ],
+    "WR": [
+      "Tyreek Hill",
+      "Jaylen Waddle",
+      "Nick Westbrook-Ikhine",
+      "Malik Washington",
+      "Andrew Armstrong",
+      "Monaray Baldwin",
+      "Tahj Washington",
+      "Dee Eskridge",
+      "Tarik Black",
+      "Theo Wease Jr.",
+      "Erik Ezukanma"
+    ],
+    "TE": [
+      "Jonnu Smith",
+      "Jalin Conyers",
+      "Julian Hill",
+      "Tanner Conner",
+      "Pharaoh Brown",
+      "Hayden Rucci"
+    ]
+  },
+  "IND": {
+    "QB": [
+      "Anthony Richardson Sr.",
+      "Daniel Jones",
+      "Riley Leonard",
+      "Jason Bean"
+    ],
+    "RB": [
+      "Jonathan Taylor",
+      "DJ Giddens",
+      "Khalil Herbert",
+      "Tyler Goodson",
+      "Salvon Ahmed",
+      "Ulysses Bentley IV"
+    ],
+    "WR": [
+      "Josh Downs",
+      "Michael Pittman Jr.",
+      "Alec Pierce",
+      "Adonai Mitchell",
+      "Ashton Dulin",
+      "D.J. Montgomery",
+      "Laquon Treadwell",
+      "Anthony Gould",
+      "Ajou Ajou"
+    ],
+    "TE": [
+      "Tyler Warren",
+      "Jelani Woods",
+      "Drew Ogletree",
+      "Mo Alie-Cox",
+      "Will Mallory",
+      "Sean McKeon",
+      "Albert Okwuegbunam Jr."
+    ]
+  },
+  "BUF": {
+    "QB": [
+      "Josh Allen",
+      "Mitchell Trubisky",
+      "Mike White",
+      "Shane Buechele"
+    ],
+    "RB": [
+      "James Cook",
+      "Ray Davis",
+      "Ty Johnson",
+      "Frank Gore Jr.",
+      "Darrynton Evans",
+      "Reggie Gilliam"
+    ],
+    "WR": [
+      "Khalil Shakir",
+      "Keon Coleman",
+      "Joshua Palmer",
+      "Elijah Moore",
+      "Curtis Samuel",
+      "Kaden Prather",
+      "Kristian Wilkerson",
+      "Tyrell Shavers",
+      "Laviska Shenault Jr.",
+      "KJ Hamler",
+      "Jalen Virgil"
+    ],
+    "TE": [
+      "Dalton Kincaid",
+      "Dawson Knox",
+      "Keleki Latu",
+      "Zach Davidson",
+      "Jackson Hawes"
+    ]
+  },
+  "TB": {
+    "QB": [
+      "Baker Mayfield",
+      "Michael Pratt",
+      "Kyle Trask",
+      "Garrett Greene",
+      "Connor Bazelak"
+    ],
+    "RB": [
+      "Bucky Irving",
+      "Rachaad White",
+      "Sean Tucker",
+      "Josh Williams",
+      "D.J. Williams"
+    ],
+    "WR": [
+      "Mike Evans",
+      "Chris Godwin",
+      "Emeka Egbuka",
+      "Jalen McMillan",
+      "Tez Johnson",
+      "Trey Palmer",
+      "Sterling Shepard",
+      "Rakim Jarrett",
+      "Ryan Miller",
+      "Dennis Houston",
+      "Kameron Johnson"
+    ],
+    "TE": [
+      "Cade Otton",
+      "Payne Durham",
+      "Devin Culp",
+      "Evan Deckers",
+      "Tanner Taula",
+      "Ko Kieft"
+    ]
+  },
+  "GB": {
+    "QB": [
+      "Jordan Love",
+      "Malik Willis",
+      "Sean Clifford"
+    ],
+    "RB": [
+      "Josh Jacobs",
+      "MarShawn Lloyd",
+      "Emanuel Wilson",
+      "Chris Brooks",
+      "Jalen White"
+    ],
+    "WR": [
+      "Matthew Golden",
+      "Jayden Reed",
+      "Romeo Doubs",
+      "Dontayvion Wicks",
+      "Christian Watson",
+      "Savion Williams",
+      "Mecole Hardman",
+      "Bo Melton",
+      "Malik Heath",
+      "Julian Hicks",
+      "Jadon Janke",
+      "Tulu Griffin",
+      "Cornelius Johnson",
+      "Sam Brown Jr."
+    ],
+    "TE": [
+      "Tucker Kraft",
+      "Luke Musgrave",
+      "John FitzPatrick",
+      "Ben Sims",
+      "Johnny Lumpkin",
+      "Messiah Swinson"
+    ]
+  },
+  "ARI": {
+    "QB": [
+      "Kyler Murray",
+      "Jacoby Brissett",
+      "Clayton Tune"
+    ],
+    "RB": [
+      "James Conner",
+      "Trey Benson",
+      "Michael Carter",
+      "Emari Demercado",
+      "DeeJay Dallas",
+      "Zonovan Knight"
+    ],
+    "WR": [
+      "Marvin Harrison Jr.",
+      "Michael Wilson",
+      "Greg Dortch",
+      "Zay Jones",
+      "Simi Fehoko",
+      "Tejhaun Palmer",
+      "Quez Watkins",
+      "Xavier Weaver",
+      "Trishton Jackson",
+      "Andre Baccellia"
+    ],
+    "TE": [
+      "Trey McBride",
+      "Elijah Higgins",
+      "Tip Reiman",
+      "Josiah Deguara",
+      "Travis Vokolek"
+    ]
+  },
+  "WAS": {
+    "QB": [
+      "Jayden Daniels",
+      "Marcus Mariota",
+      "Josh Johnson",
+      "Sam Hartman"
+    ],
+    "RB": [
+      "Brian Robinson Jr.",
+      "Austin Ekeler",
+      "Jacory Croskey-Merritt",
+      "Chris Rodriguez Jr.",
+      "Jeremy McNichols",
+      "Demetric Felton",
+      "Michael Wiley"
+    ],
+    "WR": [
+      "Terry McLaurin",
+      "Deebo Samuel Sr.",
+      "Luke McCaffrey",
+      "Jaylin Lane",
+      "Noah Brown",
+      "Michael Gallup",
+      "Jacoby Jones",
+      "K.J. Osborn",
+      "Ja'Corey Brooks",
+      "Mike Strachan",
+      "Kazmeir Allen",
+      "Chris Moore"
+    ],
+    "TE": [
+      "Zach Ertz",
+      "Ben Sinnott",
+      "Tyler Ott",
+      "John Bates",
+      "Colson Yankoff",
+      "Lawrence Cager",
+      "Tyree Jackson",
+      "Cole Turner"
+    ]
+  },
+  "NYJ": {
+    "QB": [
+      "Justin Fields",
+      "Tyrod Taylor",
+      "Brady Cook",
+      "Adrian Martinez"
+    ],
+    "RB": [
+      "Breece Hall",
+      "Braelon Allen",
+      "Isaiah Davis",
+      "Donovan Edwards",
+      "Kene Nwangwu",
+      "Zach Evans",
+      "Andrew Beck"
+    ],
+    "WR": [
+      "Garrett Wilson",
+      "Allen Lazard",
+      "Arian Smith",
+      "Malachi Corley",
+      "Josh Reynolds",
+      "Xavier Gipson",
+      "Tyler Johnson",
+      "Jamaal Pritchett",
+      "Brandon Smith",
+      "Irvin Charles",
+      "Ontaria Wilson"
+    ],
+    "TE": [
+      "Mason Taylor",
+      "Stone Smartt",
+      "Jeremy Ruckert",
+      "Zack Kuntz",
+      "Neal Johnson"
+    ]
+  },
+  "SEA": {
+    "QB": [
+      "Sam Darnold",
+      "Jalen Milroe",
+      "Drew Lock",
+      "John Rhys Plumlee"
+    ],
+    "RB": [
+      "Kenneth Walker III",
+      "Zach Charbonnet",
+      "Damien Martinez",
+      "Kenny McIntosh",
+      "George Holani"
+    ],
+    "WR": [
+      "Jaxon Smith-Njigba",
+      "Cooper Kupp",
+      "Jake Bobo",
+      "Marquez Valdes-Scantling",
+      "Tory Horton",
+      "Ricky White III",
+      "Cody White",
+      "Steven Sims",
+      "Dareke Young"
+    ],
+    "TE": [
+      "Elijah Arroyo",
+      "AJ Barner",
+      "Noah Fant",
+      "Eric Saubert",
+      "Brady Russell",
+      "Robbie Ouzts"
+    ]
+  },
+  "KC": {
+    "QB": [
+      "Patrick Mahomes",
+      "Gardner Minshew II",
+      "Chris Oladokun",
+      "Bailey Zappe"
+    ],
+    "RB": [
+      "Isiah Pacheco",
+      "Kareem Hunt",
+      "Brashard Smith",
+      "Elijah Mitchell",
+      "Carson Steele",
+      "Keaontay Ingram"
+    ],
+    "WR": [
+      "Rashee Rice",
+      "Xavier Worthy",
+      "Hollywood Brown",
+      "Jalen Royals",
+      "JuJu Smith-Schuster",
+      "Elijhah Badger",
+      "Tyquan Thornton",
+      "Nikko Remigio",
+      "Justyn Ross",
+      "Jason Brownlee",
+      "Skyy Moore",
+      "Jaaron Hayek"
+    ],
+    "TE": [
+      "Travis Kelce",
+      "Noah Gray",
+      "Jared Wiley",
+      "James Winchester",
+      "Kevin Foelsch",
+      "Jake Briningstool",
+      "Robert Tonyan",
+      "Geor'Quarius Spivey"
+    ]
+  },
+  "CHI": {
+    "QB": [
+      "Caleb Williams",
+      "Tyson Bagent",
+      "Austin Reed",
+      "Case Keenum"
+    ],
+    "RB": [
+      "D'Andre Swift",
+      "Roschon Johnson",
+      "Kyle Monangai",
+      "Ian Wheeler",
+      "Travis Homer"
+    ],
+    "WR": [
+      "DJ Moore",
+      "Rome Odunze",
+      "Luther Burden III",
+      "Olamide Zaccheaus",
+      "John Jackson III",
+      "Freddie Swain",
+      "Devin Duvernay",
+      "Tyler Scott",
+      "Samori Toure",
+      "Maurice Alexander",
+      "Miles Boykin"
+    ],
+    "TE": [
+      "Colston Loveland",
+      "Cole Kmet",
+      "Durham Smythe",
+      "Jordan Murray",
+      "Joel Wilson",
+      "Stephen Carlson"
+    ]
+  },
+  "CAR": {
+    "QB": [
+      "Bryce Young",
+      "Andy Dalton",
+      "Jack Plummer"
+    ],
+    "RB": [
+      "Chuba Hubbard",
+      "Rico Dowdle",
+      "Trevor Etienne",
+      "Jonathon Brooks",
+      "Raheem Blackshear",
+      "Emani Bailey"
+    ],
+    "WR": [
+      "Tetairoa McMillan",
+      "Adam Thielen",
+      "Xavier Legette",
+      "Jalen Coker",
+      "Jimmy Horn Jr.",
+      "Hunter Renfrow",
+      "David Moore",
+      "Moose Muhammad III",
+      "Jacolby George",
+      "T.J. Luther",
+      "Dan Chisena",
+      "Brycen Tremayne",
+      "Kobe Hudson"
+    ],
+    "TE": [
+      "Ja'Tavion Sanders",
+      "Tommy Tremble",
+      "Mitchell Evans",
+      "James Mitchell",
+      "Dominique Dafney"
+    ]
+  },
+  "DEN": {
+    "QB": [
+      "Bo Nix",
+      "Jarrett Stidham",
+      "Sam Ehlinger"
+    ],
+    "RB": [
+      "RJ Harvey",
+      "J.K. Dobbins",
+      "Jaleel McLaughlin",
+      "Audric Estime",
+      "Tyler Badie",
+      "Blake Watson",
+      "Michael Burton"
+    ],
+    "WR": [
+      "Courtland Sutton",
+      "Marvin Mims Jr.",
+      "Pat Bryant",
+      "Troy Franklin",
+      "Devaughn Vele",
+      "A.T. Perry",
+      "Trent Sherfield Sr.",
+      "Michael Bandy",
+      "Joaquin Davis"
+    ],
+    "TE": [
+      "Evan Engram",
+      "Mitchell Fraboni",
+      "Adam Trautman",
+      "Lucas Krull",
+      "Nate Adkins",
+      "Caden Prieskorn",
+      "Cole Fotheringham",
+      "Caleb Lohner"
+    ]
+  },
+  "NO": {
+    "QB": [
+      "Tyler Shough",
+      "Spencer Rattler",
+      "Derek Carr",
+      "Jake Haener"
+    ],
+    "RB": [
+      "Alvin Kamara",
+      "Devin Neal",
+      "Clyde Edwards-Helaire",
+      "Cam Akers",
+      "Kendre Miller",
+      "Marcus Yarns",
+      "Xazavian Valladay"
+    ],
+    "WR": [
+      "Chris Olave",
+      "Rashid Shaheed",
+      "Brandin Cooks",
+      "Bub Means",
+      "Dante Pettis",
+      "Mason Tipton",
+      "Velus Jones Jr.",
+      "Kevin Austin Jr.",
+      "Cedrick Wilson Jr.",
+      "Chris Tyree"
+    ],
+    "TE": [
+      "Taysom Hill",
+      "Juwan Johnson",
+      "Foster Moreau",
+      "Zach Wood",
+      "Jack Stoll",
+      "Dallin Holker",
+      "Michael Jacobson",
+      "Treyton Welch",
+      "Moliki Matavao"
+    ]
+  },
+  "PIT": {
+    "QB": [
+      "Aaron Rodgers",
+      "Will Howard",
+      "Mason Rudolph",
+      "Skylar Thompson"
+    ],
+    "RB": [
+      "Kaleb Johnson",
+      "Jaylen Warren",
+      "Kenneth Gainwell",
+      "Cordarrelle Patterson",
+      "Trey Sermon",
+      "Jonathan Ward",
+      "Evan Hull"
+    ],
+    "WR": [
+      "DK Metcalf",
+      "Calvin Austin III",
+      "Roman Wilson",
+      "Ke'Shawn Williams",
+      "Robert Woods",
+      "Brandon Johnson",
+      "Scotty Miller",
+      "Ben Skowronek",
+      "Lance McCutcheon",
+      "Roc Taylor"
+    ],
+    "TE": [
+      "Pat Freiermuth",
+      "Darnell Washington",
+      "Connor Heyward",
+      "Donald Parham Jr.",
+      "JJ Galbreath"
+    ]
+  },
+  "NE": {
+    "QB": [
+      "Drake Maye",
+      "Joshua Dobbs"
+    ],
+    "RB": [
+      "TreVeyon Henderson",
+      "Rhamondre Stevenson",
+      "Antonio Gibson",
+      "Terrell Jennings",
+      "Trayveon Williams"
+    ],
+    "WR": [
+      "Stefon Diggs",
+      "Kyle Williams",
+      "DeMario Douglas",
+      "Kendrick Bourne",
+      "Kayshon Boutte",
+      "Mack Hollins",
+      "Ja'Lynn Polk",
+      "Javon Baker",
+      "John Jiles",
+      "Efton Chism III"
+    ],
+    "TE": [
+      "Hunter Henry",
+      "Austin Hooper",
+      "Jaheim Bell",
+      "Gee Scott Jr.",
+      "Jack Westover",
+      "CJ Dippre"
+    ]
+  },
+  "TEN": {
+    "QB": [
+      "Cameron Ward",
+      "Will Levis",
+      "Brandon Allen",
+      "Tim Boyle"
+    ],
+    "RB": [
+      "Tony Pollard",
+      "Tyjae Spears",
+      "Kalel Mullings",
+      "Micah Bernard",
+      "Julius Chestnut",
+      "Tyrion Davis-Price"
+    ],
+    "WR": [
+      "Calvin Ridley",
+      "Elic Ayomanor",
+      "Tyler Lockett",
+      "Xavier Restrepo",
+      "Treylon Burks",
+      "Chimere Dike",
+      "Van Jefferson",
+      "Bryce Oliver",
+      "Mason Kinsey",
+      "Colton Dowell",
+      "Jha'Quan Jackson",
+      "James Proche II"
+    ],
+    "TE": [
+      "Chig Okonkwo",
+      "Gunnar Helm",
+      "Josh Whyle",
+      "David Martin-Robinson",
+      "Thomas Odukoya"
+    ]
+  },
+  "CLE": {
+    "QB": [
+      "Shedeur Sanders",
+      "Joe Flacco",
+      "Dillon Gabriel",
+      "Kenny Pickett",
+      "Deshaun Watson"
+    ],
+    "RB": [
+      "Quinshon Judkins",
+      "Dylan Sampson",
+      "Jerome Ford",
+      "Pierre Strong Jr.",
+      "Troy Hairston"
+    ],
+    "WR": [
+      "Jerry Jeudy",
+      "Cedric Tillman",
+      "Diontae Johnson",
+      "Michael Woods II",
+      "Jamari Thrash",
+      "David Bell",
+      "Jaelen Gill",
+      "DeAndre Carter",
+      "Kaden Davis"
+    ],
+    "TE": [
+      "David Njoku",
+      "Harold Fannin Jr.",
+      "Tre' McKitty",
+      "Blake Whiteheart",
+      "Brenden Bates"
+    ]
+  },
+  "FA": {
+    "QB": [
+      "Carson Wentz",
+      "Taylor Elgersma",
+      "Jordan Travis",
+      "Teddy Bridgewater",
+      "Tyler Huntley",
+      "Max Duggan",
+      "Ben DiNucci",
+      "Will Rogers",
+      "Jacob Sirmon",
+      "Desmond Ridder",
+      "KJ Jefferson",
+      "Matt Barkley",
+      "Ian Book",
+      "JT Daniels",
+      "Kellen Mond",
+      "Jeff Driskel",
+      "Spencer Petras",
+      "Gerry Bohanon",
+      "E.J. Perry",
+      "Hank Bachmeier",
+      "Nathan Peterman",
+      "C.J. Beathard",
+      "Hudson Card",
+      "Rocky Lombardi",
+      "Chandler Morris",
+      "PJ Walker",
+      "Jaren Hall",
+      "Jake Fromm",
+      "Trevor Siemian",
+      "Luis Perez",
+      "Trace McSorley",
+      "Dresser Winn",
+      "Nate Sudfeld",
+      "Jake Luton",
+      "Zack Annexstad",
+      "Donovan Smith",
+      "Anthony Brown Jr.",
+      "Ryan Tannehill",
+      "Blaine Gabbert",
+      "Andrew Peasley",
+      "Chevan Cordeiro",
+      "Peewee Jarrett",
+      "Colby Suits",
+      "Ben Bryant",
+      "Casey Bauman",
+      "John Paddock",
+      "Grant Gunnell",
+      "Kevin Jennings",
+      "Collin Schlee",
+      "Grayson McCall"
+    ],
+    "RB": [
+      "Ameer Abdullah",
+      "Gus Edwards",
+      "Ezekiel Elliott",
+      "Dalvin Cook",
+      "Jermar Jefferson",
+      "Jamaal Williams",
+      "Henry Parrish Jr.",
+      "Tony Jones Jr.",
+      "Kevin Harris",
+      "D'Ernest Johnson",
+      "Jerick McKinnon",
+      "Antario Brown",
+      "Elijah Collins",
+      "Khari Blasingame",
+      "Jacob Kibodi",
+      "Mario Anderson Jr.",
+      "Spencer Brown",
+      "Noah Cain",
+      "Alex Armah",
+      "Dwayne Washington",
+      "Royce Freeman",
+      "La'Mical Perine",
+      "Khalan Griffin",
+      "Chris Evans",
+      "DeaMonte Trayanum",
+      "Aidan Robbins",
+      "Jordan Mims",
+      "Jake Funk",
+      "JaMycal Hasty",
+      "Leonard Fournette",
+      "Latavius Murray",
+      "Chase Edmonds",
+      "Tarik Cohen",
+      "Donald Chaney",
+      "Deon Jackson",
+      "EJ Smith",
+      "Jalen Jackson",
+      "Nathaniel Peat",
+      "Jaden Shirden",
+      "Treshaun Ward",
+      "Jack Colletto",
+      "Nate McCrary",
+      "Kairee Robinson",
+      "Brandon Thomas",
+      "Austin Jones",
+      "Daijun Edwards",
+      "Jabari Small",
+      "Owen Wright",
+      "Malik Davis",
+      "Trent Pennix",
+      "Kobe Lewis",
+      "Deion Smith",
+      "Jacques Patrick",
+      "Quinton Cooley",
+      "SaRodorick Thompson Jr.",
+      "Adam Prentice",
+      "Jeff Wilson Jr.",
+      "Anthony McFarland Jr.",
+      "Rayshon Luke",
+      "Trey Sanders",
+      "Jacob Saylors",
+      "Snoop Conner",
+      "Wayne Gallman Jr.",
+      "Melvin Gordon III",
+      "Rashaad Penny",
+      "Ke'Shawn Vaughn",
+      "John Kelly Jr.",
+      "Mike Boone",
+      "Isaiah Spiller",
+      "TaMerik Williams",
+      "James Robinson",
+      "D'Onta Foreman",
+      "Aaron Shampklin",
+      "Myles Gaskin",
+      "Joshua Kelley",
+      "Ellis Merriweather",
+      "Deneric Prince",
+      "Dillon Johnson",
+      "Zander Horvath",
+      "Gerrid Doaks",
+      "Matt Breida",
+      "Lorenzo Lingard",
+      "Mohamed Ibrahim",
+      "Hassan Hall",
+      "Robert Burns",
+      "Roman Hemby",
+      "Jalen Berger",
+      "Peny Boone",
+      "Marcus Carroll",
+      "Nyheim Miller-Hines",
+      "Derrick Gore",
+      "Boston Scott",
+      "Ricky Person Jr.",
+      "Nick Bawden",
+      "Markese Stepp",
+      "Jarveon Howard",
+      "Demarkcus Bowman",
+      "Jam Griffin",
+      "Seth McGowan",
+      "Sevion Morrison",
+      "John Emery Jr."
+    ],
+    "WR": [
+      "Keenan Allen",
+      "Amari Cooper",
+      "Gabe Davis",
+      "Isaiah Bond",
+      "Nelson Agholor",
+      "Tyler Boyd",
+      "Odell Beckham Jr.",
+      "Will Sheppard",
+      "Jamison Crowder",
+      "Joseph Scates",
+      "Tay Martin",
+      "DJ Turner",
+      "Jabre Barber",
+      "Samson Nacua",
+      "Kadarius Toney",
+      "Chase Claypool",
+      "Jeff Foreman",
+      "JaQuae Jackson",
+      "Daurice Fountain",
+      "Marcus Riley",
+      "Ramel Keyton",
+      "Julio Jones",
+      "Ali Jennings",
+      "Byron Pringle",
+      "Equanimeous St. Brown",
+      "Tyler Harrell",
+      "Deonte Harty",
+      "Troy Omeire",
+      "Tyreik McAllister",
+      "DJ Chark",
+      "Grant DuBose",
+      "Daewood Davis",
+      "Michael Thomas",
+      "Deven Thompkins",
+      "Brandon Powell",
+      "Xavier White",
+      "Terrell Bynum",
+      "Bryan Thompson",
+      "Davion Davis",
+      "Richie James Jr.",
+      "Marquez Callaway",
+      "Alex Taylor",
+      "Kawaan Baker",
+      "Frank Darby",
+      "Jaxon Janke",
+      "Tre'Shaun Harrison",
+      "Denzel Mims",
+      "Juwann Winfree",
+      "Jacob Harris",
+      "Lawrence Keys III",
+      "Sam Schnee",
+      "Rory Starkey",
+      "Jaelon Darden",
+      "Easop Winston Jr.",
+      "Austin Watkins Jr.",
+      "Jake Smith",
+      "Kearis Jackson",
+      "Tyrone Howell",
+      "Marquise Goodwin",
+      "Kyle Ford",
+      "River Cracraft",
+      "Jakeem Grant Sr.",
+      "Phillip Dorsett II",
+      "Willie Snead IV",
+      "Jaden Walley",
+      "Robbie Chosen",
+      "Ty Scott",
+      "Griffin Hebert",
+      "Amari Rodgers",
+      "Hamze El-Zayat",
+      "Tre Mosley",
+      "Matt Landers",
+      "Evan Prater",
+      "Jalen Camp",
+      "Braylon Sanders",
+      "Reggie Brown",
+      "Julian Fleming",
+      "Shi Smith",
+      "JJ Laap",
+      "Trejan Bridges",
+      "Allen Robinson II",
+      "Jalen Guyton",
+      "Isaiah McKenzie",
+      "Bru McCoy",
+      "Seth Williams",
+      "Chris Conley",
+      "Dax Milne",
+      "Antoine Green",
+      "Ethan Fernea",
+      "DeVante Parker",
+      "Deon Cain",
+      "Sam Wiglusz",
+      "Duece Watts",
+      "Jalon Calhoun",
+      "Je'Quan Burton",
+      "Kyric McGowan",
+      "Isaiah Winstead",
+      "Racey McMath",
+      "Jalen Wayne",
+      "Shaquan Davis",
+      "Keilahn Harris",
+      "Jaray Jenkins",
+      "Cam Johnson",
+      "DeAngelo Hardy",
+      "Mathew Sexton",
+      "Austin Mack",
+      "James Washington",
+      "Brevin Easton",
+      "Sean Ryan",
+      "Daniel Arias",
+      "Hakeem Butler",
+      "Deontay Burnett",
+      "Jacob Copeland",
+      "Greg Ward",
+      "Tyrie Cleveland",
+      "Ayir Asante",
+      "Phillip Brooks",
+      "Daylen Baldwin",
+      "Justin Hall",
+      "Isaiah Wooden",
+      "Joseph Ngata",
+      "Marcus Rosemy-Jacksaint",
+      "Malik Turner",
+      "Hayden Hatten",
+      "Andy Isabella",
+      "Gunner Olszewski",
+      "Nsimba Webster",
+      "Anthony Schwartz",
+      "Tre'Quan Smith",
+      "Tayvion Robinson",
+      "Chase Cota",
+      "Isaiah Washington",
+      "David Durden",
+      "Keelan Doss",
+      "De'Corian Clark",
+      "Frank Ladson Jr.",
+      "Sam Pinckney",
+      "Joey Hobert",
+      "Alex Erickson",
+      "John Ross III",
+      "Stanley Morgan Jr.",
+      "Jarvis Landry",
+      "Charleston Rambo",
+      "Cornell Powell",
+      "Josh Ali",
+      "Cody Thompson",
+      "Damiere Byrd",
+      "Tanner Knue",
+      "Martavis Bryant",
+      "David Wallis",
+      "Dimitri Stanley",
+      "Mike Harley Jr.",
+      "Ahmarean Brown",
+      "Marcus Simms",
+      "Jelani Baker",
+      "Leon Johnson",
+      "Kwamie Lassiter II",
+      "Tyron Billy-Johnson",
+      "Jontre Kirklin",
+      "Derek Slywka",
+      "Kyle Sheets",
+      "OJ Hiliare",
+      "Peter LeBlanc",
+      "Lincoln Victor",
+      "Wayne Ruby",
+      "Corey Crooms Jr.",
+      "Cole Burgess",
+      "J.Michael Sturdivant",
+      "Talik Keaton",
+      "Xzavier Henderson",
+      "Dominick Blaylock",
+      "Corey Rucker"
+    ],
+    "TE": [
+      "Baylor Cupp",
+      "Rodney Williams",
+      "Michael Ezeike",
+      "Jordan Akins",
+      "Jacob Warren",
+      "MyCole Pruitt",
+      "Jordan Thomas",
+      "Hayden Hurst",
+      "Jared Casey",
+      "Blake Bell",
+      "Maliq Carr",
+      "Logan Thomas",
+      "Jacob Hollister",
+      "Eric Tomlinson",
+      "Armani Rogers",
+      "Patrick Scales",
+      "C.J. Uzomah",
+      "Gerrit Prince",
+      "John Samuel Shenker",
+      "Jesper Horsted",
+      "Luke Benson",
+      "Sammis Reyes",
+      "Scotty Washington",
+      "Chris Pierce Jr.",
+      "Darren Waller",
+      "Matt Sokol",
+      "Gerald Everett",
+      "Devon Garrison",
+      "Nick Vannett",
+      "Lincoln Sefcik",
+      "Mike Rigerman",
+      "La'Michael Pettway",
+      "Austin Stogner",
+      "Alec Holler",
+      "Peyton Hendershot",
+      "Jody Fortson",
+      "Geoff Swaim",
+      "Marcedes Lewis",
+      "Bernhard Seikovits",
+      "Dalton Keene",
+      "Trevon Wesco",
+      "Izaiah Gathings",
+      "Zach Heins",
+      "Zach Gentry",
+      "Chris Myarick",
+      "Miller Forristall",
+      "Tommy Sweeney",
+      "Noah Togiai",
+      "Isaac Rex",
+      "Mason Fairchild",
+      "Ben Mason",
+      "Trey Knox",
+      "Tyler Davis",
+      "Thomas Yassmin",
+      "Sage Surratt",
+      "Josh Pederson",
+      "Curtis Hodges",
+      "Kevin Rader",
+      "Blake Watson",
+      "Brant Kuithe",
+      "Anthony Firkser",
+      "Jordan Matthews",
+      "Stephen Sullivan",
+      "Mitchell Wilcox",
+      "Parker Hesse",
+      "Jack Doyle",
+      "Dylan Leonard",
+      "N'Keal Harry",
+      "Kaden Smith",
+      "Henry Pearson",
+      "Hunter Kampmoyer",
+      "Riley Sharp",
+      "Steven Stilianos",
+      "Marshel Martin IV",
+      "Colin Granger"
+    ]
+  }
+}

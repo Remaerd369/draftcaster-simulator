@@ -1,6 +1,7 @@
 import { players, drafts, draftRooms, type Player, type Draft, type DraftRoom, type InsertPlayer, type InsertDraft, type InsertDraftRoom, type DraftPick, type DraftTeam } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
+import { validatePlayerTeam } from "./roster-validator";
 import { ADPParser } from "./adp-parser";
 
 export interface IStorage {
@@ -67,10 +68,13 @@ export class DatabaseStorage implements IStorage {
         // Skip lines without proper data or free agents
         if (!id || !name || !position || !team || team === 'FA' || team === '' || !adp) continue;
         
+        const cleanName = name.replace(/"/g, ''); // Remove quotes
+        const validatedTeam = validatePlayerTeam(cleanName, team);
+        
         const playerData: InsertPlayer = {
-          name: name.replace(/"/g, ''), // Remove quotes
+          name: cleanName,
           position,
-          team,
+          team: validatedTeam,
           adp: parseFloat(adp) || 999,
           tier: this.calculateTier(parseFloat(adp) || 999)
         };
