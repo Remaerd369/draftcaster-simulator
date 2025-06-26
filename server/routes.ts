@@ -972,11 +972,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
     });
 
+    console.log('🔍 Stack Analysis Debug - Team Groups:', teamGroups);
+
     const stacks: any[] = [];
     
-    // Analyze each team group for stacks
+    // Week 17 Championship Week matchups with context
+    const WEEK17_MATCHUPS: [string, string, string][] = [
+      ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
+      ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
+      ['KC',  'DEN', 'AFC West Clash — Mahomes vs Broncos'],
+      ['CLE', 'PIT', 'AFC North Rivalry — Divisional showdown'],
+      ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
+      ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
+      ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
+      ['TEN', 'NO',  'Cross-Conference — Offensive showcase'],
+      ['BUF', 'PHI', 'Cross-Conference — Elite offenses clash'],
+      ['SF',  'CHI', 'Cross-Conference — Weather factor'],
+      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
+      ['CAR', 'SEA', 'Cross-Conference — Playoff positioning'],
+      ['CIN', 'ARI', 'Cross-Conference — Offensive firepower'],
+      ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
+      ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
+      ['LV',  'NYG', 'Cross-Conference — Wild card implications'],
+    ];
+
+    // Track processed matchups to avoid duplicates
+    const processedMatchups = new Set<string>();
+
+    // Check for Week 17 correlations FIRST (priority over individual team stacks)
+    WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
+      const team1Players = teamGroups[team1] || [];
+      const team2Players = teamGroups[team2] || [];
+      const matchupKey = [team1, team2].sort().join('-');
+      
+      console.log(`🏆 Week 17 Check: ${team1} (${team1Players.length}) vs ${team2} (${team2Players.length})`);
+      
+      if (processedMatchups.has(matchupKey)) return;
+      processedMatchups.add(matchupKey);
+      
+      // If user has players from BOTH opposing teams (any amount)
+      if (team1Players.length > 0 && team2Players.length > 0) {
+        console.log(`✅ Week 17 Matchup Found: ${team1} vs ${team2}`);
+        stacks.push({
+          type: 'Week 17 Matchup',
+          players: [...team1Players, ...team2Players],
+          strength: 'Elite' as 'Elite',
+          description: `${team1} vs ${team2} Championship Week — ${context}`,
+          nflTeam: `${team1}/${team2}`
+        });
+      }
+    });
+
+    // Analyze each team group for regular stacks (excluding teams already in Week 17 matchups)
     Object.entries(teamGroups).forEach(([team, players]) => {
-      if (players.length >= 2) {
+      // Skip teams already part of Week 17 matchups to avoid duplicates
+      const isInWeek17Matchup = stacks.some(stack => 
+        stack.type === 'Week 17 Matchup' && 
+        (stack.nflTeam.includes(team))
+      );
+      
+      if (players.length >= 2 && !isInWeek17Matchup) {
         const qbs = players.filter(p => p.position === 'QB');
         const wrs = players.filter(p => p.position === 'WR');
         const tes = players.filter(p => p.position === 'TE');
@@ -1019,57 +1074,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
     });
-    
-    // Week 17 Championship Week matchups with context
-    const WEEK17_MATCHUPS: [string, string, string][] = [
-      ['WAS', 'DAL', 'NFC East Rivalry — Division title implications'],
-      ['MIN', 'DET', 'NFC North Battle — Division crown at stake'],
-      ['KC',  'DEN', 'AFC West Clash — Mahomes vs Broncos'],
-      ['CLE', 'PIT', 'AFC North Rivalry — Divisional showdown'],
-      ['IND', 'JAX', 'AFC South Battle — Division title stakes'],
-      ['MIA', 'TB',  'Cross-Conference — High-scoring potential'],
-      ['NYJ', 'NE',  'AFC East Rivalry — Season finale'],
-      ['TEN', 'NO',  'Cross-Conference — Offensive showcase'],
-      ['BUF', 'PHI', 'Cross-Conference — Elite offenses clash'],
-      ['SF',  'CHI', 'Cross-Conference — Weather factor'],
-      ['ATL', 'LAR', 'Cross-Conference — High-scoring potential'],
-      ['CAR', 'SEA', 'Cross-Conference — Playoff positioning'],
-      ['CIN', 'ARI', 'Cross-Conference — Offensive firepower'],
-      ['GB',  'BAL', 'Cross-Conference — Elite QBs face off'],
-      ['HOU', 'LAC', 'Cross-Conference — Young stars showcase'],
-      ['LV',  'NYG', 'Cross-Conference — Wild card implications'],
-    ];
 
-    // Create matchup lookup map
-    const week17Map: { [key: string]: { opponent: string; context: string } } = {};
-    WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
-      week17Map[team1] = { opponent: team2, context };
-      week17Map[team2] = { opponent: team1, context };
-    });
-
-    // Track processed matchups to avoid duplicates
-    const processedMatchups = new Set<string>();
-
-    // Check for Week 17 correlations - ANY opposing players create matchup
-    WEEK17_MATCHUPS.forEach(([team1, team2, context]) => {
-      const team1Players = teamGroups[team1] || [];
-      const team2Players = teamGroups[team2] || [];
-      const matchupKey = [team1, team2].sort().join('-');
-      
-      if (processedMatchups.has(matchupKey)) return;
-      processedMatchups.add(matchupKey);
-      
-      // If user has players from BOTH opposing teams (any amount)
-      if (team1Players.length > 0 && team2Players.length > 0) {
-        stacks.push({
-          type: 'Week 17 Matchup',
-          players: [...team1Players, ...team2Players],
-          strength: 'Elite' as 'Elite',
-          description: `${team1} vs ${team2} Championship Week — ${context}`,
-          nflTeam: `${team1}/${team2}`
-        });
-      }
-    });
     
     return stacks;
   }
