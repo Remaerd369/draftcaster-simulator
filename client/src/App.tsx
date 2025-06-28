@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import MockDraftPage from "@/pages/mock-draft";
 import DraftReviewPage from "@/pages/draft-review";
+import DraftSummaryPage from "@/pages/draft-summary";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={MockDraftPage} />
       <Route path="/draft-review/:sessionId" component={DraftReviewPage} />
+      <Route path="/draft-summary/:sessionId" component={DraftSummaryPage} />
       <Route component={NotFound} />
     </Switch>
   );
