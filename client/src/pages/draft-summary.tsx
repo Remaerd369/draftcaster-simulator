@@ -170,7 +170,7 @@ export default function DraftSummaryPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setLocation('/')}
+              onClick={() => setLocation(`/mock-draft?resume=${sessionId}`)}
               className="flex items-center gap-2 text-xs sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />

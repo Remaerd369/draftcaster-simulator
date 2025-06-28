@@ -91,9 +91,18 @@ export default function MockDraftPage() {
   });
   const [showSummary, setShowSummary] = useState(false);
 
-  // Scroll to top when component mounts or when returning from draft
+  // Check for resume parameter on component mount
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const urlParams = new URLSearchParams(window.location.search);
+    const resumeSessionId = urlParams.get('resume');
+    
+    if (resumeSessionId) {
+      // Resume existing draft by session ID
+      resumeDraftBySessionId(resumeSessionId);
+    } else {
+      // Normal startup - scroll to top
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   }, []);
 
   // Also scroll to top when draft state changes (e.g., when starting a new draft)
@@ -102,6 +111,34 @@ export default function MockDraftPage() {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }, [draftState?.sessionId]);
+
+  async function resumeDraftBySessionId(sessionId: string) {
+    try {
+      setIsLoading(true);
+      const response = await fetch(`/api/draft/rooms/${sessionId}`);
+      if (response.ok) {
+        const room = await response.json();
+        setDraftState({
+          sessionId: room.roomCode,
+          teams: room.teams,
+          playerPool: [], // Will be loaded by startPolling
+          currentPick: room.picks.length + 1,
+          userTeamIndex: room.teams.findIndex((t: any) => t.isUser),
+          status: room.status,
+          currentTeam: 1,
+          allPicks: room.picks || []
+        });
+        setShowSetup(false);
+        // Clear resume parameter from URL
+        window.history.replaceState({}, '', '/mock-draft');
+        startPolling(room.roomCode);
+      }
+    } catch (error) {
+      console.error('Failed to resume draft:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   console.log('📊 MockDraft render - draftState exists:', !!draftState);
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
@@ -1785,7 +1822,7 @@ export default function MockDraftPage() {
             <Button 
               className="modern-button secondary" 
               size="sm" 
-              onClick={() => setShowSummary(true)}
+              onClick={() => window.open(`/draft-summary/${draftState.sessionId}`, '_blank')}
             >
               Draft Summary
             </Button>
