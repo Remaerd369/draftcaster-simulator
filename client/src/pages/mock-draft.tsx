@@ -147,10 +147,15 @@ export default function MockDraftPage() {
     
     try {
       setSummaryLoading(true);
-      const response = await fetch(`/api/draft-summary/${draftState.sessionId}`);
+      console.log('Fetching summary for sessionId:', draftState.sessionId);
+      const response = await fetch(`/api/draft/summary/${draftState.sessionId}`);
+      console.log('Summary response status:', response.status);
       if (response.ok) {
         const data = await response.json();
+        console.log('Summary data received:', data);
         setSummaryData(data);
+      } else {
+        console.error('Summary API error:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to fetch summary data:', error);
@@ -1916,14 +1921,18 @@ export default function MockDraftPage() {
                           <Award className="h-4 w-4 text-green-500" />
                           Best Stacks
                         </h4>
-                        {summary.topPicks.map((pick: any, index: number) => (
+                        {(summary.topPicks || []).map((pick: any, index: number) => (
                           <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
                             <div>
-                              <div className="font-medium text-white">{pick.playerName}</div>
-                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                              <div className="font-medium text-white">{pick.playerName || pick.name}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
                             </div>
                             <div className="text-sm text-green-400">
-                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                              {pick.stackReason ? (
+                                <div className="text-xs">{pick.stackReason.substring(0, 30)}...</div>
+                              ) : (
+                                <div>R{Math.ceil((pick.pick || pick.round || 1) / 12)}.{(((pick.pick || pick.round || 1) - 1) % 12) + 1}</div>
+                              )}
                             </div>
                           </div>
                         ))}
@@ -1935,14 +1944,14 @@ export default function MockDraftPage() {
                           <TrendingDown className="h-4 w-4 text-orange-500" />
                           Areas for Improvement
                         </h4>
-                        {summary.questionablePicks.map((pick: any, index: number) => (
+                        {(summary.questionablePicks || []).map((pick: any, index: number) => (
                           <div key={index} className="flex items-center justify-between p-3 bg-orange-500/10 rounded-lg border border-orange-500/20">
                             <div>
-                              <div className="font-medium text-white">{pick.playerName}</div>
-                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                              <div className="font-medium text-white">{pick.playerName || pick.name}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
                             </div>
                             <div className="text-sm text-orange-400">
-                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                              R{Math.ceil((pick.pick || pick.round || 1) / 12)}.{(((pick.pick || pick.round || 1) - 1) % 12) + 1}
                             </div>
                           </div>
                         ))}
@@ -2024,15 +2033,15 @@ export default function MockDraftPage() {
                       </Button>
                     </div>
                     <div className="space-y-2">
-                      {summary.userTeam.map((pick: any, index: number) => (
+                      {(summary.userTeam || []).map((pick: any, index: number) => (
                         <div key={index} className="flex items-center justify-between p-3 bg-background/50 rounded-lg">
                           <div className="flex items-center gap-4">
                             <div className="text-sm font-medium text-gray-400 w-16">
-                              R{Math.ceil(pick.pick / 12)}.{((pick.pick - 1) % 12) + 1}
+                              R{Math.ceil((pick.pick || pick.round || index + 1) / 12)}.{(((pick.pick || pick.round || index + 1) - 1) % 12) + 1}
                             </div>
                             <div>
-                              <div className="font-medium text-white">{pick.playerName}</div>
-                              <div className="text-sm text-gray-300">{pick.position} • {pick.team}</div>
+                              <div className="font-medium text-white">{pick.playerName || pick.name}</div>
+                              <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
                             </div>
                           </div>
                           {pick.adp && (
