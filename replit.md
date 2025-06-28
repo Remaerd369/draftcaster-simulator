@@ -104,12 +104,13 @@ This is a full-stack React and Express application that simulates fantasy footba
 ## Recent Changes
 
 - June 28, 2025: Fixed Draft Summary Navigation & Enhanced Stack-Building Recommendations
-  - ✅ Fixed draft summary to open in new tab instead of modal overlay, preserving ongoing draft sessions
-  - ✅ Enhanced "Back to Draft" button to resume specific draft session using URL parameters
-  - ✅ Added URL parameter handling for seamless draft resumption after viewing summary
+  - ✅ Fixed draft summary to open as overlay modal instead of separate page, preserving ongoing draft sessions
+  - ✅ Enhanced "Best Picks" to "Best Stacks" terminology focusing on team correlation analysis
+  - ✅ Added enhanced API integration for strategic stack-building recommendations in overlay
   - ✅ Reverted Stack Analysis tab to original StackAnalysis component as requested by user
-  - ✅ Maintained enhanced "Best Stacks" terminology and comprehensive missed opportunities analysis
-  - → Users can now view draft summary without interrupting their active draft, with seamless return navigation
+  - ✅ Enhanced missed opportunities with strategic recommendations showing "Your Pick" vs "Recommended Stack Build"
+  - ✅ Added strategy focus badges (Foundation Building, Stack Enhancement) and detailed reasoning
+  - → Users can now view enhanced draft summary overlay without interrupting their active draft progress
 
 - June 28, 2025: Enhanced Draft Summary System with Strategic Stack-Building Recommendations
   - ✅ Changed "Best Picks" to "Best Stacks" in overview section focusing on team correlation analysis
