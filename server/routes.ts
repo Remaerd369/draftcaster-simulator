@@ -4,7 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import { insertDraftSchema, insertPlayerSchema, type DraftPick, type DraftTeam } from "@shared/schema";
 import { validateStackCorrelation, validatePlayerTeam } from "./roster-validator";
-import { analyzeTeamStacks, calculateDraftGrade, findBestPicks, findQuestionablePicks, calculateRosterConstruction, generateImprovementAreas } from "./lib/draftAnalysis";
+import { analyzeTeamStacks, calculateDraftGrade, findBestPicks, findQuestionablePicks, calculateRosterConstruction, generateImprovementAreas, generateMissedOpportunities } from "./lib/draftAnalysis";
 import { z } from "zod";
 
 const DEBUG = !!process.env.DEBUG;

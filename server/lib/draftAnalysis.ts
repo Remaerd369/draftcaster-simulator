@@ -573,36 +573,210 @@ export function calculateRosterConstruction(userPicks: any[]) {
   }, {});
 }
 
-export function generateImprovementAreas(gradeData: any, rosterConstruction: any, stackAnalysis: any[]) {
+export function generateImprovementAreas(gradeData: any, rosterConstruction: any, stackAnalysis: any[], userPicks: any[]) {
   const areas: string[] = [];
+  const ideal = { QB: 2, RB: 6, WR: 7, TE: 2 };
   
+  // Detailed position-specific needs with round guidance
+  Object.entries(ideal).forEach(([position, target]) => {
+    const current = rosterConstruction[position] || 0;
+    const needed = target - current;
+    
+    if (needed > 0) {
+      let guidance = '';
+      switch (position) {
+        case 'QB':
+          if (current === 0) {
+            guidance = `Need ${needed} QB${needed > 1 ? 's' : ''} - Draft a top-tier QB in rounds 3-6, backup QB in rounds 12-15`;
+          } else if (current === 1) {
+            guidance = `Need ${needed} more QB - Add backup in rounds 12-15 for bye week coverage and streaming options`;
+          }
+          break;
+        case 'RB':
+          if (current < 2) {
+            guidance = `Need ${needed} more RB${needed > 1 ? 's' : ''} - Critical shortage! Target bellcows in rounds 1-3, depth/handcuffs in rounds 8-12`;
+          } else if (current < 4) {
+            guidance = `Need ${needed} more RB${needed > 1 ? 's' : ''} - Add depth in rounds 6-10 for injury protection and bye weeks`;
+          } else {
+            guidance = `Need ${needed} more RB${needed > 1 ? 's' : ''} - Target handcuffs and lottery tickets in rounds 13-17`;
+          }
+          break;
+        case 'WR':
+          if (current < 3) {
+            guidance = `Need ${needed} more WR${needed > 1 ? 's' : ''} - Critical position! Target WR1/WR2 types in rounds 1-4`;
+          } else if (current < 5) {
+            guidance = `Need ${needed} more WR${needed > 1 ? 's' : ''} - Add WR3/flex depth in rounds 5-8`;
+          } else {
+            guidance = `Need ${needed} more WR${needed > 1 ? 's' : ''} - Target upside WRs in rounds 9-15 for depth`;
+          }
+          break;
+        case 'TE':
+          if (current === 0) {
+            guidance = `Need ${needed} TE${needed > 1 ? 's' : ''} - Draft elite TE in rounds 3-5 or wait for value in rounds 8-12`;
+          } else if (current === 1) {
+            guidance = `Need ${needed} more TE - Add backup/streaming option in rounds 13-16`;
+          }
+          break;
+      }
+      
+      if (guidance) {
+        areas.push(guidance);
+      }
+    }
+  });
+  
+  // Strategy-specific improvements
   if (gradeData.breakdown?.valueGrabbed < 70) {
-    areas.push('Focus on better value picks - several players were drafted above their ADP. Try targeting players in later rounds who provide similar production.');
-  }
-  
-  if (gradeData.breakdown?.positionBalance < 70) {
-    areas.push('Improve positional balance - consider the recommended 2QB/6RB/7WR/2TE roster construction for optimal depth.');
+    areas.push('Value drafting - You reached for several players above ADP. Study consensus rankings and target players 1-2 rounds after their ADP in future drafts.');
   }
   
   if (gradeData.breakdown?.strategyAdherence < 60) {
-    areas.push('Better strategy execution - stick to your draft plan and avoid reaches that conflict with your selected approach.');
+    areas.push('Draft strategy - Stick to your plan more consistently. If going Zero RB, avoid early RBs. If going Robust RB, prioritize RB depth over WR luxury.');
   }
   
-  if (stackAnalysis.length === 0) {
-    areas.push('Consider building team stacks for ceiling potential - QB/WR combos from high-scoring offenses can provide weekly upside.');
+  // Stack building opportunities
+  const hasStacks = stackAnalysis.some(stack => !stack.type.includes('Strategy'));
+  if (!hasStacks) {
+    areas.push('Team stacking - Consider building QB/WR combinations from high-scoring offenses (PHI, MIA, BUF, KC) for ceiling weeks during playoffs.');
   }
   
-  if ((rosterConstruction.RB || 0) < 4) {
-    areas.push('Draft more RB depth for bye weeks and injury protection - running backs have higher injury rates.');
+  // Week 17 championship considerations
+  const hasWeek17Stack = stackAnalysis.some(stack => stack.type.includes('Week 17'));
+  if (!hasWeek17Stack && stackAnalysis.length > 0) {
+    areas.push('Championship week stacks - Target players from Week 17 matchups (WAS/DAL, MIN/DET, KC/DEN) for title game correlation.');
   }
   
-  if ((rosterConstruction.WR || 0) < 6) {
-    areas.push('Add more WR depth for weekly flexibility - wide receivers provide more consistent scoring floors.');
-  }
+  return areas.slice(0, 6);
+}
+
+export function generateMissedOpportunities(userPicks: any[], allPicks: any[], playerMap: Map<string, any>) {
+  const missedOps: any[] = [];
+  const userPickedNames = new Set(userPicks.map(p => p.playerName));
   
-  if ((rosterConstruction.QB || 0) === 1) {
-    areas.push('Consider drafting a backup QB for bye week coverage and potential streaming matchups.');
-  }
+  // Group all picks by round for context
+  const picksByRound: { [round: number]: any[] } = {};
+  allPicks.forEach(pick => {
+    const round = Math.ceil(pick.pick / 12);
+    if (!picksByRound[round]) picksByRound[round] = [];
+    picksByRound[round].push(pick);
+  });
   
-  return areas.slice(0, 4);
+  // Analyze each user pick and suggest better stack-building alternatives
+  userPicks.forEach(userPick => {
+    const round = Math.ceil(userPick.pick / 12);
+    const suggestions: any[] = [];
+    
+    // Find available players in that round who could create better stacks
+    const availableInRound = allPicks
+      .filter(pick => 
+        Math.ceil(pick.pick / 12) === round && 
+        pick.pick > userPick.pick &&
+        !userPickedNames.has(pick.playerName)
+      )
+      .slice(0, 10); // Only look at next 10 picks
+    
+    // Check for stack building opportunities
+    availableInRound.forEach(availablePick => {
+      const player = playerMap.get(availablePick.playerName);
+      if (!player) return;
+      
+      // Strategy suggestions based on round and position
+      let stackReason = '';
+      let strategicValue = '';
+      
+      if (round <= 3 && availablePick.position === 'QB' && player.adp <= 50) {
+        stackReason = 'Elite QB for stack foundation';
+        strategicValue = 'Would enable premium QB/WR stacks with later picks';
+      } else if (round <= 6 && availablePick.position === 'WR' && player.adp <= 80) {
+        // Check if user has QB from same team
+        const sameTeamQB = userPicks.find(p => p.playerTeam === availablePick.playerTeam && p.position === 'QB');
+        if (sameTeamQB) {
+          stackReason = `Perfect stack with ${sameTeamQB.playerName}`;
+          strategicValue = 'Elite same-team QB/WR correlation for ceiling weeks';
+        } else {
+          stackReason = 'High-target WR for future stacking';
+          strategicValue = 'Could stack with late-round QB or build WR duo';
+        }
+      } else if (round >= 7 && round <= 10 && availablePick.position === 'RB') {
+        // Check for handcuff opportunities
+        const userRBs = userPicks.filter(p => p.position === 'RB' && p.playerTeam === availablePick.playerTeam);
+        if (userRBs.length > 0) {
+          stackReason = `Handcuff for ${userRBs[0].playerName}`;
+          strategicValue = 'Insurance against injury, same-team correlation';
+        } else {
+          stackReason = 'RB depth with upside';
+          strategicValue = 'Adds positional flexibility and bye week coverage';
+        }
+      } else if (round >= 8 && availablePick.position === 'QB') {
+        // Late round QB stacking opportunities
+        const userWRs = userPicks.filter(p => p.position === 'WR' && p.playerTeam === availablePick.playerTeam);
+        if (userWRs.length > 0) {
+          stackReason = `Perfect stack with ${userWRs.map(wr => wr.playerName).join(', ')}`;
+          strategicValue = 'Late-round QB stack for championship upside';
+        } else {
+          stackReason = 'Value QB for streaming/stack building';
+          strategicValue = 'Could target same-team WRs in later rounds';
+        }
+      } else if (round >= 10 && availablePick.position === 'WR') {
+        // Late round WR for depth/stacking
+        const sameTeamPlayers = userPicks.filter(p => p.playerTeam === availablePick.playerTeam);
+        if (sameTeamPlayers.length > 0) {
+          stackReason = `Stack addition with ${sameTeamPlayers.map(p => p.playerName).join(', ')}`;
+          strategicValue = 'Doubles down on team offense for ceiling';
+        } else {
+          stackReason = 'WR depth with breakout potential';
+          strategicValue = 'Adds weekly flexibility and injury insurance';
+        }
+      }
+      
+      // Check for Week 17 matchup opportunities
+      const week17Opponent = WEEK17_MATCHUPS.get(availablePick.playerTeam);
+      if (week17Opponent) {
+        const opponentPlayers = userPicks.filter(p => p.playerTeam === week17Opponent.opponent);
+        if (opponentPlayers.length > 0) {
+          stackReason = `Week 17 matchup with ${opponentPlayers.map(p => p.playerName).join(', ')}`;
+          strategicValue = 'Championship week correlation for title game';
+        }
+      }
+      
+      if (stackReason && strategicValue) {
+        suggestions.push({
+          playerName: availablePick.playerName,
+          position: availablePick.position,
+          team: availablePick.playerTeam,
+          adp: player.adp,
+          round: round,
+          stackReason,
+          strategicValue,
+          pick: availablePick.pick
+        });
+      }
+    });
+    
+    // Only add missed opportunity if we have good suggestions
+    if (suggestions.length > 0) {
+      const topSuggestion = suggestions
+        .sort((a, b) => {
+          // Prioritize stack opportunities over generic value
+          if (a.stackReason.includes('stack') && !b.stackReason.includes('stack')) return -1;
+          if (!a.stackReason.includes('stack') && b.stackReason.includes('stack')) return 1;
+          return (a.adp || 999) - (b.adp || 999);
+        })[0];
+      
+      missedOps.push({
+        round: round,
+        userPick: {
+          playerName: userPick.playerName,
+          position: userPick.position,
+          team: userPick.playerTeam,
+          pick: userPick.pick
+        },
+        recommendedPlayer: topSuggestion,
+        reasoning: `${topSuggestion.stackReason} - ${topSuggestion.strategicValue}`,
+        strategyFocus: round <= 6 ? 'Foundation Building' : round <= 12 ? 'Depth & Stacking' : 'Lottery Tickets'
+      });
+    }
+  });
+  
+  return missedOps.slice(0, 8); // Return top 8 missed opportunities
 }
