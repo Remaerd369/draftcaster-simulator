@@ -103,6 +103,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- June 28, 2025: Enhanced Draft Summary System with Strategic Stack-Building Recommendations
+  - ✅ Changed "Best Picks" to "Best Stacks" in overview section focusing on team correlation analysis
+  - ✅ Enhanced missed opportunities system with strategic stack-building recommendations for rounds 1-12
+  - ✅ Added comprehensive position-specific guidance with 2QB/6RB/7WR/2TE target recommendations
+  - ✅ Implemented strategic reasoning cards showing "Your Pick" vs "Recommended Stack Build" comparisons
+  - ✅ Added strategy focus badges (Foundation Building, Stack Enhancement, etc.) for missed opportunities
+  - ✅ Enhanced API endpoints with recommendedPlayer, stackReason, strategicValue, and strategyFocus fields
+  - ✅ Updated frontend to display strategic stack analysis with detailed reasoning and specific player recommendations
+  - ✅ Integrated generatePositionAnalysis and generateMissedOpportunities functions for comprehensive draft feedback
+  - → Draft summary now provides actionable stack-building insights with specific players and strategic context for improvement
+
 - June 26, 2025: Complete Mobile Layout Optimization & UI Enhancement
   - ✅ Fixed mobile responsiveness for StackAnalysis component with proper viewport fitting
   - ✅ Optimized mobile layout: single-column grids, vertical header stacking, responsive spacing
