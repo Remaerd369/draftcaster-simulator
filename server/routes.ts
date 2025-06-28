@@ -753,23 +753,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[]) {
     const playerMap = new Map(players.map(p => [p.name, p]));
     
-    // Calculate grades
-    const gradeData = calculateDraftGrades(userPicks, playerMap);
+    // Calculate grades using enhanced analysis
+    const gradeData = calculateDraftGrade(userPicks, players);
     
-    // Find best picks (steals)
-    const bestPicks = findBestPicks(userPicks, playerMap).slice(0, 5);
+    // Find best picks (steals) using enhanced analysis
+    const bestPicks = findBestPicks(userPicks, playerMap);
     
-    // Find missed opportunities
-    const missedOpportunities = findMissedOpportunities(userPicks, allPicks, playerMap);
+    // Find missed opportunities with strategic recommendations
+    const missedOpportunities = generateMissedOpportunities(userPicks, allPicks, playerMap);
     
-    // Analyze stacks
+    // Analyze stacks using comprehensive badge system
     const stackAnalysis = analyzeTeamStacks(userPicks, playerMap);
     
     // Calculate roster construction
     const rosterConstruction = calculateRosterConstruction(userPicks);
     
-    // Generate improvement areas
-    const improvementAreas = generateImprovementAreas(gradeData, rosterConstruction, stackAnalysis);
+    // Generate detailed improvement areas with position guidance
+    const improvementAreas = generateImprovementAreas(gradeData, rosterConstruction, stackAnalysis, userPicks);
     
     return {
       userTeam: userPicks.map((pick, index) => ({
@@ -780,11 +780,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pick: pick.pick,
         adp: playerMap.get(pick.playerName)?.adp || 0
       })),
-      overallGrade: gradeData.letter,
+      overallGrade: gradeData.overall,
       gradeScore: gradeData.score,
-      strategyAdherence: gradeData.strategy,
-      valueGrabbed: gradeData.value,
-      positionBalance: gradeData.balance,
+      strategyAdherence: gradeData.breakdown.strategyAdherence,
+      valueGrabbed: gradeData.breakdown.valueGrabbed,
+      positionBalance: gradeData.breakdown.positionBalance,
       missedOpportunities,
       stackAnalysis,
       topPicks: bestPicks,

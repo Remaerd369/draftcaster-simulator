@@ -18,11 +18,24 @@ interface DraftPick {
 
 interface MissedOpportunity {
   round: number;
-  userPick: DraftPick;
-  beforePick?: DraftPick;
-  afterPick?: DraftPick;
-  betterOptions: DraftPick[];
+  userPick: {
+    playerName: string;
+    position: string;
+    team: string;
+    pick: number;
+  };
+  recommendedPlayer: {
+    playerName: string;
+    position: string;
+    team: string;
+    adp?: number;
+    round: number;
+    stackReason: string;
+    strategicValue: string;
+    pick: number;
+  };
   reasoning: string;
+  strategyFocus: string;
 }
 
 interface StackAnalysis {
