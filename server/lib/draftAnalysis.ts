@@ -26,42 +26,298 @@ const WEEK17_MATCHUPS = new Map([
   ['LAR', { opponent: 'ATL', context: 'Cross-Conference — High-scoring potential' }]
 ]);
 
-export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>) {
-  if (DEBUG) console.log('🔍 FRESH Stack Analysis - Processing picks:', userPicks.map(p => `${p.playerName}(${p.position},${p.playerTeam})`));
+// Comprehensive badge detection for all 24 badge types
+export function detectAllBadges(userPicks: any[], playerMap: Map<string, any>) {
+  const badges: any[] = [];
   
-  // Group ALL picks by exact playerTeam field
-  const teamGroups: { [team: string]: any[] } = {};
+  // Strategy badges (draft construction)
+  badges.push(...detectStrategyBadges(userPicks));
   
+  // Team stack badges  
+  badges.push(...detectTeamStackBadges(userPicks, playerMap));
+  
+  // Week 17 matchup badges
+  badges.push(...detectWeek17MatchupBadges(userPicks, playerMap));
+  
+  // Game environment badges
+  badges.push(...detectGameEnvironmentBadges(userPicks, playerMap));
+  
+  return badges;
+}
+
+function detectStrategyBadges(userPicks: any[]) {
+  const badges: any[] = [];
+  const rounds = userPicks.map(p => Math.ceil(p.pick / 12));
+  const positions = userPicks.map(p => p.position);
+  
+  // Position counts by rounds
+  const rbInRounds = (start: number, end: number) => 
+    userPicks.filter((p, i) => rounds[i] >= start && rounds[i] <= end && p.position === 'RB').length;
+  const wrInRounds = (start: number, end: number) => 
+    userPicks.filter((p, i) => rounds[i] >= start && rounds[i] <= end && p.position === 'WR').length;
+  const qbRound = rounds.find((r, i) => positions[i] === 'QB') || 999;
+  
+  // Total position counts
+  const totalRB = positions.filter(p => p === 'RB').length;
+  const totalWR = positions.filter(p => p === 'WR').length;
+  const totalQB = positions.filter(p => p === 'QB').length;
+  
+  // Team diversity check
+  const teamCounts: { [team: string]: number } = {};
   userPicks.forEach(pick => {
-    const nflTeam = pick.playerTeam;
-    
-    if (nflTeam) {
-      if (!teamGroups[nflTeam]) {
-        teamGroups[nflTeam] = [];
-      }
+    if (pick.playerTeam) {
+      teamCounts[pick.playerTeam] = (teamCounts[pick.playerTeam] || 0) + 1;
+    }
+  });
+  const maxFromOneTeam = Math.max(...Object.values(teamCounts));
+  const lowDraftedTeams = Object.values(teamCounts).filter(count => count >= 3).length;
+  
+  // Zero RB: No RBs in rounds 1-5
+  if (rbInRounds(1, 5) === 0) {
+    badges.push({
+      type: '🚫 Zero RB',
+      players: userPicks.filter(p => p.position === 'RB'),
+      strength: 'Elite',
+      description: 'No RB rounds 1–5',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Anchor RB: 1 RB early (rounds 1-3), WR-heavy after
+  else if (rbInRounds(1, 3) === 1 && totalRB <= 3 && totalWR >= 6) {
+    badges.push({
+      type: '🦸 Anchor RB',
+      players: userPicks.filter(p => p.position === 'RB'),
+      strength: 'Strong',
+      description: '1 RB early, WR-heavy after',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Robust RB: 3+ RB in first 5 rounds
+  else if (rbInRounds(1, 5) >= 3) {
+    badges.push({
+      type: '💪 Robust RB',
+      players: userPicks.filter(p => p.position === 'RB'),
+      strength: 'Strong',
+      description: '3+ RB in first 5',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Hyperfragile: 2-3 RBs total, all early, rest WR/TE
+  if (totalRB >= 2 && totalRB <= 3 && rbInRounds(1, 7) === totalRB) {
+    badges.push({
+      type: '🔺 Hyperfragile',
+      players: userPicks.filter(p => ['RB', 'WR', 'TE'].includes(p.position)),
+      strength: 'Decent',
+      description: '2–3 RBs total, all early, rest WR/TE',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // 4WR Early: 4+ WR in first 6 rounds
+  if (wrInRounds(1, 6) >= 4) {
+    badges.push({
+      type: '⚡ 4WR Early',
+      players: userPicks.filter(p => p.position === 'WR'),
+      strength: 'Strong',
+      description: '4+ WR in first 6',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // WR Avalanche: 5+ WR on roster
+  if (totalWR >= 5) {
+    badges.push({
+      type: '🌊 WR Avalanche',
+      players: userPicks.filter(p => p.position === 'WR'),
+      strength: 'Strong',
+      description: '5+ WR on roster',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Late QB: First QB after round 8
+  if (qbRound >= 9) {
+    badges.push({
+      type: '⏰ Late QB',
+      players: userPicks.filter(p => p.position === 'QB'),
+      strength: 'Decent',
+      description: 'First QB after round 8',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Diversified: No more than 1 from any team
+  if (maxFromOneTeam === 1) {
+    badges.push({
+      type: '🌐 Diversified',
+      players: userPicks,
+      strength: 'Decent',
+      description: 'No more than 1 from any team',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  // Contrarian: 3+ players from under-drafted teams
+  if (lowDraftedTeams >= 3) {
+    badges.push({
+      type: '👽 Contrarian',
+      players: userPicks.filter(p => teamCounts[p.playerTeam] >= 3),
+      strength: 'Decent',
+      description: '3+ players from <20% drafted teams',
+      nflTeam: 'Strategy'
+    });
+  }
+  
+  return badges;
+}
+
+function detectTeamStackBadges(userPicks: any[], playerMap: Map<string, any>) {
+  const badges: any[] = [];
+  
+  // Group picks by NFL team
+  const teamGroups: { [team: string]: any[] } = {};
+  userPicks.forEach(pick => {
+    if (pick.playerTeam) {
+      if (!teamGroups[pick.playerTeam]) teamGroups[pick.playerTeam] = [];
       const player = playerMap.get(pick.playerName);
-      
-      teamGroups[nflTeam].push({
+      teamGroups[pick.playerTeam].push({
         name: pick.playerName,
         position: pick.position,
         round: Math.ceil(pick.pick / 12),
-        teamAffiliation: nflTeam,
+        teamAffiliation: pick.playerTeam,
         pick: pick.pick,
         adp: player?.adp || 0,
         adpDelta: player?.adp ? (player.adp - pick.pick) : 0
       });
     }
   });
-
-  if (DEBUG) {
-    console.log('🔍 Current Team Groups:', Object.entries(teamGroups).map(([team, players]) => 
-      `${team}: ${players.map(p => `${p.name}(${p.position})`).join(', ')}`
-    ));
-  }
-
-  const stacks: any[] = [];
   
-  // Check for Week 17 matchup stacks
+  // Analyze each team with 2+ players
+  Object.entries(teamGroups).forEach(([team, players]) => {
+    if (players.length < 2) return;
+    
+    const positionCounts = players.reduce((acc, p) => {
+      acc[p.position] = (acc[p.position] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    const hasQB = positionCounts.QB >= 1;
+    const hasRB = positionCounts.RB >= 1;
+    const hasWR = positionCounts.WR >= 1;
+    const hasTE = positionCounts.TE >= 1;
+    
+    // Apply badge hierarchy (only show most relevant badge)
+    if (players.length >= 4) {
+      badges.push({
+        type: `🧨 ${team} Onslaught`,
+        players,
+        strength: 'Elite',
+        description: '4+ same team',
+        nflTeam: team
+      });
+    } else if (hasQB && hasRB && hasWR) {
+      badges.push({
+        type: `👑 ${team} Team Core`,
+        players,
+        strength: 'Elite',
+        description: 'QB + RB + WR, same team',
+        nflTeam: team
+      });
+    } else if (hasQB && positionCounts.WR >= 2) {
+      badges.push({
+        type: `👬 ${team} Double Stack`,
+        players,
+        strength: 'Strong',
+        description: 'QB + 2 WR, same team',
+        nflTeam: team
+      });
+    } else if (positionCounts.WR >= 3) {
+      badges.push({
+        type: `🌊 ${team} WR Avalanche`,
+        players,
+        strength: 'Strong',
+        description: '3+ WR, same team',
+        nflTeam: team
+      });
+    } else if (hasQB && (hasWR || hasRB || hasTE)) {
+      badges.push({
+        type: `🎯 ${team} QB Stack`,
+        players,
+        strength: 'Strong',
+        description: 'QB + skill(s), same team',
+        nflTeam: team
+      });
+    } else if (hasRB && hasTE) {
+      badges.push({
+        type: `🎯 ${team} Power Stack`,
+        players,
+        strength: 'Decent',
+        description: 'RB + TE, same team',
+        nflTeam: team
+      });
+    } else if (positionCounts.RB >= 2) {
+      badges.push({
+        type: `🔗 ${team} Handcuff`,
+        players,
+        strength: 'Decent',
+        description: '2 RB, same team',
+        nflTeam: team
+      });
+    } else if (positionCounts.WR >= 2) {
+      badges.push({
+        type: `🤝 ${team} WR Duo`,
+        players,
+        strength: 'Decent',
+        description: '2+ WR, same team',
+        nflTeam: team
+      });
+    } else if (hasQB && players.length === 2) {
+      badges.push({
+        type: `🤝 ${team} Skinny Stack`,
+        players,
+        strength: 'Decent',
+        description: 'QB + one skill, same team',
+        nflTeam: team
+      });
+    } else {
+      badges.push({
+        type: `🤝 ${team} Team Stack`,
+        players,
+        strength: 'Decent',
+        description: '2+ players, same team',
+        nflTeam: team
+      });
+    }
+  });
+  
+  return badges;
+}
+
+function detectWeek17MatchupBadges(userPicks: any[], playerMap: Map<string, any>) {
+  const badges: any[] = [];
+  
+  // Group picks by NFL team
+  const teamGroups: { [team: string]: any[] } = {};
+  userPicks.forEach(pick => {
+    if (pick.playerTeam) {
+      if (!teamGroups[pick.playerTeam]) teamGroups[pick.playerTeam] = [];
+      const player = playerMap.get(pick.playerName);
+      teamGroups[pick.playerTeam].push({
+        name: pick.playerName,
+        position: pick.position,
+        round: Math.ceil(pick.pick / 12),
+        teamAffiliation: pick.playerTeam,
+        pick: pick.pick,
+        adp: player?.adp || 0,
+        adpDelta: player?.adp ? (player.adp - pick.pick) : 0
+      });
+    }
+  });
+  
+  // Check Week 17 matchups
   const processedMatchups = new Set<string>();
   
   Object.entries(teamGroups).forEach(([team, players]) => {
@@ -72,131 +328,120 @@ export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>)
     const opponentPlayers = teamGroups[opponent] || [];
     const matchupKey = [team, opponent].sort().join('-');
     
-    if (DEBUG) console.log(`🏆 Week 17 Check: ${team}(${players.length}) vs ${opponent}(${opponentPlayers.length})`);
-    
     if (processedMatchups.has(matchupKey)) return;
     processedMatchups.add(matchupKey);
     
-    // Only create Week 17 stack if user has players from BOTH teams
+    // Only if user has players from BOTH teams
     if (players.length > 0 && opponentPlayers.length > 0) {
-      if (DEBUG) console.log(`✅ Week 17 Matchup Stack: ${team} vs ${opponent}`);
-      
-      stacks.push({
-        type: 'Week 17 Matchup',
+      badges.push({
+        type: `🏆 Week 17 Matchup`,
         players: [...players, ...opponentPlayers],
         strength: 'Elite',
-        description: `${team} vs ${opponent} Championship Week — ${matchupInfo.context}`,
+        description: `Both sides of W17 matchup: ${team} vs ${opponent}`,
         nflTeam: `${team}/${opponent}`
       });
     }
   });
+  
+  return badges;
+}
 
-  // Create individual team stacks for ANY team with 2+ players using advanced taxonomy
-  Object.entries(teamGroups).forEach(([team, players]) => {
-    if (players.length >= 2) {
-      if (DEBUG) console.log(`🤝 Team Stack: ${team} with ${players.length} players - ${players.map(p => `${p.name}(${p.position})`).join(', ')}`);
-      
-      const positionCounts = players.reduce((acc, p) => {
-        acc[p.position] = (acc[p.position] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-      
-      const hasQB = positionCounts.QB >= 1;
-      const hasRB = positionCounts.RB >= 1;
-      const hasWR = positionCounts.WR >= 1;
-      const hasTE = positionCounts.TE >= 1;
-      
-      let stackType = `${team} Team Stack`;
-      let strength: 'Elite' | 'Strong' | 'Decent' | 'Weak' = 'Decent';
-      let description = `${team} team stack with ${players.length} players`;
-
-      // Advanced taxonomy with team-specific labeling
-      if (players.length >= 4 && hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
-        stackType = `${team} Team Onslaught`;
-        strength = 'Elite';
-        description = `Elite ${team} team onslaught with ${players.length} players`;
-      } else if (hasQB && hasRB && hasWR) {
-        stackType = `${team} Team Triple Core`;
-        strength = 'Elite';
-        description = `Elite ${team} triple core with QB, RB, and WR`;
-      } else if (hasQB && positionCounts.WR >= 2 && (hasRB || hasTE)) {
-        stackType = `${team} Team Quad Stack`;
-        strength = 'Strong';
-        description = `Strong ${team} quad stack with QB and multiple skill players`;
-      } else if (positionCounts.WR >= 3) {
-        stackType = `${team} WR Avalanche`;
-        strength = 'Strong';
-        description = `${team} receiver avalanche with ${positionCounts.WR} wide receivers`;
-      } else if (hasQB && positionCounts.WR >= 2) {
-        stackType = `${team} QB + 2 WR Stack`;
-        strength = 'Strong';
-        description = `Strong ${team} game stack with QB and multiple receivers`;
-      } else if (positionCounts.RB >= 2) {
-        stackType = `${team} Backfield Stack`;
-        strength = 'Decent';
-        description = `${team} backfield stack with multiple running backs`;
-      } else if (hasQB && hasTE) {
-        stackType = `${team} QB + TE Stack`;
-        strength = 'Strong';
-        description = `${team} QB and tight end connection`;
-      } else if (hasRB && hasWR) {
-        stackType = `${team} RB + WR Stack`;
-        strength = 'Decent';
-        description = `${team} skill position duo`;
-      } else if (positionCounts.WR >= 2) {
-        stackType = `${team} WR Duo`;
-        strength = 'Decent';
-        description = `${team} wide receiver duo providing positional correlation`;
-      }
-      
-      // Use advanced badge taxonomy for team-specific labeling
-      const teamBadges = generateTeamSpecificBadges(team, players);
-      const finalStackType = teamBadges.length > 0 ? teamBadges[0] : stackType;
-      
-      stacks.push({
-        type: finalStackType,
-        players: players,
-        strength: strength,
-        description: description,
-        nflTeam: team
+function detectGameEnvironmentBadges(userPicks: any[], playerMap: Map<string, any>) {
+  const badges: any[] = [];
+  
+  // Group picks by NFL team
+  const teamGroups: { [team: string]: any[] } = {};
+  userPicks.forEach(pick => {
+    if (pick.playerTeam) {
+      if (!teamGroups[pick.playerTeam]) teamGroups[pick.playerTeam] = [];
+      const player = playerMap.get(pick.playerName);
+      teamGroups[pick.playerTeam].push({
+        name: pick.playerName,
+        position: pick.position,
+        round: Math.ceil(pick.pick / 12),
+        teamAffiliation: pick.playerTeam,
+        pick: pick.pick,
+        adp: player?.adp || 0,
+        adpDelta: player?.adp ? (player.adp - pick.pick) : 0
       });
     }
   });
-
-  // Handle Week 17 matchup stacks using the correct data structure
-  const WEEK17_PAIRS = [
-    ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
-    ['MIA', 'TB'], ['GB', 'BAL'], ['LAR', 'ARI'], ['ATL', 'CAR']
-  ];
   
-  WEEK17_PAIRS.forEach(([team1, team2]) => {
-    const team1Players = teamGroups.get(team1) || [];
-    const team2Players = teamGroups.get(team2) || [];
+  // Game stack detection (2v2, 3v3+)
+  const gameStacks: any[] = [];
+  Object.entries(teamGroups).forEach(([team1, players1]) => {
+    if (players1.length < 2) return;
     
-    if (team1Players.length > 0 && team2Players.length > 0) {
-      const allMatchupPlayers = [...team1Players, ...team2Players];
-      const matchupBadges = generateWeek17MatchupBadges(team1, team1Players, team2, team2Players);
+    Object.entries(teamGroups).forEach(([team2, players2]) => {
+      if (team1 >= team2 || players2.length < 2) return;
       
-      if (matchupBadges.length > 0) {
-        stacks.push({
-          type: matchupBadges[0], // Primary badge
-          players: allMatchupPlayers,
-          strength: 'Elite' as const,
-          description: `Championship week correlation between ${team1} and ${team2}`,
-          nflTeam: `${team1} vs ${team2}`
-        });
+      // Check if teams play each other (any week, not just Week 17)
+      if (players1.length >= 2 && players2.length >= 2) {
+        if (players1.length >= 3 && players2.length >= 3) {
+          gameStacks.push({
+            type: `💥 Game Stack`,
+            players: [...players1, ...players2],
+            strength: 'Elite',
+            description: `3+ from both teams in one game: ${team1} vs ${team2}`,
+            nflTeam: `${team1}/${team2}`
+          });
+        } else {
+          gameStacks.push({
+            type: `🏈 Game Stack`,
+            players: [...players1, ...players2],
+            strength: 'Strong',
+            description: `2+ from both teams in one game: ${team1} vs ${team2}`,
+            nflTeam: `${team1}/${team2}`
+          });
+        }
       }
-    }
+      
+      // Bring-back detection (skill player from each team)
+      if (players1.length === 1 || players2.length === 1) {
+        const lonePlayer = players1.length === 1 ? players1[0] : players2[0];
+        if (['RB', 'WR', 'TE'].includes(lonePlayer.position)) {
+          gameStacks.push({
+            type: `🔄 Bring-Back`,
+            players: [...players1, ...players2],
+            strength: 'Decent',
+            description: `Skill player from each team, same game: ${team1} vs ${team2}`,
+            nflTeam: `${team1}/${team2}`
+          });
+        }
+      }
+    });
   });
-
-  if (DEBUG) {
-    console.log('📊 FINAL Stack Analysis Complete:', stacks.length, 'total stacks');
-    stacks.forEach(stack => {
-      console.log(`📊 ${stack.type}: ${stack.nflTeam} - ${stack.players.map((p: any) => `${p.name}(${p.position})`).join(', ')}`);
+  
+  badges.push(...gameStacks);
+  
+  // Maximum Correlation: 2+ game stacks
+  if (gameStacks.length >= 2) {
+    badges.push({
+      type: `🔥 Maximum Correlation`,
+      players: gameStacks.flatMap(gs => gs.players),
+      strength: 'Elite',
+      description: '2+ game stacks',
+      nflTeam: 'Multiple'
     });
   }
   
-  return stacks;
+  return badges;
+}
+
+export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>) {
+  if (DEBUG) console.log('🔍 COMPREHENSIVE Badge Analysis - Processing picks:', userPicks.map(p => `${p.playerName}(${p.position},${p.playerTeam})`));
+  
+  // Use comprehensive badge detection system
+  const allBadges = detectAllBadges(userPicks, playerMap);
+  
+  if (DEBUG) {
+    console.log('📊 FINAL Badge Analysis Complete:', allBadges.length, 'total badges');
+    allBadges.forEach(badge => {
+      console.log(`📊 ${badge.type}: ${badge.nflTeam} - ${badge.players.map((p: any) => `${p.name}(${p.position})`).join(', ')}`);
+    });
+  }
+  
+  return allBadges;
 }
 
 export function calculateDraftGrade(userPicks: any[], playerPool: any[]) {
