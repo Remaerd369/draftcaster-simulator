@@ -90,6 +90,8 @@ export default function MockDraftPage() {
     enabledW17Matchups: []
   });
   const [showSummary, setShowSummary] = useState(false);
+  const [summaryData, setSummaryData] = useState<any>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
 
   // Check for resume parameter on component mount
   useEffect(() => {
@@ -137,6 +139,23 @@ export default function MockDraftPage() {
       console.error('Failed to resume draft:', error);
     } finally {
       setIsLoading(false);
+    }
+  }
+
+  async function fetchSummaryData() {
+    if (!draftState?.sessionId) return;
+    
+    try {
+      setSummaryLoading(true);
+      const response = await fetch(`/api/draft-summary/${draftState.sessionId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setSummaryData(data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch summary data:', error);
+    } finally {
+      setSummaryLoading(false);
     }
   }
 
@@ -1822,7 +1841,10 @@ export default function MockDraftPage() {
             <Button 
               className="modern-button secondary" 
               size="sm" 
-              onClick={() => window.open(`/draft-summary/${draftState.sessionId}`, '_blank')}
+              onClick={async () => {
+                setShowSummary(true);
+                await fetchSummaryData();
+              }}
             >
               Draft Summary
             </Button>
@@ -1841,8 +1863,11 @@ export default function MockDraftPage() {
           </DialogHeader>
           
           {(() => {
-            const summary = generateDraftSummary();
-            if (!summary) return <div>No draft data available</div>;
+            // Use enhanced API data if available, fallback to local summary
+            const summary = summaryData || generateDraftSummary();
+            if (!summary) return <div className="text-center py-8">
+              {summaryLoading ? "Loading enhanced analysis..." : "No draft data available"}
+            </div>;
             
             return (
               <div className="space-y-6">
@@ -1885,11 +1910,11 @@ export default function MockDraftPage() {
 
                   <TabsContent value="overview" className="space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
-                      {/* Best Picks */}
+                      {/* Best Stacks */}
                       <div className="space-y-3">
                         <h4 className="flex items-center gap-2 font-medium text-white">
                           <Award className="h-4 w-4 text-green-500" />
-                          Best Picks
+                          Best Stacks
                         </h4>
                         {summary.topPicks.map((pick: any, index: number) => (
                           <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded-lg border border-green-500/20">
@@ -1941,22 +1966,45 @@ export default function MockDraftPage() {
 
                   <TabsContent value="missed" className="space-y-4">
                     <div>
-                      <h4 className="font-medium text-white mb-3">Missed Opportunities</h4>
+                      <h4 className="font-medium text-white mb-3">Strategic Stack-Building Recommendations</h4>
                       <div className="space-y-4">
                         {summary.missedOpportunities.map((opportunity: any, index: number) => (
                           <div key={index} className="border border-border/30 rounded-lg p-4">
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center justify-between mb-3">
                               <h5 className="font-medium text-white">Round {opportunity.round}</h5>
-                              <Badge variant="outline" className="text-orange-400 border-orange-400">
-                                Opportunity
-                              </Badge>
+                              <div className="flex gap-2">
+                                {opportunity.strategyFocus && (
+                                  <Badge variant="outline" className="text-blue-400 border-blue-400">
+                                    {opportunity.strategyFocus}
+                                  </Badge>
+                                )}
+                                <Badge variant="outline" className="text-orange-400 border-orange-400">
+                                  Stack Build
+                                </Badge>
+                              </div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-xs text-gray-400 mb-1">Your Pick</div>
-                              <div className="font-medium text-white">{opportunity.userPick.playerName}</div>
-                              <div className="text-sm text-gray-300">{opportunity.userPick.position}</div>
+                            
+                            <div className="grid grid-cols-2 gap-4 mb-3">
+                              <div className="text-center">
+                                <div className="text-xs text-gray-400 mb-1">Your Pick</div>
+                                <div className="font-medium text-white">{opportunity.userPick?.playerName || 'N/A'}</div>
+                                <div className="text-sm text-gray-300">{opportunity.userPick?.position || 'N/A'}</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-xs text-gray-400 mb-1">Recommended Stack Build</div>
+                                <div className="font-medium text-blue-400">{opportunity.recommendedPlayer || 'Position Target'}</div>
+                                <div className="text-sm text-gray-300">{opportunity.position || ''}</div>
+                              </div>
                             </div>
-                            <p className="text-sm text-gray-300 mt-2">{opportunity.reasoning}</p>
+
+                            {opportunity.stackReason && (
+                              <div className="bg-blue-500/10 border border-blue-500/20 rounded p-3 mb-3">
+                                <div className="text-sm text-blue-400 font-medium mb-1">Stack Building Strategy</div>
+                                <p className="text-sm text-gray-300">{opportunity.stackReason}</p>
+                              </div>
+                            )}
+
+                            <p className="text-sm text-gray-300">{opportunity.reasoning}</p>
                           </div>
                         ))}
                       </div>
