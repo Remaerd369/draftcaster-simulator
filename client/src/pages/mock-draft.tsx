@@ -144,7 +144,7 @@ export default function MockDraftPage() {
         console.log('💾 Restored and stored session in localStorage:', room.roomCode);
         
         // Clear resume parameter from URL
-        window.history.replaceState({}, '', '/mock-draft');
+        window.history.replaceState({}, '', '/');
         startPolling(room.roomCode);
       }
     } catch (error) {
@@ -321,7 +321,7 @@ export default function MockDraftPage() {
       
     } catch (error) {
       console.error('❌ Pick failed:', error);
-      alert(`Failed to make pick: ${error.message}`);
+      alert(`Failed to make pick: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 
@@ -403,7 +403,7 @@ export default function MockDraftPage() {
 
   function navigateToReview() {
     if (draftState?.sessionId) {
-      window.location.href = `/draft-review/${draftState.sessionId}`;
+      setLocation(`/draft-review/${draftState.sessionId}`);
     }
   }
 

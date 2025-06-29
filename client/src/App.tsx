@@ -12,6 +12,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={MockDraftPage} />
+      <Route path="/mock-draft" component={MockDraftPage} />
       <Route path="/draft-review/:sessionId" component={DraftReviewPage} />
       <Route path="/draft-summary/:sessionId" component={DraftSummaryPage} />
       <Route component={NotFound} />
