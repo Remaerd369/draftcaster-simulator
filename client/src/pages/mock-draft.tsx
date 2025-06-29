@@ -480,14 +480,24 @@ export default function MockDraftPage() {
         adp: pick.adp || 0
       })),
       overallGrade,
+      grade: overallGrade, // Alias for backward compatibility
       gradeScore: overallScore,
       strategyAdherence,
       valueGrabbed,
       positionBalance,
       topPicks,
+      bestPicks: topPicks, // Alias for UI compatibility
       questionablePicks,
-      missedOpportunities,
+      missedOpportunities: missedOpportunities.map((opp: any) => ({
+        ...opp,
+        recommendedPlayer: opp.betterOptions?.[0]?.playerName || 'Better Value Pick',
+        position: opp.betterOptions?.[0]?.position || '',
+        stackReason: `Consider ${opp.betterOptions?.[0]?.position || 'position'} value at this draft spot`,
+        reasoning: opp.reasoning,
+        strategyFocus: opp.round <= 3 ? 'Foundation Building' : 'Stack Enhancement'
+      })),
       stackAnalysis,
+      stacks: stackAnalysis, // Alias for UI compatibility
       selectedStrategies: selectedStrategies.map((id: string) => getStrategyName(id)),
       improvementAreas
     };
@@ -586,7 +596,17 @@ export default function MockDraftPage() {
   }
 
   function findMissedOpportunities(picks: any[]): any[] {
-    if (!draftState?.allPicks || draftState.allPicks.length === 0) {
+    // Get all picks from all teams to compare against
+    const allPicks: any[] = [];
+    if (draftState?.teams) {
+      draftState.teams.forEach(team => {
+        if (team.picks) {
+          allPicks.push(...team.picks);
+        }
+      });
+    }
+
+    if (allPicks.length === 0) {
       return [];
     }
 
@@ -594,7 +614,7 @@ export default function MockDraftPage() {
     
     picks.forEach(userPick => {
       // Find picks within 3 spots of user's pick
-      const pickRange = draftState.allPicks.filter((p: any) => 
+      const pickRange = allPicks.filter((p: any) => 
         Math.abs(p.pick - userPick.pick) <= 3 && 
         p.team !== userPick.team
       );
