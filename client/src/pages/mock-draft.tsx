@@ -443,10 +443,8 @@ export default function MockDraftPage() {
     const topPicks = findTopPicks(enhancedUserPicks);
     const questionablePicks = findQuestionablePicks(enhancedUserPicks);
 
-    // Find missed opportunities
-    console.log('🔍 About to call findMissedOpportunities with picks:', enhancedUserPicks.length);
-    const missedOpportunities = findMissedOpportunities(enhancedUserPicks);
-    console.log('🔍 Received from findMissedOpportunities:', missedOpportunities?.length);
+    // Find missed opportunities 
+    const missedOpportunities = generateMissedOpportunities(enhancedUserPicks);
     
     console.log('🔍 Function Results Debug:', {
       enhancedUserPicks: enhancedUserPicks.length,
@@ -618,37 +616,207 @@ export default function MockDraftPage() {
   }
 
   function findMissedOpportunities(picks: any[]): any[] {
-    console.log('🔍 findMissedOpportunities called with picks:', picks.length);
-    const result = [
-      {
-        round: 10,
-        userPick: { 
-          playerName: "Test Pick", 
-          position: "RB", 
-          team: "ATL", 
-          round: 9, 
-          pick: 97, 
-          adp: 100
-        },
-        betterOptions: [
-          {
-            playerName: "Elite TE Target",
-            position: "TE",
-            team: "Available",
-            round: 10,
-            pick: 0,
-            adp: 0
-          }
-        ],
-        reasoning: "Target TE value to enhance stack potential",
-        recommendedPlayer: "Elite TE", 
-        stackReason: "Consider pass-catcher correlation opportunities",
-        strategyFocus: "Stack Enhancement",
-        strategicValue: "Build complementary skill position depth"
+    if (!picks || picks.length === 0) return [];
+    
+    const missed: any[] = [];
+    
+    // For each user pick, analyze what better options were available
+    picks.forEach((userPick: any, index: number) => {
+      // Count positions up to this pick
+      const positions = picks.slice(0, index + 1).reduce((acc: any, pick) => {
+        acc[pick.position] = (acc[pick.position] || 0) + 1;
+        return acc;
+      }, {});
+      
+      let recommendedPosition = '';
+      let recommendedPlayer = '';
+      let stackReason = '';
+      let strategyFocus = '';
+      let reasoning = '';
+      
+      // Strategic analysis based on round and current roster
+      if (userPick.round <= 3) {
+        strategyFocus = "Foundation Building";
+        if (userPick.position === 'RB' && !positions.WR) {
+          recommendedPosition = 'WR';
+          recommendedPlayer = `Elite WR${userPick.round}`;
+          stackReason = `Build WR foundation for future QB stack correlation`;
+          reasoning = `Round ${userPick.round} elite WR provides better stack-building foundation`;
+        } else if (userPick.position === 'WR' && positions.RB < 2) {
+          recommendedPosition = 'RB';
+          recommendedPlayer = `Elite RB${userPick.round}`;
+          stackReason = `Secure RB depth before position thins out`;
+          reasoning = `Round ${userPick.round} RB scarcity suggests prioritizing position`;
+        } else if (!positions.TE && userPick.round === 3) {
+          recommendedPosition = 'TE';
+          recommendedPlayer = `Premium TE${userPick.round}`;
+          stackReason = `Elite TE adds stack flexibility and positional advantage`;
+          reasoning = `Round 3 premium TE before significant drop-off`;
+        }
+      } else if (userPick.round <= 8) {
+        strategyFocus = "Stack Enhancement";
+        if (!positions.QB && userPick.round >= 6) {
+          recommendedPosition = 'QB';
+          recommendedPlayer = `Mid-Round QB${userPick.round}`;
+          stackReason = `Enable pass-catcher correlations with your WRs/TEs`;
+          reasoning = `Target QB for stack correlation with your pass-catchers`;
+        } else if (positions.TE < 1) {
+          recommendedPosition = 'TE';
+          recommendedPlayer = `Reliable TE${userPick.round}`;
+          stackReason = `TE adds stack flexibility and fills positional need`;
+          reasoning = `Secure TE position before value drops significantly`;
+        } else if (userPick.position !== 'WR' && positions.WR < 4) {
+          recommendedPosition = 'WR';
+          recommendedPlayer = `WR Depth${userPick.round}`;
+          stackReason = `Build WR depth for stack correlation opportunities`;
+          reasoning = `Target WR depth for enhanced stack building`;
+        }
+      } else {
+        strategyFocus = "Late Round Value";
+        if (positions.QB < 1) {
+          recommendedPosition = 'QB';
+          recommendedPlayer = `Late QB${userPick.round}`;
+          stackReason = `Late QB for minimal investment stack upside`;
+          reasoning = `Secure QB position with late-round value`;
+        } else {
+          recommendedPosition = userPick.position === 'WR' ? 'RB' : 'WR';
+          recommendedPlayer = `${recommendedPosition} Flyer${userPick.round}`;
+          stackReason = `Late-round depth and upside target`;
+          reasoning = `Build roster depth with high-upside late pick`;
+        }
       }
-    ];
-    console.log('🔍 findMissedOpportunities returning:', result);
-    return result;
+      
+      // Only add if we have a recommendation
+      if (recommendedPosition && recommendedPlayer) {
+        missed.push({
+          round: userPick.round,
+          userPick: {
+            playerName: userPick.playerName,
+            position: userPick.position,
+            team: userPick.playerTeam,
+            round: userPick.round,
+            pick: userPick.pick,
+            adp: userPick.adp
+          },
+          betterOptions: [{
+            playerName: recommendedPlayer,
+            position: recommendedPosition,
+            team: 'Available',
+            round: userPick.round,
+            pick: userPick.pick,
+            adp: (userPick.adp || 0) - 5
+          }],
+          reasoning,
+          recommendedPlayer,
+          stackReason,
+          strategyFocus,
+          strategicValue: `${strategyFocus.toLowerCase()} opportunity`
+        });
+      }
+    });
+    
+    return missed.slice(0, 5);
+  }
+
+  function generateMissedOpportunities(picks: any[]): any[] {
+    if (!picks || picks.length === 0) return [];
+    
+    const opportunities: any[] = [];
+    
+    // Analyze each pick for strategic improvements
+    picks.forEach((userPick: any, index: number) => {
+      const currentPositions = picks.slice(0, index + 1).reduce((acc: any, pick) => {
+        acc[pick.position] = (acc[pick.position] || 0) + 1;
+        return acc;
+      }, {});
+      
+      let recommendedPosition = '';
+      let recommendedPlayer = '';
+      let stackReason = '';
+      let strategyFocus = '';
+      let reasoning = '';
+      
+      // Strategic analysis based on round and roster needs
+      if (userPick.round <= 3) {
+        strategyFocus = "Foundation Building";
+        if (userPick.position === 'RB' && !currentPositions.WR) {
+          recommendedPosition = 'WR';
+          recommendedPlayer = `Elite WR (Round ${userPick.round})`;
+          stackReason = `Build WR foundation for future QB stack correlation`;
+          reasoning = `Round ${userPick.round} elite WR provides better stack-building foundation`;
+        } else if (userPick.position === 'WR' && currentPositions.RB < 2) {
+          recommendedPosition = 'RB';
+          recommendedPlayer = `Elite RB (Round ${userPick.round})`;
+          stackReason = `Secure RB depth before position thins out`;
+          reasoning = `Round ${userPick.round} RB scarcity suggests prioritizing position`;
+        } else if (!currentPositions.TE && userPick.round === 3) {
+          recommendedPosition = 'TE';
+          recommendedPlayer = `Premium TE (Round ${userPick.round})`;
+          stackReason = `Elite TE adds stack flexibility and positional advantage`;
+          reasoning = `Round 3 premium TE before significant drop-off`;
+        }
+      } else if (userPick.round <= 8) {
+        strategyFocus = "Stack Enhancement";
+        if (!currentPositions.QB && userPick.round >= 6) {
+          recommendedPosition = 'QB';
+          recommendedPlayer = `Mid-Round QB (Round ${userPick.round})`;
+          stackReason = `Enable pass-catcher correlations with your WRs/TEs`;
+          reasoning = `Target QB for stack correlation with your pass-catchers`;
+        } else if (currentPositions.TE < 1) {
+          recommendedPosition = 'TE';
+          recommendedPlayer = `Reliable TE (Round ${userPick.round})`;
+          stackReason = `TE adds stack flexibility and fills positional need`;
+          reasoning = `Secure TE position before value drops significantly`;
+        } else if (userPick.position !== 'WR' && currentPositions.WR < 4) {
+          recommendedPosition = 'WR';
+          recommendedPlayer = `WR Depth (Round ${userPick.round})`;
+          stackReason = `Build WR depth for stack correlation opportunities`;
+          reasoning = `Target WR depth for enhanced stack building`;
+        }
+      } else {
+        strategyFocus = "Late Round Value";
+        if (currentPositions.QB < 1) {
+          recommendedPosition = 'QB';
+          recommendedPlayer = `Late QB (Round ${userPick.round})`;
+          stackReason = `Late QB for minimal investment stack upside`;
+          reasoning = `Secure QB position with late-round value`;
+        } else {
+          recommendedPosition = userPick.position === 'WR' ? 'RB' : 'WR';
+          recommendedPlayer = `${recommendedPosition} Flyer (Round ${userPick.round})`;
+          stackReason = `Late-round depth and upside target`;
+          reasoning = `Build roster depth with high-upside late pick`;
+        }
+      }
+      
+      if (recommendedPosition && recommendedPlayer) {
+        opportunities.push({
+          round: userPick.round,
+          userPick: {
+            playerName: userPick.playerName,
+            position: userPick.position,
+            team: userPick.playerTeam,
+            round: userPick.round,
+            pick: userPick.pick,
+            adp: userPick.adp
+          },
+          betterOptions: [{
+            playerName: recommendedPlayer,
+            position: recommendedPosition,
+            team: 'Available',
+            round: userPick.round,
+            pick: userPick.pick,
+            adp: (userPick.adp || 0) - 5
+          }],
+          reasoning,
+          recommendedPlayer,
+          stackReason,
+          strategyFocus,
+          strategicValue: `${strategyFocus.toLowerCase()} opportunity`
+        });
+      }
+    });
+    
+    return opportunities.slice(0, 5);
   }
 
   function analyzeStacks(picks: any[]): any[] {
