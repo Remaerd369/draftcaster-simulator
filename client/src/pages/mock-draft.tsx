@@ -439,8 +439,8 @@ export default function MockDraftPage() {
     
     const overallGrade = getLetterGrade(overallScore);
 
-    // Find best and questionable picks
-    const topPicks = findTopPicks(enhancedUserPicks);
+    // Find best stacks and questionable picks
+    const bestStacks = findBestStacks(enhancedUserPicks);
     const questionablePicks = findQuestionablePicks(enhancedUserPicks);
 
     // Find missed opportunities 
@@ -448,7 +448,7 @@ export default function MockDraftPage() {
     
     console.log('🔍 Function Results Debug:', {
       enhancedUserPicks: enhancedUserPicks.length,
-      topPicksResult: topPicks.length,
+      bestStacksResult: bestStacks.length,
       questionablePicksResult: questionablePicks.length,
       missedOpportunitiesResult: missedOpportunities.length,
       samplePick: enhancedUserPicks[0],
@@ -464,19 +464,62 @@ export default function MockDraftPage() {
       return acc;
     }, {});
 
-    // Generate real-time improvement areas
+    // Generate comprehensive improvement areas
     const improvementAreas = [];
-    if (enhancedUserPicks.length >= 5) {
-      if (strategyAdherence < 70) improvementAreas.push("Consider sticking closer to your draft strategy");
-      if (valueGrabbed < 70) improvementAreas.push("Look for better value picks based on ADP");
-      if (positionBalance < 70) improvementAreas.push("Balance your roster construction better");
-      if (rosterConstruction.QB > 2) improvementAreas.push("Too many QBs drafted early");
-      if (rosterConstruction.RB < 3 && enhancedUserPicks.length > 8) improvementAreas.push("Need more RB depth");
-      if (rosterConstruction.WR < 4 && enhancedUserPicks.length > 8) improvementAreas.push("Consider more WR depth");
+    if (enhancedUserPicks.length > 0) {
+      const currentRound = enhancedUserPicks.length + 1;
+      
+      // Early round strategy improvements
+      if (currentRound <= 6) {
+        if (!rosterConstruction.RB && !rosterConstruction.WR) {
+          improvementAreas.push("Focus on elite RB/WR foundation in early rounds for maximum value");
+        } else if (rosterConstruction.RB >= 2 && !rosterConstruction.WR) {
+          improvementAreas.push("Consider WR to balance roster and create stack opportunities");
+        } else if (rosterConstruction.WR >= 2 && !rosterConstruction.RB) {
+          improvementAreas.push("Add RB depth - position becomes scarce in later rounds");
+        }
+      }
+      
+      // Stack-building improvements
+      const hasQB = rosterConstruction.QB > 0;
+      const hasMultipleWR = rosterConstruction.WR >= 2;
+      const hasTE = rosterConstruction.TE > 0;
+      const hasRB = rosterConstruction.RB > 0;
+      
+      if (currentRound >= 4 && !hasQB && (hasMultipleWR || hasTE)) {
+        improvementAreas.push("Target QB to unlock pass-catcher correlation upside with your receivers");
+      }
+      if (hasQB && hasMultipleWR && !hasTE && currentRound <= 8) {
+        improvementAreas.push("Add TE for enhanced stack flexibility with your QB-WR core");
+      }
+      if (!hasRB && currentRound >= 3) {
+        improvementAreas.push("Secure RB foundation - premium backs disappear quickly");
+      }
+      
+      // Value and strategy improvements
+      if (strategyAdherence < 80) {
+        improvementAreas.push("Align picks with draft strategy for better consistency");
+      }
+      if (valueGrabbed < 75) {
+        improvementAreas.push("Target players falling below ADP for enhanced draft value");
+      }
+      if (positionBalance < 70 && currentRound >= 5) {
+        improvementAreas.push("Balance position distribution to avoid late-round desperation picks");
+      }
+      
+      // Late round guidance
+      if (currentRound >= 10) {
+        if (!hasQB) {
+          improvementAreas.push("Consider late-round QB for stack upside and roster completion");
+        }
+        if (rosterConstruction.RB < 2) {
+          improvementAreas.push("Add RB depth for bye week coverage and injury protection");
+        }
+      }
     }
 
     if (improvementAreas.length === 0) {
-      improvementAreas.push("Solid draft strategy so far - keep it up!");
+      improvementAreas.push("Excellent draft execution - strong strategic foundation and balanced approach!");
     }
 
     return {
@@ -494,8 +537,8 @@ export default function MockDraftPage() {
       strategyAdherence,
       valueGrabbed,
       positionBalance,
-      topPicks,
-      bestPicks: topPicks, // Alias for UI compatibility
+      topPicks: bestStacks,
+      bestPicks: bestStacks, // Alias for UI compatibility
       questionablePicks,
       missedOpportunities: (missedOpportunities || []).map((opp: any) => ({
         ...opp,
@@ -606,6 +649,74 @@ export default function MockDraftPage() {
     }
     
     return goodPicks;
+  }
+
+  function findBestStacks(picks: any[]): any[] {
+    if (!picks || picks.length === 0) return [];
+    
+    // Group picks by NFL team
+    const teamGroups: { [team: string]: any[] } = {};
+    picks.forEach(pick => {
+      const team = pick.playerTeam || pick.team;
+      if (team && team !== 'UNKNOWN') {
+        if (!teamGroups[team]) {
+          teamGroups[team] = [];
+        }
+        teamGroups[team].push({
+          playerName: pick.playerName,
+          position: pick.position,
+          round: pick.round,
+          pick: pick.pick,
+          team: team,
+          adp: pick.adp
+        });
+      }
+    });
+    
+    const stacks: any[] = [];
+    
+    // Find team stacks (2+ players from same NFL team)
+    Object.entries(teamGroups).forEach(([team, players]) => {
+      if (players.length >= 2) {
+        const stackStrength = players.length >= 3 ? 'Elite' : 'Strong';
+        const positions = players.map(p => p.position).join(' + ');
+        const playerNames = players.map(p => p.playerName).join(', ');
+        
+        stacks.push({
+          type: 'Team Stack',
+          nflTeam: team,
+          title: `${team} Team Stack`,
+          description: `${positions} correlation from ${team}`,
+          strength: stackStrength,
+          players: players,
+          playerCount: players.length,
+          playerNames,
+          roundSpread: `Rounds ${Math.min(...players.map(p => p.round))}-${Math.max(...players.map(p => p.round))}`
+        });
+      }
+    });
+    
+    // If no team stacks, highlight individual value picks
+    if (stacks.length === 0) {
+      const valuePicks = picks
+        .filter((pick: any) => pick.adp && pick.pick && (pick.adp - pick.pick) > 5)
+        .slice(0, 3);
+      
+      valuePicks.forEach((pick: any) => {
+        stacks.push({
+          type: 'Value Pick',
+          title: `${pick.playerName} Value`,
+          description: `Round ${pick.round} ${pick.position} with strong ADP value`,
+          strength: 'Strong',
+          players: [pick],
+          playerCount: 1,
+          playerNames: pick.playerName,
+          roundSpread: `Round ${pick.round}`
+        });
+      });
+    }
+    
+    return stacks.slice(0, 3);
   }
 
   function findQuestionablePicks(picks: any[]): any[] {
