@@ -324,6 +324,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Exit draft endpoint - permanently delete incomplete draft
+  app.post("/api/draft/exit", async (req, res) => {
+    try {
+      const { sessionId } = req.body;
+      const room = await storage.getDraftRoomByCode(sessionId);
+      
+      if (!room) {
+        return res.status(404).json({ error: "Draft not found" });
+      }
+
+      // Only allow deletion of incomplete drafts (less than 240 picks)
+      const totalPicks = room.picks?.length || 0;
+      if (totalPicks >= 240) {
+        return res.status(400).json({ error: "Cannot delete completed draft" });
+      }
+
+      // Delete the draft room completely
+      const deleted = await storage.deleteDraftRoom(room.id);
+      
+      if (deleted) {
+        res.json({ 
+          success: true, 
+          message: "Draft deleted successfully"
+        });
+      } else {
+        res.status(500).json({ error: "Failed to delete draft" });
+      }
+    } catch (error) {
+      console.error('Delete draft error:', error);
+      res.status(500).json({ error: "Failed to delete draft" });
+    }
+  });
+
   // Resume draft endpoint
   app.post("/api/draft/resume", async (req, res) => {
     try {
