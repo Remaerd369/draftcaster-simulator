@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -77,6 +78,7 @@ const W17_MATCHUPS = [
 const POSITIONS = ["ALL", "QB", "RB", "WR", "TE"];
 
 export default function MockDraftPage() {
+  const [, setLocation] = useLocation();
   const [draftState, setDraftState] = useState<DraftState | null>(null);
   const [username, setUsername] = useState("DraftMaster");
   const [searchTerm, setSearchTerm] = useState("");
