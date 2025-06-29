@@ -93,7 +93,7 @@ export default function MockDraftPage() {
   const [summaryData, setSummaryData] = useState<any>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
 
-  // Check for resume parameter on component mount
+  // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const resumeSessionId = urlParams.get('resume');
@@ -102,8 +102,15 @@ export default function MockDraftPage() {
       // Resume existing draft by session ID
       resumeDraftBySessionId(resumeSessionId);
     } else {
-      // Normal startup - scroll to top
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      // Check for existing draft session in localStorage
+      const storedSessionId = localStorage.getItem('draftcaster_current_session');
+      if (storedSessionId) {
+        console.log('📱 Restoring draft session from localStorage:', storedSessionId);
+        resumeDraftBySessionId(storedSessionId);
+      } else {
+        // Normal startup - scroll to top
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     }
   }, []);
 
@@ -131,6 +138,11 @@ export default function MockDraftPage() {
           allPicks: room.picks || []
         });
         setShowSetup(false);
+        
+        // Store session in localStorage for persistence
+        localStorage.setItem('draftcaster_current_session', room.roomCode);
+        console.log('💾 Restored and stored session in localStorage:', room.roomCode);
+        
         // Clear resume parameter from URL
         window.history.replaceState({}, '', '/mock-draft');
         startPolling(room.roomCode);
@@ -262,6 +274,10 @@ export default function MockDraftPage() {
       setDraftState({ ...state, setupOptions });
       setShowSetup(false);
       
+      // Store session in localStorage for persistence on refresh
+      localStorage.setItem('draftcaster_current_session', state.sessionId);
+      console.log('💾 Stored session in localStorage:', state.sessionId);
+      
       // Start polling immediately
       setTimeout(() => startPolling(state.sessionId), 100);
     } catch (error) {
@@ -355,7 +371,12 @@ export default function MockDraftPage() {
           };
         });
         
-        if (roomData.status === "completed") clearInterval(pollInterval);
+        if (roomData.status === "completed") {
+          // Clear localStorage session when draft completes
+          localStorage.removeItem('draftcaster_current_session');
+          console.log('🏁 Draft completed - cleared localStorage session');
+          clearInterval(pollInterval);
+        }
       } catch (error) {
         console.error('MockDraft polling error:', error);
       }
@@ -1141,6 +1162,11 @@ export default function MockDraftPage() {
       if (response.ok) {
         const result = await response.json();
         alert(`Draft saved successfully! You can resume from pick ${(draftState.allPicks?.length || 0) + 1}.`);
+        
+        // Clear localStorage session since user manually exited
+        localStorage.removeItem('draftcaster_current_session');
+        console.log('🗑️ Cleared localStorage session on manual exit');
+        
         // Return to setup page
         setDraftState(null);
         setShowSetup(true);
