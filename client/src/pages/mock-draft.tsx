@@ -2246,19 +2246,52 @@ export default function MockDraftPage() {
                               </h4>
                               <div className="space-y-3">
                                 {(() => {
-                                  const picks = summary.topPicks || summary.bestPicks || summary.userTeam || [];
-                                  console.log('🔍 Overview Debug - picks data:', picks.length, picks);
-                                  return picks.slice(0, 4).map((pick: any, index: number) => (
-                                    <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded border border-green-500/20">
-                                      <div>
-                                        <div className="font-medium text-white">{pick.playerName || pick.name}</div>
-                                        <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
+                                  const stacks = summary.topPicks || summary.bestPicks || [];
+                                  console.log('🔍 Overview Debug - picks data:', stacks.length, stacks);
+                                  return stacks.slice(0, 3).map((stack: any, index: number) => {
+                                    // Handle team stack format
+                                    if (stack.type && stack.players) {
+                                      return (
+                                        <div key={index} className="p-3 bg-green-500/10 rounded border border-green-500/20">
+                                          <div className="flex items-center justify-between mb-2">
+                                            <div>
+                                              <div className="font-medium text-white">{stack.title || `${stack.nflTeam} Team Stack`}</div>
+                                              <div className="text-sm text-gray-300">{stack.nflTeam} • {stack.playerCount} players</div>
+                                            </div>
+                                            <div className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded">
+                                              {stack.strength}
+                                            </div>
+                                          </div>
+                                          <div className="text-xs text-gray-300 mb-2">
+                                            {stack.description}
+                                          </div>
+                                          <div className="flex flex-wrap gap-1">
+                                            {stack.players.map((player: any, pIndex: number) => (
+                                              <span key={pIndex} className="text-xs bg-gray-700/50 text-gray-300 px-2 py-1 rounded">
+                                                {player.playerName} ({player.position})
+                                              </span>
+                                            ))}
+                                          </div>
+                                          {stack.roundSpread && (
+                                            <div className="text-xs text-gray-400 mt-1">{stack.roundSpread}</div>
+                                          )}
+                                        </div>
+                                      );
+                                    }
+                                    
+                                    // Fallback to individual player format
+                                    return (
+                                      <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded border border-green-500/20">
+                                        <div>
+                                          <div className="font-medium text-white">{stack.playerName || stack.name}</div>
+                                          <div className="text-sm text-gray-300">{stack.position} • {stack.team || stack.playerTeam}</div>
+                                        </div>
+                                        <div className="text-sm text-green-400">
+                                          Round {Math.ceil((stack.pick || stack.round || index + 1) / 12)}
+                                        </div>
                                       </div>
-                                      <div className="text-sm text-green-400">
-                                        Round {Math.ceil((pick.pick || pick.round || index + 1) / 12)}
-                                      </div>
-                                    </div>
-                                  ));
+                                    );
+                                  });
                                 })()}
                               </div>
                             </div>
@@ -2271,7 +2304,7 @@ export default function MockDraftPage() {
                               </h4>
                               <div className="space-y-3">
                                 {(() => {
-                                  const improvements = summary.questionablePicks || summary.improvementAreas || [];
+                                  const improvements = summary.improvementAreas || summary.questionablePicks || [];
                                   console.log('🔍 Overview Debug - improvements data:', improvements.length, improvements);
                                   return improvements.slice(0, 4).map((item: any, index: number) => (
                                     <div key={index} className="p-3 bg-orange-500/10 rounded border border-orange-500/20">
