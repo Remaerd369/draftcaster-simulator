@@ -1961,17 +1961,21 @@ export default function MockDraftPage() {
                                 Best Stacks
                               </h4>
                               <div className="space-y-3">
-                                {(summary.topPicks || summary.bestPicks || []).slice(0, 4).map((pick: any, index: number) => (
-                                  <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded border border-green-500/20">
-                                    <div>
-                                      <div className="font-medium text-white">{pick.playerName || pick.name}</div>
-                                      <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
+                                {(() => {
+                                  const picks = summary.topPicks || summary.bestPicks || summary.userTeam || [];
+                                  console.log('🔍 Overview Debug - picks data:', picks.length, picks);
+                                  return picks.slice(0, 4).map((pick: any, index: number) => (
+                                    <div key={index} className="flex items-center justify-between p-3 bg-green-500/10 rounded border border-green-500/20">
+                                      <div>
+                                        <div className="font-medium text-white">{pick.playerName || pick.name}</div>
+                                        <div className="text-sm text-gray-300">{pick.position} • {pick.team || pick.playerTeam}</div>
+                                      </div>
+                                      <div className="text-sm text-green-400">
+                                        Round {Math.ceil((pick.pick || pick.round || index + 1) / 12)}
+                                      </div>
                                     </div>
-                                    <div className="text-sm text-green-400">
-                                      Round {Math.ceil((pick.pick || pick.round || 1) / 12)}
-                                    </div>
-                                  </div>
-                                ))}
+                                  ));
+                                })()}
                               </div>
                             </div>
 
@@ -1982,12 +1986,16 @@ export default function MockDraftPage() {
                                 Areas for Improvement
                               </h4>
                               <div className="space-y-3">
-                                {(summary.questionablePicks || summary.improvementAreas || []).slice(0, 4).map((item: any, index: number) => (
-                                  <div key={index} className="p-3 bg-orange-500/10 rounded border border-orange-500/20">
-                                    <div className="font-medium text-white">{item.playerName || item.area || item}</div>
-                                    <div className="text-sm text-gray-300">{item.reasoning || 'Consider alternative strategy'}</div>
-                                  </div>
-                                ))}
+                                {(() => {
+                                  const improvements = summary.questionablePicks || summary.improvementAreas || [];
+                                  console.log('🔍 Overview Debug - improvements data:', improvements.length, improvements);
+                                  return improvements.slice(0, 4).map((item: any, index: number) => (
+                                    <div key={index} className="p-3 bg-orange-500/10 rounded border border-orange-500/20">
+                                      <div className="font-medium text-white">{item.playerName || item.area || item}</div>
+                                      <div className="text-sm text-gray-300">{item.reasoning || 'Consider alternative strategy'}</div>
+                                    </div>
+                                  ));
+                                })()}
                               </div>
                             </div>
                           </div>
@@ -1997,45 +2005,57 @@ export default function MockDraftPage() {
                           <div className="bg-gray-800/30 rounded-lg p-4">
                             <h4 className="font-medium text-white mb-4">Strategic Stack-Building Recommendations</h4>
                             <div className="space-y-4">
-                              {(summary.missedOpportunities || []).map((opportunity: any, index: number) => (
-                                <div key={index} className="border border-gray-700 rounded-lg p-4">
-                                  <div className="flex items-center justify-between mb-3">
-                                    <h5 className="font-medium text-white">Round {opportunity.round}</h5>
-                                    <div className="flex gap-2">
-                                      {opportunity.strategyFocus && (
-                                        <span className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 rounded">
-                                          {opportunity.strategyFocus}
+                              {(() => {
+                                const opportunities = summary.missedOpportunities || [];
+                                console.log('🔍 Missed Ops Debug - opportunities data:', opportunities.length, opportunities);
+                                if (opportunities.length === 0) {
+                                  return (
+                                    <div className="text-center py-6 text-gray-400">
+                                      <p>Great drafting so far! No major missed opportunities detected.</p>
+                                      <p className="text-sm mt-2">Continue building your team strategically.</p>
+                                    </div>
+                                  );
+                                }
+                                return opportunities.map((opportunity: any, index: number) => (
+                                  <div key={index} className="border border-gray-700 rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h5 className="font-medium text-white">Round {opportunity.round}</h5>
+                                      <div className="flex gap-2">
+                                        {opportunity.strategyFocus && (
+                                          <span className="px-2 py-1 text-xs bg-blue-500/20 text-blue-400 rounded">
+                                            {opportunity.strategyFocus}
+                                          </span>
+                                        )}
+                                        <span className="px-2 py-1 text-xs bg-orange-500/20 text-orange-400 rounded">
+                                          Stack Build
                                         </span>
-                                      )}
-                                      <span className="px-2 py-1 text-xs bg-orange-500/20 text-orange-400 rounded">
-                                        Stack Build
-                                      </span>
+                                      </div>
                                     </div>
-                                  </div>
-                                  
-                                  <div className="grid grid-cols-2 gap-4 mb-3">
-                                    <div className="text-center">
-                                      <div className="text-xs text-gray-400 mb-1">Your Pick</div>
-                                      <div className="font-medium text-white">{opportunity.userPick?.playerName || 'N/A'}</div>
-                                      <div className="text-sm text-gray-300">{opportunity.userPick?.position || 'N/A'}</div>
+                                    
+                                    <div className="grid grid-cols-2 gap-4 mb-3">
+                                      <div className="text-center">
+                                        <div className="text-xs text-gray-400 mb-1">Your Pick</div>
+                                        <div className="font-medium text-white">{opportunity.userPick?.playerName || 'N/A'}</div>
+                                        <div className="text-sm text-gray-300">{opportunity.userPick?.position || 'N/A'}</div>
+                                      </div>
+                                      <div className="text-center">
+                                        <div className="text-xs text-gray-400 mb-1">Recommended Stack Build</div>
+                                        <div className="font-medium text-blue-400">{opportunity.recommendedPlayer || 'Position Target'}</div>
+                                        <div className="text-sm text-gray-300">{opportunity.position || ''}</div>
+                                      </div>
                                     </div>
-                                    <div className="text-center">
-                                      <div className="text-xs text-gray-400 mb-1">Recommended Stack Build</div>
-                                      <div className="font-medium text-blue-400">{opportunity.recommendedPlayer || 'Position Target'}</div>
-                                      <div className="text-sm text-gray-300">{opportunity.position || ''}</div>
-                                    </div>
-                                  </div>
 
-                                  {opportunity.stackReason && (
-                                    <div className="bg-blue-500/10 border border-blue-500/20 rounded p-3 mb-3">
-                                      <div className="text-sm text-blue-400 font-medium mb-1">Stack Building Strategy</div>
-                                      <p className="text-sm text-gray-300">{opportunity.stackReason}</p>
-                                    </div>
-                                  )}
+                                    {opportunity.stackReason && (
+                                      <div className="bg-blue-500/10 border border-blue-500/20 rounded p-3 mb-3">
+                                        <div className="text-sm text-blue-400 font-medium mb-1">Stack Building Strategy</div>
+                                        <p className="text-sm text-gray-300">{opportunity.stackReason}</p>
+                                      </div>
+                                    )}
 
-                                  <p className="text-sm text-gray-300">{opportunity.reasoning}</p>
-                                </div>
-                              ))}
+                                    <p className="text-sm text-gray-300">{opportunity.reasoning}</p>
+                                  </div>
+                                ));
+                              })()}
                             </div>
                           </div>
                         </TabsContent>
