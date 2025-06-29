@@ -1904,6 +1904,16 @@ export default function MockDraftPage() {
               ) : (
                 (() => {
                   const summary = summaryData || generateDraftSummary();
+                  console.log('🔍 Summary Data Flow Debug:', {
+                    summaryData: summaryData ? 'From Server' : 'None',
+                    localSummary: summary ? 'Generated' : 'None',
+                    topPicks: summary?.topPicks?.length || 0,
+                    bestPicks: summary?.bestPicks?.length || 0,
+                    userTeam: summary?.userTeam?.length || 0,
+                    improvementAreas: summary?.improvementAreas?.length || 0,
+                    missedOpportunities: summary?.missedOpportunities?.length || 0,
+                    fullSummary: summary
+                  });
                   if (!summary) return (
                     <div className="text-center py-12 text-gray-400">
                       No draft data available
