@@ -14,17 +14,21 @@ export const players = pgTable("players", {
 
 export const drafts = pgTable("drafts", {
   id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  userId: text("user_id").notNull(),
   draftPosition: integer("draft_position").notNull(),
   strategies: jsonb("strategies").$type<string[]>().notNull().default([]),
   matchupStacks: jsonb("matchup_stacks").$type<string[]>().notNull().default([]),
   teamStacks: jsonb("team_stacks").$type<string[]>().notNull().default([]),
   picks: jsonb("picks").$type<DraftPick[]>().notNull().default([]),
+  teams: jsonb("teams").$type<DraftTeam[]>().notNull().default([]),
   grade: text("grade"),
   status: text("status").notNull().default("active"), // active, completed, paused
   currentRound: integer("current_round").notNull().default(1),
   currentPick: integer("current_pick").notNull().default(1),
   currentTeam: integer("current_team").notNull().default(1),
   timeRemaining: integer("time_remaining").notNull().default(30),
+  completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

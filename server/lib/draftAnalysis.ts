@@ -661,19 +661,21 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
     picksByRound[round].push(pick);
   });
   
-  // Analyze each user pick and suggest better stack-building alternatives
-  userPicks.forEach(userPick => {
-    const round = Math.ceil(userPick.pick / 12);
+  // Analyze each round that the user drafted in (all 20 rounds)
+  for (let round = 1; round <= 20; round++) {
+    const userPickInRound = userPicks.find(p => Math.ceil(p.pick / 12) === round);
+    if (!userPickInRound) continue; // Skip rounds where user didn't pick
+    
     const suggestions: any[] = [];
     
     // Find available players in that round who could create better stacks
     const availableInRound = allPicks
       .filter(pick => 
         Math.ceil(pick.pick / 12) === round && 
-        pick.pick > userPick.pick &&
+        pick.pick > userPickInRound.pick &&
         !userPickedNames.has(pick.playerName)
       )
-      .slice(0, 10); // Only look at next 10 picks
+      .slice(0, 15); // Look at next 15 picks for more options
     
     // Check for stack building opportunities
     availableInRound.forEach(availablePick => {
@@ -766,17 +768,17 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
       missedOps.push({
         round: round,
         userPick: {
-          playerName: userPick.playerName,
-          position: userPick.position,
-          team: userPick.playerTeam,
-          pick: userPick.pick
+          playerName: userPickInRound.playerName,
+          position: userPickInRound.position,
+          team: userPickInRound.playerTeam,
+          pick: userPickInRound.pick
         },
         recommendedPlayer: topSuggestion,
         reasoning: `${topSuggestion.stackReason} - ${topSuggestion.strategicValue}`,
         strategyFocus: round <= 6 ? 'Foundation Building' : round <= 12 ? 'Depth & Stacking' : 'Lottery Tickets'
       });
     }
-  });
+  }
   
-  return missedOps.slice(0, 8); // Return top 8 missed opportunities
+  return missedOps.slice(0, 12); // Return top 12 missed opportunities across all rounds
 }

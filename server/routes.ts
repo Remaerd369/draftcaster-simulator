@@ -124,6 +124,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (currentPickNumber > 240) {
         console.log(`🏁 Draft complete - ${room.picks.length} picks made`);
         await storage.updateDraftRoom(room.id, { status: 'completed' });
+        
+        // Save to completed drafts table
+        const userTeam = room.teams.find(t => t.isUser);
+        if (userTeam && userTeam.picks && userTeam.picks.length >= 10) {
+          const allPlayers = await storage.getAllPlayers();
+          const playerMap = new Map(allPlayers.map(p => [p.id, p]));
+          
+          const userPicks = userTeam.picks.map((pick: any) => {
+            const player = playerMap.get(pick.playerId);
+            return {
+              round: Math.ceil(pick.pick / 12),
+              pick: pick.pick,
+              team: pick.team,
+              playerId: pick.playerId,
+              playerName: pick.playerName,
+              position: pick.position,
+              playerTeam: pick.playerTeam,
+              timestamp: pick.timestamp
+            };
+          });
+          
+          // Calculate final grade
+          const gradeData = calculateDraftGrade(userPicks, allPlayers);
+          
+          // Create completed draft entry
+          await storage.createDraft({
+            sessionId: room.roomCode,
+            userId: userTeam.userId || 'anonymous',
+            status: 'completed',
+            draftPosition: room.draftPosition || userTeam.id,
+            currentRound: 20,
+            currentPick: 240,
+            grade: gradeData.overall,
+            picks: userPicks,
+            teams: room.teams,
+            completedAt: new Date()
+          });
+          
+          console.log(`✅ Completed draft saved with grade ${gradeData.overall}`);
+        }
         return;
       }
       
