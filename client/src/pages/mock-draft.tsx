@@ -439,11 +439,8 @@ export default function MockDraftPage() {
     
     const overallGrade = getLetterGrade(overallScore);
 
-    // Analyze stacks first to get stack analysis data
-    const stackAnalysis = analyzeStacks(enhancedUserPicks);
-    
-    // Use stack analysis for best stacks instead of creating separate logic
-    const bestStacks = stackAnalysis.filter(stack => stack.type === 'Team Stack').slice(0, 3);
+    // Find best stacks and questionable picks
+    const bestStacks = findBestStacks(enhancedUserPicks);
     const questionablePicks = findQuestionablePicks(enhancedUserPicks);
 
     // Find missed opportunities 
@@ -458,7 +455,8 @@ export default function MockDraftPage() {
       missedOpportunitiesData: missedOpportunities
     });
 
-    // Stack analysis already done above
+    // Analyze stacks
+    const stackAnalysis = analyzeStacks(enhancedUserPicks);
 
     // Calculate roster construction for improvement areas
     const rosterConstruction = enhancedUserPicks.reduce((acc: any, pick: any) => {
@@ -523,13 +521,6 @@ export default function MockDraftPage() {
     if (improvementAreas.length === 0) {
       improvementAreas.push("Excellent draft execution - strong strategic foundation and balanced approach!");
     }
-    
-    console.log('🔧 Improvement Areas Debug:', {
-      improvementAreas: improvementAreas.length,
-      currentRound: enhancedUserPicks.length + 1,
-      rosterConstruction,
-      scores: { strategyAdherence, valueGrabbed, positionBalance }
-    });
 
     return {
       userTeam: enhancedUserPicks.map((pick: any) => ({
