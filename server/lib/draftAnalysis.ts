@@ -653,6 +653,8 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
   const missedOps: any[] = [];
   const userPickedNames = new Set(userPicks.map(p => p.playerName));
   
+  console.log(`🔍 Missed Ops: Analyzing ${userPicks.length} user picks across draft`);
+  
   // Group all picks by round for context
   const picksByRound: { [round: number]: any[] } = {};
   allPicks.forEach(pick => {
@@ -661,10 +663,14 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
     picksByRound[round].push(pick);
   });
   
-  // Analyze each round that the user drafted in (all 20 rounds)
-  for (let round = 1; round <= 20; round++) {
+  // Get all unique rounds where user made picks
+  const userRounds = Array.from(new Set(userPicks.map(p => Math.ceil(p.pick / 12)))).sort((a, b) => a - b);
+  console.log(`🔍 Missed Ops: User drafted in rounds: ${userRounds.join(', ')}`);
+  
+  // Analyze each round that the user actually drafted in
+  for (const round of userRounds) {
     const userPickInRound = userPicks.find(p => Math.ceil(p.pick / 12) === round);
-    if (!userPickInRound) continue; // Skip rounds where user didn't pick
+    if (!userPickInRound) return; // Skip if somehow no pick found
     
     const suggestions: any[] = [];
     
@@ -755,7 +761,7 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
       }
     });
     
-    // Only add missed opportunity if we have good suggestions
+    // Always add a missed opportunity for every round (create generic suggestions if none found)
     if (suggestions.length > 0) {
       const topSuggestion = suggestions
         .sort((a, b) => {
@@ -777,8 +783,49 @@ export function generateMissedOpportunities(userPicks: any[], allPicks: any[], p
         reasoning: `${topSuggestion.stackReason} - ${topSuggestion.strategicValue}`,
         strategyFocus: round <= 6 ? 'Foundation Building' : round <= 12 ? 'Depth & Stacking' : 'Lottery Tickets'
       });
+    } else {
+      // Create generic recommendation when no specific stacks found
+      let genericAdvice = '';
+      let recommendedPosition = '';
+      let strategicFocus = '';
+      
+      if (round <= 6) {
+        genericAdvice = 'Foundation Building - Consider position scarcity and value';
+        recommendedPosition = userPickInRound.position === 'RB' ? 'WR' : 'RB';
+        strategicFocus = 'Foundation Building';
+      } else if (round <= 12) {
+        genericAdvice = 'Depth & Stack Building - Target correlation opportunities';
+        recommendedPosition = 'WR';
+        strategicFocus = 'Depth & Stacking';
+      } else {
+        genericAdvice = 'Late Round Value - Target upside and handcuffs';
+        recommendedPosition = userPickInRound.position === 'QB' ? 'RB' : 'QB';
+        strategicFocus = 'Lottery Tickets';
+      }
+      
+      missedOps.push({
+        round: round,
+        userPick: {
+          playerName: userPickInRound.playerName,
+          position: userPickInRound.position,
+          team: userPickInRound.playerTeam,
+          pick: userPickInRound.pick
+        },
+        recommendedPlayer: {
+          playerName: `${recommendedPosition} Value (Round ${round})`,
+          position: recommendedPosition,
+          team: 'Available',
+          stackReason: genericAdvice,
+          strategicValue: `Alternative ${recommendedPosition} option for roster construction`
+        },
+        reasoning: genericAdvice,
+        strategyFocus: strategicFocus
+      });
     }
+    
+    console.log(`🔍 Missed Ops: Round ${round} - Added opportunity for ${userPickInRound.playerName}`);
   }
   
-  return missedOps.slice(0, 12); // Return top 12 missed opportunities across all rounds
+  console.log(`🔍 Missed Ops: Generated ${missedOps.length} total opportunities`);
+  return missedOps; // Return all missed opportunities across all rounds
 }
