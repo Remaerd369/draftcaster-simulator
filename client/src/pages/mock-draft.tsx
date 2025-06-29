@@ -94,6 +94,7 @@ export default function MockDraftPage() {
   const [showSummary, setShowSummary] = useState(false);
   const [summaryData, setSummaryData] = useState<any>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
@@ -435,11 +436,12 @@ export default function MockDraftPage() {
     }
   }
 
-  async function handleExitDraft() {
+  function handleExitDraft() {
+    setShowExitConfirm(true);
+  }
+
+  async function confirmExitDraft() {
     if (!draftState?.sessionId) return;
-    
-    const confirmed = confirm('Are you sure you want to exit? This will permanently delete your incomplete draft.');
-    if (!confirmed) return;
     
     try {
       const response = await fetch('/api/draft/exit', {
@@ -450,7 +452,8 @@ export default function MockDraftPage() {
       
       if (response.ok) {
         localStorage.removeItem('draftcaster_current_session');
-        setLocation('/');
+        // Force refresh to home page
+        window.location.href = '/';
       } else {
         const error = await response.json();
         alert(`Failed to exit draft: ${error.error}`);
@@ -459,6 +462,7 @@ export default function MockDraftPage() {
       console.error('Exit draft failed:', error);
       alert('Failed to exit draft. Please try again.');
     }
+    setShowExitConfirm(false);
   }
 
   function navigateToReview() {
@@ -2240,6 +2244,34 @@ export default function MockDraftPage() {
           </div>
         </div>
       </div>
+
+      {/* Exit Confirmation Modal */}
+      {showExitConfirm && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="glass-card border border-gray-700 rounded-lg p-8 max-w-md w-full text-center">
+            <div className="mb-6">
+              <h3 className="text-xl font-bold gradient-text mb-4">Exit Draft</h3>
+              <p className="text-lg text-white leading-relaxed">
+                If You Exit, You Will Lose All Draft Data From This Draft.
+              </p>
+            </div>
+            <div className="flex gap-4 justify-center">
+              <Button 
+                className="modern-button secondary px-6" 
+                onClick={() => setShowExitConfirm(false)}
+              >
+                Cancel
+              </Button>
+              <Button 
+                className="modern-button primary px-6" 
+                onClick={confirmExitDraft}
+              >
+                Exit Draft
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Draft Summary Overlay */}
       {showSummary && (
