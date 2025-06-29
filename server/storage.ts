@@ -254,7 +254,7 @@ export class DatabaseStorage implements IStorage {
   async deleteDraftRoom(id: number): Promise<boolean> {
     try {
       const result = await db.delete(draftRooms).where(eq(draftRooms.id, id));
-      return result.rowCount > 0;
+      return (result.rowCount ?? 0) > 0;
     } catch (error) {
       console.error('Error deleting draft room:', error);
       return false;
