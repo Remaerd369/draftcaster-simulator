@@ -126,13 +126,21 @@ export default function MockDraftPage() {
   async function resumeDraftBySessionId(sessionId: string) {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/draft/rooms/${sessionId}`);
-      if (response.ok) {
-        const room = await response.json();
+      
+      // Fetch both room data and player pool
+      const [roomResponse, playersResponse] = await Promise.all([
+        fetch(`/api/draft/rooms/${sessionId}`),
+        fetch('/api/players')
+      ]);
+      
+      if (roomResponse.ok && playersResponse.ok) {
+        const room = await roomResponse.json();
+        const players = await playersResponse.json();
+        
         setDraftState({
           sessionId: room.roomCode,
           teams: room.teams,
-          playerPool: [], // Will be loaded by startPolling
+          playerPool: players, // Load player pool immediately
           currentPick: room.picks.length + 1,
           userTeamIndex: room.teams.findIndex((t: any) => t.isUser),
           status: room.status,
@@ -144,6 +152,7 @@ export default function MockDraftPage() {
         // Store session in localStorage for persistence
         localStorage.setItem('draftcaster_current_session', room.roomCode);
         console.log('💾 Restored and stored session in localStorage:', room.roomCode);
+        console.log('🎯 Loaded player pool with', players.length, 'players');
         
         // Clear resume parameter from URL
         window.history.replaceState({}, '', '/');
@@ -331,15 +340,30 @@ export default function MockDraftPage() {
     console.log('🔄 Starting polling for session:', sessionId);
     const pollInterval = setInterval(async () => {
       try {
-        const res = await fetch(`/api/draft/rooms/${sessionId}`);
-        if (!res.ok) return;
-        const roomData = await res.json();
+        // Fetch both room data and player pool
+        const [roomRes, playersRes] = await Promise.all([
+          fetch(`/api/draft/rooms/${sessionId}`),
+          fetch('/api/players')
+        ]);
+        
+        if (!roomRes.ok) return;
+        const roomData = await roomRes.json();
         
         console.log('📊 Poll - picks:', roomData.picks?.length || 0, 'currentPick:', roomData.currentPick);
         if (roomData.picks?.length > 0) {
           console.log('📊 Latest picks:', roomData.picks.slice(-3).map((p: any) => `${p.playerName} (${p.position})`));
         }
         
+        // Handle player pool loading if needed
+        let playersData = null;
+        if (playersRes?.ok) {
+          try {
+            playersData = await playersRes.json();
+          } catch (error) {
+            console.error('Failed to parse players:', error);
+          }
+        }
+
         setDraftState(prev => {
           if (!prev) return prev;
           
@@ -362,9 +386,17 @@ export default function MockDraftPage() {
           console.log('🔄 MockDraft updated teams:', updatedTeams.map(t => ({ id: t.id, picks: t.picks.length })));
           console.log('🔄 MockDraft state update - total picks:', updatedTeams.reduce((sum, t) => sum + t.picks.length, 0));
           
+          // Update player pool if empty and we have new data
+          let updatedPlayerPool = prev.playerPool;
+          if (playersData && prev.playerPool.length === 0) {
+            console.log('🎯 Loading player pool during polling:', playersData.length, 'players');
+            updatedPlayerPool = playersData;
+          }
+          
           return {
             ...prev,
             teams: updatedTeams,
+            playerPool: updatedPlayerPool,
             currentPick: roomData.currentPick ?? prev.currentPick,
             currentTeam: roomData.currentTeam ?? prev.currentTeam,
             status: roomData.status ?? prev.status,
