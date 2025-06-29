@@ -103,6 +103,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- June 29, 2025: Complete Draft Exit Functionality & Mobile Refresh Fixes
+  - ✅ Fixed mobile refresh 404 errors with proper SPA routing configuration
+  - ✅ Resolved player pool loading issues after page refresh (now loads 75+ available players)
+  - ✅ Updated header format to "DraftCaster Simulator Round X • Pick Y/240" as requested
+  - ✅ Implemented complete draft exit functionality with custom styled confirmation dialog
+  - ✅ Created DraftCaster-themed modal with "If You Exit, You Will Lose All Draft Data From This Draft." message
+  - ✅ Added proper post-deletion redirect to home page with app refresh
+  - ✅ Enhanced confirmation dialog with glass card styling, gradient text, and centered layout
+  - ✅ Implemented backend `/api/draft/exit` endpoint for permanent draft deletion
+  - → Draft exit now provides beautiful confirmation modal and seamless return to filter page
+
 - June 29, 2025: Enhanced Overview Tab with Team Stack Analysis & UI Polish
   - ✅ Fixed Best Stacks section to display actual team stack correlations instead of individual players
   - ✅ Implemented LAR Team Stack display showing RB + WR correlation with proper team identification
