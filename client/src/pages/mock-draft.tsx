@@ -2212,15 +2212,15 @@ export default function MockDraftPage() {
                           </div>
                           <div className="grid grid-cols-3 gap-6 text-center">
                             <div>
-                              <div className="text-xl font-bold text-blue-400">{summary.strategyAdherence || 78}%</div>
+                              <div className="text-xl font-bold text-blue-400">{Math.round(summary.strategyAdherence || 78)}%</div>
                               <div className="text-sm text-gray-400">Strategy</div>
                             </div>
                             <div>
-                              <div className="text-xl font-bold text-green-400">{summary.valueGrabbed || 85}%</div>
+                              <div className="text-xl font-bold text-green-400">{Math.round(summary.valueGrabbed || 85)}%</div>
                               <div className="text-sm text-gray-400">Value</div>
                             </div>
                             <div>
-                              <div className="text-xl font-bold text-purple-400">{summary.positionBalance || 82}%</div>
+                              <div className="text-xl font-bold text-purple-400">{Math.round(summary.positionBalance || 82)}%</div>
                               <div className="text-sm text-gray-400">Balance</div>
                             </div>
                           </div>

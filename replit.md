@@ -103,6 +103,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- June 29, 2025: Enhanced Overview Tab with Team Stack Analysis & UI Polish
+  - ✅ Fixed Best Stacks section to display actual team stack correlations instead of individual players
+  - ✅ Implemented LAR Team Stack display showing RB + WR correlation with proper team identification
+  - ✅ Enhanced Areas for Improvement logic with comprehensive strategic guidance based on roster construction
+  - ✅ Updated frontend display to handle new team stack format with player chips, strength badges, and round spreads
+  - ✅ Fixed percentage display formatting to show clean rounded values (77% instead of 76.49287263333333%)
+  - ✅ Added stack-building recommendations targeting QB correlation opportunities and position balance
+  - → Overview tab now provides meaningful team correlation analysis and strategic roster building guidance
+
 - June 28, 2025: Fixed Draft Summary Navigation & Enhanced Stack-Building Recommendations
   - ✅ Fixed draft summary to open as overlay modal instead of separate page, preserving ongoing draft sessions
   - ✅ Enhanced "Best Picks" to "Best Stacks" terminology focusing on team correlation analysis
