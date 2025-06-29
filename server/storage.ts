@@ -19,6 +19,7 @@ export interface IStorage {
   updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined>;
   getDraftRoomById(id: number): Promise<DraftRoom | undefined>;
   getAllDraftRooms(): Promise<DraftRoom[]>;
+  deleteDraftRoom(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -248,6 +249,16 @@ export class DatabaseStorage implements IStorage {
 
   async getAllDraftRooms(): Promise<DraftRoom[]> {
     return await db.select().from(draftRooms);
+  }
+
+  async deleteDraftRoom(id: number): Promise<boolean> {
+    try {
+      const result = await db.delete(draftRooms).where(eq(draftRooms.id, id));
+      return result.rowCount > 0;
+    } catch (error) {
+      console.error('Error deleting draft room:', error);
+      return false;
+    }
   }
 }
 

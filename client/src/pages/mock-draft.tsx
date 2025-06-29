@@ -435,6 +435,32 @@ export default function MockDraftPage() {
     }
   }
 
+  async function handleExitDraft() {
+    if (!draftState?.sessionId) return;
+    
+    const confirmed = confirm('Are you sure you want to exit? This will permanently delete your incomplete draft.');
+    if (!confirmed) return;
+    
+    try {
+      const response = await fetch('/api/draft/exit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionId: draftState.sessionId })
+      });
+      
+      if (response.ok) {
+        localStorage.removeItem('draftcaster_current_session');
+        setLocation('/');
+      } else {
+        const error = await response.json();
+        alert(`Failed to exit draft: ${error.error}`);
+      }
+    } catch (error) {
+      console.error('Exit draft failed:', error);
+      alert('Failed to exit draft. Please try again.');
+    }
+  }
+
   function navigateToReview() {
     if (draftState?.sessionId) {
       setLocation(`/draft-review/${draftState.sessionId}`);
@@ -2194,9 +2220,6 @@ export default function MockDraftPage() {
               </div>
             )}
 
-            <Button className="modern-button" size="sm" onClick={handleExport}>
-              Export CSV
-            </Button>
             <Button 
               className="modern-button secondary" 
               size="sm" 
@@ -2206,6 +2229,13 @@ export default function MockDraftPage() {
               }}
             >
               Draft Summary
+            </Button>
+            <Button
+              className="modern-button secondary" 
+              size="sm" 
+              onClick={handleExitDraft}
+            >
+              Exit Draft
             </Button>
           </div>
         </div>
