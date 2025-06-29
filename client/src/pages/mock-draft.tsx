@@ -445,6 +445,14 @@ export default function MockDraftPage() {
 
     // Find missed opportunities
     const missedOpportunities = findMissedOpportunities(enhancedUserPicks);
+    
+    console.log('🔍 Function Results Debug:', {
+      enhancedUserPicks: enhancedUserPicks.length,
+      topPicksResult: topPicks.length,
+      questionablePicksResult: questionablePicks.length,
+      missedOpportunitiesResult: missedOpportunities.length,
+      samplePick: enhancedUserPicks[0]
+    });
 
     // Analyze stacks
     const stackAnalysis = analyzeStacks(enhancedUserPicks);
@@ -582,10 +590,20 @@ export default function MockDraftPage() {
   }
 
   function findTopPicks(picks: any[]): any[] {
-    return picks
-      .filter(pick => pick.adp && pick.adp > pick.pick + 10)
+    // Find picks where player was drafted before their ADP (good value)
+    const goodPicks = picks
+      .filter(pick => pick.adp && pick.adp > pick.pick) // Player taken before ADP (any value)
       .sort((a, b) => (b.adp - b.pick) - (a.adp - a.pick))
       .slice(0, 3);
+    
+    // If no value picks found, show all picks anyway
+    if (goodPicks.length === 0) {
+      return picks
+        .sort((a, b) => a.pick - b.pick) // Show early picks
+        .slice(0, 3);
+    }
+    
+    return goodPicks;
   }
 
   function findQuestionablePicks(picks: any[]): any[] {
@@ -596,6 +614,21 @@ export default function MockDraftPage() {
   }
 
   function findMissedOpportunities(picks: any[]): any[] {
+    // For now, provide strategic guidance since early picks are generally solid
+    if (picks.length < 5) {
+      return [
+        {
+          round: picks.length + 1,
+          userPick: { playerName: "Next Pick", position: "TBD", team: "", round: picks.length + 1, pick: 0, adp: 0 },
+          betterOptions: [],
+          reasoning: "Consider balancing your roster - look for WR depth or TE value",
+          recommendedPlayer: "Position Balance",
+          stackReason: "Focus on complementary positions to build a well-rounded team",
+          strategyFocus: picks.length <= 3 ? "Foundation Building" : "Stack Enhancement"
+        }
+      ];
+    }
+    
     // Get all picks from all teams to compare against
     const allPicks: any[] = [];
     if (draftState?.teams) {
@@ -606,25 +639,21 @@ export default function MockDraftPage() {
       });
     }
 
-    if (allPicks.length === 0) {
-      return [];
-    }
-
     const missed: any[] = [];
     
     picks.forEach(userPick => {
-      // Find picks within 3 spots of user's pick
+      // Find picks within 5 spots of user's pick
       const pickRange = allPicks.filter((p: any) => 
-        Math.abs(p.pick - userPick.pick) <= 3 && 
+        Math.abs(p.pick - userPick.pick) <= 5 && 
         p.team !== userPick.team
       );
       
-      // Find better options that were available
+      // Find better options that were available (reduced threshold)
       const betterOptions = pickRange
         .filter((pick: any) => {
           const userValue = userPick.adp ? userPick.adp - userPick.pick : 0;
           const pickValue = pick.adp ? pick.adp - pick.pick : 0;
-          return pickValue > userValue + 5; // Significantly better value
+          return pickValue > userValue + 2; // Much lower threshold
         })
         .map((pick: any) => ({
           playerName: pick.playerName,
@@ -648,7 +677,10 @@ export default function MockDraftPage() {
             adp: userPick.adp
           },
           betterOptions,
-          reasoning: `Better value available within ${Math.abs(betterOptions[0].pick - userPick.pick)} picks`
+          reasoning: `Alternative option available within ${Math.abs(betterOptions[0].pick - userPick.pick)} picks`,
+          recommendedPlayer: betterOptions[0].playerName,
+          stackReason: `Consider ${betterOptions[0].position} value at this draft spot`,
+          strategyFocus: userPick.pick <= 36 ? "Foundation Building" : "Stack Enhancement"
         });
       }
     });
