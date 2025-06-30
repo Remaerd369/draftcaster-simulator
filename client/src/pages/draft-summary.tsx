@@ -67,6 +67,7 @@ export default function DraftSummaryPage() {
   const [summaryData, setSummaryData] = useState<SummaryData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (sessionId) {
@@ -91,29 +92,34 @@ export default function DraftSummaryPage() {
   }
 
   async function exportUserTeam() {
-    if (!summaryData?.userTeam) return;
+    if (!summaryData?.userTeam || isExporting) return;
+    
+    setIsExporting(true);
+    try {
+      const headers = ['Round', 'Pick', 'Player', 'Position', 'Team', 'ADP'];
+      const csvData = summaryData.userTeam.map(pick => [
+        pick.round,
+        pick.pick,
+        pick.playerName,
+        pick.position,
+        pick.team,
+        pick.adp || 'N/A'
+      ]);
 
-    const headers = ['Round', 'Pick', 'Player', 'Position', 'Team', 'ADP'];
-    const csvData = summaryData.userTeam.map(pick => [
-      pick.round,
-      pick.pick,
-      pick.playerName,
-      pick.position,
-      pick.team,
-      pick.adp || 'N/A'
-    ]);
+      const csvContent = [headers, ...csvData]
+        .map(row => row.join(','))
+        .join('\n');
 
-    const csvContent = [headers, ...csvData]
-      .map(row => row.join(','))
-      .join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `my-draft-team-${sessionId}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-draft-team-${sessionId}.csv`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } finally {
+      setIsExporting(false);
+    }
   }
 
   function getGradeColor(grade: string) {
@@ -186,12 +192,13 @@ export default function DraftSummaryPage() {
           </div>
           <Button 
             onClick={exportUserTeam}
+            disabled={isExporting}
             className="modern-button flex items-center gap-2 text-xs sm:text-sm"
             size="sm"
           >
             <Download className="h-4 w-4" />
-            <span className="hidden sm:inline">Export My Team</span>
-            <span className="sm:hidden">Export</span>
+            <span className="hidden sm:inline">{isExporting ? 'Exporting...' : 'Export My Team'}</span>
+            <span className="sm:hidden">{isExporting ? 'Exporting...' : 'Export'}</span>
           </Button>
         </div>
       </div>
