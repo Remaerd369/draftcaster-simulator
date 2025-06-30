@@ -452,34 +452,9 @@ export default function MockDraftPage() {
   }
 
   async function confirmExitDraft() {
-    if (!draftState?.sessionId) return;
-    
-    try {
-      console.log('🚪 Exiting draft and saving progress...', draftState.sessionId);
-      
-      const response = await fetch('/api/draft/exit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          roomCode: draftState.sessionId,
-          userId: 'user' 
-        })
-      });
-      
-      if (response.ok) {
-        const result = await response.json();
-        console.log('✅ Draft saved successfully:', result);
-        localStorage.removeItem('draftcaster_current_session');
-        // Force refresh to home page
-        window.location.href = '/';
-      } else {
-        const error = await response.json();
-        alert(`Failed to exit draft: ${error.message || 'Unknown error'}`);
-      }
-    } catch (error) {
-      console.error('Exit draft failed:', error);
-      alert('Failed to exit draft. Please try again.');
-    }
+    // Just clear localStorage and go home immediately
+    localStorage.removeItem('draftcaster_current_session');
+    window.location.href = '/';
     setShowExitConfirm(false);
   }
 
