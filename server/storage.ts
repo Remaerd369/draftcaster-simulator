@@ -165,16 +165,19 @@ export class DatabaseStorage implements IStorage {
       .values({
         sessionId: draft.sessionId,
         userId: draft.userId,
-        teamName: draft.teamName,
+        draftPosition: draft.draftPosition,
         status: draft.status || "active",
         picks: draft.picks || [],
         teams: draft.teams || [],
         strategies: draft.strategies || [],
         teamStacks: draft.teamStacks || [],
-        w17Matchups: draft.w17Matchups || [],
+        matchupStacks: draft.matchupStacks || [],
         currentPick: draft.currentPick || 1,
-        userTeamIndex: draft.userTeamIndex || 0,
-        grade: draft.grade
+        currentRound: draft.currentRound || 1,
+        currentTeam: draft.currentTeam || 1,
+        timeRemaining: draft.timeRemaining || 30,
+        grade: draft.grade,
+        completedAt: draft.completedAt
       })
       .returning();
     return newDraft;
