@@ -411,6 +411,11 @@ export default function MockDraftPage() {
           localStorage.removeItem('draftcaster_current_session');
           console.log('🏁 Draft completed - cleared localStorage session');
           clearInterval(pollInterval);
+          
+          // Auto-navigate to draft summary after a brief delay
+          setTimeout(() => {
+            setLocation(`/draft-summary/${roomData.roomCode}`);
+          }, 2000);
         }
       } catch (error) {
         console.error('MockDraft polling error:', error);
