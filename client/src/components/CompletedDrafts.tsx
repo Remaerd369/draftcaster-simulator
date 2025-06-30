@@ -2,7 +2,13 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, BarChart3 } from "lucide-react";
+import { Download, BarChart3, Info } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Link } from "wouter";
 
 interface CompletedDraft {
@@ -163,7 +169,28 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
     <Card className="glass-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          Completed Drafts
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <div className="flex items-center gap-2 cursor-help">
+                  Completed Drafts
+                  <Info className="h-4 w-4 text-gray-400" />
+                </div>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                <div className="space-y-2">
+                  <p className="font-semibold">Your Draft History</p>
+                  <p className="text-xs">View past draft performances:</p>
+                  <ul className="text-xs space-y-1">
+                    <li>• <strong>Grades:</strong> Overall draft performance (A+ to F)</li>
+                    <li>• <strong>View Summary:</strong> Complete analysis with stacks & insights</li>
+                    <li>• <strong>Export CSV:</strong> Download picks for external analysis</li>
+                    <li>• <strong>Learn & Improve:</strong> See missed opportunities</li>
+                  </ul>
+                </div>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
