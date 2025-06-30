@@ -127,14 +127,6 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 30, 2025: Navigation & Export Fixes + Stack Display Enhancement
-  - ✅ Fixed critical navigation loop - "Back to Draft" button now goes to home page instead of broken draft resume
-  - ✅ Fixed export spam issue with proper state management and disabled button during export
-  - ✅ Added infinite loop protection for completed draft auto-navigation with hasNavigatedToSummary flag
-  - ✅ Updated StackAnalysis component to display exact requested format with team abbreviations and position labels
-  - ✅ Enhanced export button with loading states ("Exporting..." text) and disabled state during operation
-  - → Navigation flows now work properly without loops, export functionality is protected from spam clicks
-
 - June 30, 2025: Database Scalability Optimization & Draft Completion Fixes
   - ✅ Fixed critical `draftPosition` database constraint error preventing draft completion
   - ✅ Implemented automatic cleanup system: max 10 completed + 5 active drafts per user
