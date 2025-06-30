@@ -97,6 +97,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const userDraftPosition = userTeam.id || room.draftPosition || 1;
           console.log(`📍 User draft position: ${userDraftPosition} (from team ID: ${userTeam.id}, room position: ${room.draftPosition})`);
           
+          // Calculate final grade
+          const allPlayers = await storage.getAllPlayers();
+          const gradeData = calculateDraftGrade(userPicks, allPlayers);
+          
           // Create permanent draft record
           await storage.createDraft({
             sessionId: roomCode,
@@ -105,6 +109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             teams: room.teams,
             picks: updatedPicks,
             status: 'completed',
+            grade: gradeData.overall,
             completedAt: new Date()
           });
           console.log('✅ Completed draft saved successfully');
