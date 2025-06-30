@@ -1607,15 +1607,15 @@ export default function MockDraftPage() {
           break;
           
         case '4wr-early':
-          const wrCount = allUserPicks.filter(p => p.position === 'WR').length;
-          if (player.position === 'WR' && wrCount < 4 && currentRound <= 6) {
+          const early4WrCount = allUserPicks.filter(p => p.position === 'WR').length;
+          if (player.position === 'WR' && early4WrCount < 4 && currentRound <= 6) {
             strategyGuidance.push({
               type: "StrategyFit",
               text: "✅ 4WR Early: Perfect pick",
               color: "green",
               priority: 1
             });
-          } else if (player.position === 'RB' && wrCount < 4 && currentRound <= 6) {
+          } else if (player.position === 'RB' && early4WrCount < 4 && currentRound <= 6) {
             strategyGuidance.push({
               type: "StrategyConflict",
               text: "⚠️ 4WR Early: Need more WRs",
