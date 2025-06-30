@@ -82,6 +82,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       status,
     });
 
+    // If draft is complete, save to drafts table for permanent record
+    if (status === 'completed') {
+      console.log('🎉 Draft completed! Saving permanent record...');
+      
+      // Find user team and their picks
+      const userTeam = room.teams.find(t => t.isUser);
+      if (userTeam) {
+        const userPicks = updatedPicks.filter((p: any) => p.team === userTeam.id);
+        console.log(`💾 Saving completed draft with ${userPicks.length} user picks`);
+        
+        try {
+          // Create permanent draft record
+          await storage.createDraft({
+            sessionId: roomCode,
+            draftPosition: userTeam.id,
+            userId: userId,
+            teams: room.teams,
+            picks: updatedPicks,
+            status: 'completed',
+            completedAt: new Date()
+          });
+          console.log('✅ Completed draft saved successfully');
+        } catch (error) {
+          console.error('❌ Failed to save completed draft:', error);
+        }
+      }
+    }
+
     const updatedRoom = await storage.getDraftRoomByCode(roomCode);
     broadcastToRoom(roomCode, { type: 'room_state', ...updatedRoom });
 
@@ -449,33 +477,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { userId } = req.query;
       
-      // Get all draft rooms with completed status and actual picks
-      const allRooms = await storage.getAllDraftRooms();
-      const completedRooms = allRooms.filter(room => {
-        if (room.status !== 'completed') return false;
-        
-        // Check if this is a properly completed draft (has user picks)
-        const userTeam = room.teams?.find(t => t.isUser);
-        const userPicks = userTeam?.picks || [];
-        if (userPicks.length < 10) return false; // Need significant picks to be considered complete
-        
-        // Total picks check - should have substantial picks across all teams
-        const totalPicksInDraft = room.picks?.length || 0;
-        if (totalPicksInDraft < 200) return false; // Allow some flexibility for testing
-        
-        // User ID filtering if provided (skip for now since we need to track by other means)
-        // if (userId && room.userId !== userId) return false;
-        
-        return true;
-      });
+      // Get completed drafts from the drafts table instead of draft rooms
+      const allDrafts = await storage.getDraftsByUserId(userId as string || "user");
+      const completedDrafts = allDrafts.filter(draft => draft.status === 'completed');
+      
+      console.log(`📊 Found ${completedDrafts.length} completed drafts in database`);
       
       // Convert to completed draft format with user picks and grades
-      const completedDrafts = await Promise.all(completedRooms.map(async room => {
-        const userTeam = room.teams?.find(t => t.isUser);
-        const userPicks = userTeam?.picks || [];
+      const draftResults = await Promise.all(completedDrafts.map(async draft => {
+        // Get user team from draft data
+        const userTeam = draft.teams?.find((t: any) => t.isUser);
+        const userPicks = draft.picks?.filter((p: any) => p.team === draft.draftPosition) || [];
         
-        // Only include drafts where user actually made picks (should have around 20 picks in a 12-team draft)
-        if (userPicks.length < 10) return null; // Filter out incomplete drafts
+        console.log(`Draft ${draft.sessionId}: ${userPicks.length} user picks found`);
+        
+        // Skip if no meaningful picks
+        if (userPicks.length < 10) {
+          console.log(`Skipping draft ${draft.sessionId} - insufficient picks (${userPicks.length})`);
+          return null;
+        }
         
         // Get player data for grade calculation
         const players = await storage.getAllPlayers();
@@ -484,13 +504,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const gradeData = calculateDraftGrade(userPicks, players);
         
         return {
-          id: room.id,
-          sessionId: room.roomCode,
+          id: draft.id,
+          sessionId: draft.sessionId,
           grade: getLetterGrade(gradeData.score),
-          completedAt: room.updatedAt || room.createdAt,
-          draftPosition: userTeam?.id || 1,
+          completedAt: draft.completedAt || draft.updatedAt,
+          draftPosition: draft.draftPosition,
           totalPicks: userPicks.length,
-          userPicks: userPicks.map(pick => {
+          userPicks: userPicks.map((pick: any) => {
             const player = players.find(p => p.id === pick.playerId);
             return {
               playerName: pick.playerName,
@@ -498,15 +518,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
               team: pick.playerTeam,
               round: pick.round,
               pick: pick.pick,
-              adp: player?.adp
+              adp: player?.adp || 0
             };
           })
         };
       }));
 
       // Filter out null results and sort by completion date (most recent first)
-      const validDrafts = completedDrafts.filter(Boolean);
-      validDrafts.sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+      const validDrafts = draftResults.filter(Boolean);
+      validDrafts.sort((a, b) => {
+        const aDate = a?.completedAt ? new Date(a.completedAt).getTime() : 0;
+        const bDate = b?.completedAt ? new Date(b.completedAt).getTime() : 0;
+        return bDate - aDate;
+      });
+      
+      console.log(`📊 Returning ${validDrafts.length} valid completed drafts`);
       
       res.json(validDrafts.slice(0, 5));
     } catch (error) {
