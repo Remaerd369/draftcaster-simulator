@@ -68,43 +68,53 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   function getStackTypeBadges(players: StackPlayer[], isWeek17Matchup: boolean = false) {
     const badges: string[] = [];
     
-    if (isWeek17Matchup) {
-      badges.push('🏆 Championship Week');
-      
-      const positions = players.reduce((acc, p) => {
-        acc[p.position] = (acc[p.position] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
+    const positions = players.reduce((acc, p) => {
+      acc[p.position] = (acc[p.position] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
 
-      if (positions.QB >= 1 && positions.RB >= 1) {
-        badges.push('🎯 QB + RB Matchup');
+    const hasQB = positions.QB >= 1;
+    const hasRB = positions.RB >= 1;
+    const hasWR = positions.WR >= 1;
+    const hasTE = positions.TE >= 1;
+    const totalPlayers = players.length;
+
+    if (isWeek17Matchup) {
+      badges.push('🏆 Week 17 Matchup');
+      
+      // Game environment badges for Week 17
+      if (totalPlayers >= 4) {
+        badges.push('🔥 Maximum Correlation');
+      } else if (totalPlayers >= 3) {
+        badges.push('💥 Game Stack');
       }
-      if (positions.WR >= 2) {
-        badges.push('🌊 Multi-WR Exposure');
-      }
-      if (positions.QB >= 1 && positions.WR >= 1) {
-        badges.push('🏹 Passing Game Stack');
+      
+      // Add bring-back detection for Week 17
+      if (hasQB && (hasRB || hasWR || hasTE)) {
+        badges.push('🔄 Bring-Back');
       }
     } else {
-      const positions = players.reduce((acc, p) => {
-        acc[p.position] = (acc[p.position] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-
-      if (positions.QB >= 1 && positions.WR >= 2 && (positions.RB >= 1 || positions.TE >= 1)) {
-        badges.push('🧨 Team Onslaught');
-      } else if (positions.QB >= 1 && positions.RB >= 1 && positions.WR >= 1) {
+      // Use authentic stack badge taxonomy from our 24-badge master list
+      if (totalPlayers >= 4) {
+        badges.push('🧨 Onslaught');
+      } else if (hasQB && hasRB && hasWR) {
         badges.push('👑 Team Core');
-      } else if (positions.QB >= 1 && positions.WR >= 2) {
-        badges.push('🎯 QB + Multi-WR');
-      } else if (positions.RB >= 2) {
-        badges.push('🚚 Backfield Stack');
+      } else if (hasQB && positions.WR >= 2) {
+        badges.push('👬 Double Stack');
       } else if (positions.WR >= 3) {
         badges.push('🌊 WR Avalanche');
-      } else if (positions.QB >= 1 && positions.TE >= 1) {
-        badges.push('🪝 QB + TE');
-      } else if (positions.RB >= 1 && positions.WR >= 1) {
-        badges.push('⚡ RB + WR');
+      } else if (hasQB && (hasWR || hasRB || hasTE)) {
+        badges.push('🎯 QB Stack');
+      } else if (hasRB && hasTE) {
+        badges.push('🎯 Power Stack');
+      } else if (positions.RB >= 2) {
+        badges.push('🔗 Handcuff');
+      } else if (positions.WR >= 2) {
+        badges.push('🤝 WR Duo');
+      } else if (hasQB && (hasWR || hasRB || hasTE)) {
+        badges.push('🤝 Skinny Stack');
+      } else if (totalPlayers >= 2) {
+        badges.push('🤝 Team Stack');
       }
     }
     
