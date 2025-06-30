@@ -193,21 +193,7 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
   console.log('📊 MockDraft showSetup:', showSetup);
 
-  // Restore scroll position when available players load
-  useEffect(() => {
-    if (draftState && !showSetup && filteredPlayers.length > 0) {
-      const savedScrollPosition = localStorage.getItem('draftcaster_scroll_position');
-      if (savedScrollPosition) {
-        setTimeout(() => {
-          const scrollContainer = document.getElementById('available-players-scroll');
-          if (scrollContainer) {
-            scrollContainer.scrollTop = parseInt(savedScrollPosition);
-            console.log('📜 Restored scroll position:', savedScrollPosition);
-          }
-        }, 100);
-      }
-    }
-  }, [draftState, showSetup, filteredPlayers.length]);
+
 
   // Snake draft logic - using the correct formula
   const NUM_TEAMS = 12;
@@ -268,6 +254,8 @@ export default function MockDraftPage() {
       })
       .slice(0, 75); // Show 75 players at a time for better scrolling
   }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
+
+
 
   console.log('🎯 User turn check:', {
     totalPicks,
