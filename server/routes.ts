@@ -900,8 +900,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id) || [];
       const players = await storage.getAllPlayers();
       
+      // Check if there's a stored grade in completed drafts
+      let storedGrade = null;
+      try {
+        const completedDrafts = await storage.getDraftsByUserId('user');
+        const completedDraft = completedDrafts.find(d => d.sessionId === sessionId);
+        if (completedDraft && completedDraft.grade) {
+          storedGrade = completedDraft.grade;
+          console.log(`📊 Using stored grade: ${storedGrade} for session ${sessionId}`);
+        }
+      } catch (e) {
+        console.log('No stored grade found, will calculate');
+      }
+      
       // Generate comprehensive summary data
-      const summaryData = generateComprehensiveDraftSummary(userPicks, allPicks, room.teams, players);
+      const summaryData = generateComprehensiveDraftSummary(userPicks, allPicks, room.teams, players, storedGrade);
       
       res.json(summaryData);
     } catch (error) {
@@ -911,11 +924,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Helper function to generate comprehensive draft summary
-  function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[]) {
+  function generateComprehensiveDraftSummary(userPicks: any[], allPicks: any[], teams: any[], players: any[], storedGrade?: string | null) {
     const playerMap = new Map(players.map(p => [p.name, p]));
     
     // Calculate grades using enhanced analysis
     const gradeData = calculateDraftGrade(userPicks, players);
+    
+    // Use stored grade if available, otherwise use calculated grade
+    const finalGrade = storedGrade || gradeData.overall;
+    console.log(`📊 Final grade: ${finalGrade} (stored: ${storedGrade}, calculated: ${gradeData.overall})`);
     
     // Find best picks (steals) using enhanced analysis
     const bestPicks = findBestPicks(userPicks, playerMap);
@@ -941,7 +958,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pick: pick.pick,
         adp: playerMap.get(pick.playerName)?.adp || 0
       })),
-      overallGrade: gradeData.overall,
+      overallGrade: finalGrade,
       gradeScore: gradeData.score,
       strategyAdherence: gradeData.breakdown.strategyAdherence,
       valueGrabbed: gradeData.breakdown.valueGrabbed,
