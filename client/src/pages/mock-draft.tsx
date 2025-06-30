@@ -1158,14 +1158,39 @@ export default function MockDraftPage() {
 
   function getStrategyName(id: string): string {
     const names: any = {
+      // Core Position Strategies (8 strategies)
       'zero-rb': '🚫 Zero RB',
-      'hero-rb': '🦸 Hero RB',
-      'double-hero-rb': '👯 Double Hero RB',
+      'anchor-rb': '🦸 Anchor RB',
       'robust-rb': '💪 Robust RB',
       'wr-avalanche': '🌊 WR Avalanche',
       '4wr-early': '⚡ 4WR Early',
       'late-qb': '⏰ Late QB',
-      'hyperfragile': '🔺 Hyperfragile'
+      'hyperfragile': '🔺 Hyperfragile',
+      'diversified': '🌐 Diversified',
+      
+      // Advanced Strategies (8 strategies)
+      'contrarian': '👽 Contrarian',
+      'bring-back': '🔄 Bring-Back',
+      'game-stack': '🎯 Game Stack',
+      'maximum-correlation': '🔥 Max Correlation',
+      'championship-week': '🏆 Championship Week',
+      'handcuff-heavy': '🔗 Handcuff Heavy',
+      'ceiling-chaser': '🚀 Ceiling Chaser',
+      'floor-prioritizer': '🛡️ Floor Prioritizer',
+      
+      // Team Stack Strategies (8 strategies)
+      'mini-stack': '🤏 Mini Stack',
+      'team-stack': '🤝 Team Stack',
+      'super-stack': '💥 Super Stack',
+      'onslaught': '👑 Onslaught',
+      'run-back': '🏃 Run-Back',
+      'skinny-stack': '🥢 Skinny Stack',
+      'double-stack': '2️⃣ Double Stack',
+      'leverage-play': '⚖️ Leverage Play',
+      
+      // Legacy support for old strategy names
+      'hero-rb': '🦸 Hero RB',
+      'double-hero-rb': '👯 Double Hero RB'
     };
     return names[id] || id;
   }
@@ -1637,6 +1662,251 @@ export default function MockDraftPage() {
             });
           }
           break;
+
+        // NEW STRATEGIES - Core Position Strategies
+        case 'anchor-rb':
+          const anchorRbCount = allUserPicks.filter(p => p.position === 'RB').length;
+          if (player.position === 'RB' && anchorRbCount === 0 && currentRound <= 3) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Anchor RB: Elite foundation",
+              color: "green",
+              priority: 1
+            });
+          } else if (player.position === 'RB' && anchorRbCount >= 1 && currentRound <= 6) {
+            strategyGuidance.push({
+              type: "StrategyConflict", 
+              text: "⚠️ Anchor RB: Focus WRs now",
+              color: "orange",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'diversified':
+          const teamCounts = allUserPicks.reduce((acc: any, pick) => {
+            const team = (pick.playerTeam || pick.team || "").toString().toUpperCase();
+            acc[team] = (acc[team] || 0) + 1;
+            return acc;
+          }, {});
+          if (teamCounts[playerTeam] >= 1) {
+            strategyGuidance.push({
+              type: "StrategyConflict",
+              text: "⚠️ Diversified: Already have this team",
+              color: "orange",
+              priority: 1
+            });
+          } else {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Diversified: New team exposure",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        // Advanced Strategies
+        case 'contrarian':
+          const lowDraftTeams = ['NYJ', 'NE', 'CAR', 'CHI', 'ARI', 'LV', 'JAX', 'TEN'];
+          if (lowDraftTeams.includes(playerTeam)) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Contrarian: Under-drafted team",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'bring-back':
+          const foundationPick = allUserPicks[0]; // First pick as foundation
+          if (foundationPick) {
+            const foundationTeam = (foundationPick.playerTeam || foundationPick.team || "").toString().toUpperCase();
+            const opposingTeam = getOpposingTeamW17(foundationTeam);
+            if (opposingTeam && playerTeam === opposingTeam) {
+              strategyGuidance.push({
+                type: "StrategyFit",
+                text: `✅ Bring-Back: vs ${foundationTeam}`,
+                color: "green",
+                priority: 1
+              });
+            }
+          }
+          break;
+
+        case 'game-stack':
+          const opposingTeam = getOpposingTeamW17(playerTeam);
+          if (opposingTeam) {
+            const opposingPlayers = allUserPicks.filter(pick => {
+              const team = (pick.playerTeam || pick.team || "").toString().toUpperCase();
+              return team === opposingTeam;
+            });
+            if (opposingPlayers.length >= 1) {
+              strategyGuidance.push({
+                type: "StrategyFit",
+                text: `✅ Game Stack: vs ${opposingTeam}`,
+                color: "green",
+                priority: 1
+              });
+            }
+          }
+          break;
+
+        case 'maximum-correlation':
+          const passCatchers = allUserPicks.filter(p => ['WR', 'TE'].includes(p.position));
+          if (['WR', 'TE'].includes(player.position) && passCatchers.length >= 4) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Max Correlation: Heavy pass game",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'championship-week':
+          if (getOpposingTeamW17(playerTeam)) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Championship Week: Week 17 matchup",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'handcuff-heavy':
+          if (player.position === 'RB') {
+            const rbPairs = allUserPicks.filter(p => p.position === 'RB' && 
+              (p.playerTeam || p.team || "").toString().toUpperCase() === playerTeam);
+            if (rbPairs.length >= 1) {
+              strategyGuidance.push({
+                type: "StrategyFit",
+                text: "✅ Handcuff: RB security pair",
+                color: "green",
+                priority: 1
+              });
+            }
+          }
+          break;
+
+        case 'ceiling-chaser':
+          if (player.adp && player.adp > 80) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Ceiling: Upside target",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'floor-prioritizer':
+          if (player.adp && player.adp <= 60) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Floor: Safe veteran pick",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        // Team Stack Strategies
+        case 'mini-stack':
+          if (teammates.length >= 1 && ['QB', 'WR', 'RB'].includes(player.position)) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Mini Stack: Team correlation",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'team-stack':
+          if (teammates.length >= 2) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Team Stack: 3+ team build",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'super-stack':
+          if (teammates.length >= 3) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Super Stack: Elite correlation",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'onslaught':
+          if (teammates.length >= 4) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Onslaught: Maximum exposure",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'run-back':
+          const hasQBStack = teammates.some(p => p.position === 'QB');
+          if (player.position === 'RB' && hasQBStack) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Run-Back: vs QB stack",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'skinny-stack':
+          const hasQB = teammates.some(p => p.position === 'QB');
+          const skillCount = teammates.filter(p => ['WR', 'RB', 'TE'].includes(p.position)).length;
+          if (hasQB && skillCount === 0 && ['WR', 'RB', 'TE'].includes(player.position)) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Skinny Stack: QB + 1",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'double-stack':
+          const qbTeammate = teammates.find(p => p.position === 'QB');
+          const doubleStackWrCount = teammates.filter(p => p.position === 'WR').length;
+          if (qbTeammate && doubleStackWrCount === 1 && player.position === 'WR') {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Double Stack: QB + 2 WR",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
+
+        case 'leverage-play':
+          const popularTeams = ['BUF', 'KC', 'SF', 'DAL', 'MIA', 'CIN'];
+          if (!popularTeams.includes(playerTeam)) {
+            strategyGuidance.push({
+              type: "StrategyFit",
+              text: "✅ Leverage: Contrarian team",
+              color: "green",
+              priority: 1
+            });
+          }
+          break;
       }
     });
 
@@ -1807,14 +2077,35 @@ export default function MockDraftPage() {
                   </p>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {[
+                      // Core Position Strategies (8 strategies)
                       { id: 'zero-rb', name: '🚫 Zero RB', desc: 'No RBs in first 5 rounds - prioritizing WR depth' },
-                      { id: 'hero-rb', name: '🦸 Hero RB', desc: '1 elite RB + WR heavy - balanced upside approach' },
-                      { id: 'double-hero-rb', name: '👯 Double Hero RB', desc: '2 RBs early then WR focus - stability strategy' },
+                      { id: 'anchor-rb', name: '🦸 Anchor RB', desc: '1 elite RB rounds 1-3, then WR heavy' },
                       { id: 'robust-rb', name: '💪 Robust RB', desc: '3+ RBs early - position strength approach' },
                       { id: 'wr-avalanche', name: '🌊 WR Avalanche', desc: '5+ WRs by round 7 - ceiling maximizing' },
                       { id: '4wr-early', name: '⚡ 4WR Early', desc: '4 WRs in first 6 rounds - receiver priority' },
                       { id: 'late-qb', name: '⏰ Late QB', desc: 'QB after round 8 - streaming approach' },
-                      { id: 'hyperfragile', name: '🔺 Hyperfragile', desc: 'Few RBs + many WRs - high risk/reward' }
+                      { id: 'hyperfragile', name: '🔺 Hyperfragile', desc: '2-3 RBs total, rest WR/TE - high variance' },
+                      { id: 'diversified', name: '🌐 Diversified', desc: 'Max 1 player per NFL team - spread risk' },
+                      
+                      // Advanced Strategies (8 strategies)  
+                      { id: 'contrarian', name: '👽 Contrarian', desc: '3+ players from under-drafted teams' },
+                      { id: 'bring-back', name: '🔄 Bring-Back', desc: 'Stack opposing team vs your foundation pick' },
+                      { id: 'game-stack', name: '🎯 Game Stack', desc: '2+ players from same NFL matchup' },
+                      { id: 'maximum-correlation', name: '🔥 Max Correlation', desc: '5+ pass catchers from 2 teams max' },
+                      { id: 'championship-week', name: '🏆 Championship Week', desc: 'Target Week 17 playoff matchups' },
+                      { id: 'handcuff-heavy', name: '🔗 Handcuff Heavy', desc: '3+ RB handcuff pairs for security' },
+                      { id: 'ceiling-chaser', name: '🚀 Ceiling Chaser', desc: 'Young breakout candidates over safe vets' },
+                      { id: 'floor-prioritizer', name: '🛡️ Floor Prioritizer', desc: 'Target consistent weekly performers' },
+                      
+                      // Team Stack Strategies (8 strategies)
+                      { id: 'mini-stack', name: '🤏 Mini Stack', desc: '2 players same team - QB+WR or RB+WR' },
+                      { id: 'team-stack', name: '🤝 Team Stack', desc: '3 players same team for correlation' },
+                      { id: 'super-stack', name: '💥 Super Stack', desc: '4+ players same team - elite correlation' },
+                      { id: 'onslaught', name: '👑 Onslaught', desc: '5+ players same team - maximum exposure' },
+                      { id: 'run-back', name: '🏃 Run-Back', desc: 'Pair opposing RB with WR/TE stack' },
+                      { id: 'skinny-stack', name: '🥢 Skinny Stack', desc: 'QB + single pass catcher only' },
+                      { id: 'double-stack', name: '2️⃣ Double Stack', desc: 'QB + 2 pass catchers same team' },
+                      { id: 'leverage-play', name: '⚖️ Leverage Play', desc: 'Fade popular teams, target contrarian builds' }
                     ].map((strategy) => (
                       <div
                         key={strategy.id}
