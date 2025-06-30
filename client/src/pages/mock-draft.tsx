@@ -193,6 +193,22 @@ export default function MockDraftPage() {
   console.log('📊 MockDraft teams picks:', draftState?.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
   console.log('📊 MockDraft showSetup:', showSetup);
 
+  // Restore scroll position when available players load
+  useEffect(() => {
+    if (draftState && !showSetup && filteredPlayers.length > 0) {
+      const savedScrollPosition = localStorage.getItem('draftcaster_scroll_position');
+      if (savedScrollPosition) {
+        setTimeout(() => {
+          const scrollContainer = document.getElementById('available-players-scroll');
+          if (scrollContainer) {
+            scrollContainer.scrollTop = parseInt(savedScrollPosition);
+            console.log('📜 Restored scroll position:', savedScrollPosition);
+          }
+        }, 100);
+      }
+    }
+  }, [draftState, showSetup, filteredPlayers.length]);
+
   // Snake draft logic - using the correct formula
   const NUM_TEAMS = 12;
   
@@ -1252,33 +1268,33 @@ export default function MockDraftPage() {
     if (!draftState?.sessionId) return;
     
     try {
-      const response = await fetch("/api/draft/save-exit", {
+      const response = await fetch("/api/draft/exit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          sessionId: draftState.sessionId,
+          roomCode: draftState.sessionId,
+          userId: "user-session-123",
         }),
       });
 
       if (response.ok) {
         const result = await response.json();
-        alert(`Draft saved successfully! You can resume from pick ${(draftState.allPicks?.length || 0) + 1}.`);
+        console.log('✅ Draft exit successful:', result);
         
         // Clear localStorage session since user manually exited
         localStorage.removeItem('draftcaster_current_session');
         console.log('🗑️ Cleared localStorage session on manual exit');
         
-        // Return to setup page
-        setDraftState(null);
-        setShowSetup(true);
+        // Navigate to home page
+        window.location.href = '/';
       } else {
-        console.error("Failed to save draft");
+        console.error("Failed to exit draft:", response.status);
         alert("Failed to save draft. Please try again.");
       }
     } catch (error) {
-      console.error("Save draft error:", error);
+      console.error("Exit draft error:", error);
       alert("Failed to save draft. Please try again.");
     }
   }
@@ -2879,7 +2895,14 @@ export default function MockDraftPage() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="max-h-[400px] lg:max-h-[600px] overflow-y-auto">
+            <CardContent 
+              className="max-h-[400px] lg:max-h-[600px] overflow-y-auto"
+              id="available-players-scroll"
+              onScroll={(e) => {
+                const target = e.target as HTMLElement;
+                localStorage.setItem('draftcaster_scroll_position', target.scrollTop.toString());
+              }}
+            >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
                 {filteredPlayers.slice(0, 30).map((player) => {
                   const highlights = getPlayerHighlights(player);
