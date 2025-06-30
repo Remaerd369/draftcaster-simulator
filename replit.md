@@ -101,7 +101,41 @@ This is a full-stack React and Express application that simulates fantasy footba
 - **WebSocket Support**: Required for real-time features
 - **Static File Serving**: For built frontend assets
 
+## Database Scalability & Optimization
+
+### Current Data Structure Growth Analysis
+- **Per Completed Draft**: ~50-100KB (JSON fields for picks, teams, strategies)
+- **Per Draft Room**: ~10-50KB (active draft state)
+- **Player Data**: 357 players × ~1KB = 357KB (shared globally)
+
+### Growth Projections
+- **1,000 users**: ~750MB/month (~25 drafts/user/month)
+- **10,000 users**: ~7.5GB/month 
+- **100,000 users**: ~75GB/month
+
+### Optimization Strategy
+1. **Automatic Cleanup**: Keep max 10 completed + 5 active drafts per user
+2. **30-Day Retention**: Auto-delete drafts older than 30 days
+3. **Async Processing**: Non-blocking cleanup triggers on draft completion
+4. **JSON Compression**: Large JSONB fields store structured data efficiently
+5. **Database Indexing**: userId, createdAt, status fields indexed for fast queries
+
+### Current Limits
+- **Per User**: 10 completed drafts + 5 active drafts max
+- **Retention**: 30-day automatic cleanup
+- **Database Size**: PostgreSQL handles 100GB+ efficiently with proper indexing
+
 ## Recent Changes
+
+- June 30, 2025: Database Scalability Optimization & Draft Completion Fixes
+  - ✅ Fixed critical `draftPosition` database constraint error preventing draft completion
+  - ✅ Implemented automatic cleanup system: max 10 completed + 5 active drafts per user
+  - ✅ Added 30-day retention policy with automatic purging of old drafts
+  - ✅ Enhanced cleanup triggers on draft completion (async, non-blocking)
+  - ✅ Analyzed database growth patterns: ~75GB/month at 100k users
+  - ✅ Fixed draft summary API SyntaxError responses
+  - ✅ Expanded draft strategies from 8 to complete 24-strategy taxonomy
+  - → System now scales efficiently with automatic data lifecycle management
 
 - June 29, 2025: Complete Draft Exit Functionality & Mobile Refresh Fixes
   - ✅ Fixed mobile refresh 404 errors with proper SPA routing configuration

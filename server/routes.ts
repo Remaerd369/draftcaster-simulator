@@ -104,6 +104,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
             completedAt: new Date()
           });
           console.log('✅ Completed draft saved successfully');
+          
+          // Trigger cleanup of old drafts for this user (async, non-blocking)
+          cleanupOldDrafts(userId).catch(err => 
+            console.error('Cleanup failed:', err)
+          );
         } catch (error) {
           console.error('❌ Failed to save completed draft:', error);
         }
@@ -1247,7 +1252,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return areas.slice(0, 4);
   }
   
-  // Clean up old drafts for a user, keeping only the most recent 25
+  // Clean up old drafts for a user, keeping only the most recent 10 completed + 5 active
   async function cleanupOldDrafts(userId: string) {
     try {
       const allRooms = await storage.getAllDraftRooms();
@@ -1255,14 +1260,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .filter(room => room.userId === userId)
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       
-      // Keep only the most recent 25 drafts
-      if (userRooms.length > 25) {
-        const roomsToDelete = userRooms.slice(25);
+      const completedRooms = userRooms.filter(room => room.status === 'completed');
+      const activeRooms = userRooms.filter(room => room.status !== 'completed');
+      
+      // Keep only the most recent 10 completed drafts
+      if (completedRooms.length > 10) {
+        const roomsToDelete = completedRooms.slice(10);
         for (const room of roomsToDelete) {
-          // Note: We would need to implement a delete method in storage
-          // For now, we could mark them as deleted or implement cleanup later
-          console.log(`Would delete old draft: ${room.roomCode}`);
+          await storage.deleteDraftRoom(room.id);
+          console.log(`🗑️ Cleaned up old completed draft: ${room.roomCode}`);
         }
+      }
+      
+      // Keep only the most recent 5 active/paused drafts
+      if (activeRooms.length > 5) {
+        const roomsToDelete = activeRooms.slice(5);
+        for (const room of roomsToDelete) {
+          await storage.deleteDraftRoom(room.id);
+          console.log(`🗑️ Cleaned up old active draft: ${room.roomCode}`);
+        }
+      }
+      
+      // Clean up drafts older than 30 days
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const oldRooms = userRooms.filter(room => new Date(room.createdAt) < thirtyDaysAgo);
+      for (const room of oldRooms) {
+        await storage.deleteDraftRoom(room.id);
+        console.log(`🗑️ Cleaned up 30+ day old draft: ${room.roomCode}`);
       }
     } catch (error) {
       console.error('Error cleaning up old drafts:', error);
