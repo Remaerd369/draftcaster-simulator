@@ -226,13 +226,13 @@ export default function MockDraftPage() {
   const filteredPlayers = useMemo(() => {
     if (!draftState?.playerPool) return [];
     
-    // Get all drafted player IDs from all teams
+    // Get all drafted player IDs from allPicks array (this is the server source of truth)
     const draftedPlayerIds = new Set();
-    draftState.teams.forEach((team: any) => {
-      team.picks?.forEach((pick: any) => {
-        if (pick.playerId) draftedPlayerIds.add(pick.playerId);
-      });
+    draftState.allPicks?.forEach((pick: any) => {
+      if (pick.playerId) draftedPlayerIds.add(pick.playerId);
     });
+    
+    console.log('🎯 Filtering players - drafted count:', draftedPlayerIds.size, 'total players:', draftState.playerPool.length);
     
     return draftState.playerPool
       .filter(player => !draftedPlayerIds.has(player.id)) // Remove drafted players
@@ -253,7 +253,7 @@ export default function MockDraftPage() {
         return a.adp - b.adp;
       })
       .slice(0, 75); // Show 75 players at a time for better scrolling
-  }, [draftState?.playerPool, draftState?.teams, searchTerm, selectedPosition]);
+  }, [draftState?.playerPool, draftState?.allPicks, searchTerm, selectedPosition]);
 
 
 
