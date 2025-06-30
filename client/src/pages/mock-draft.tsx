@@ -95,6 +95,7 @@ export default function MockDraftPage() {
   const [summaryData, setSummaryData] = useState<any>(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [hasNavigatedToSummary, setHasNavigatedToSummary] = useState(false);
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
@@ -406,11 +407,12 @@ export default function MockDraftPage() {
           };
         });
         
-        if (roomData.status === "completed") {
+        if (roomData.status === "completed" && !hasNavigatedToSummary) {
           // Clear localStorage session when draft completes
           localStorage.removeItem('draftcaster_current_session');
           console.log('🏁 Draft completed - cleared localStorage session');
           clearInterval(pollInterval);
+          setHasNavigatedToSummary(true);
           
           // Auto-navigate to draft summary after a brief delay
           setTimeout(() => {

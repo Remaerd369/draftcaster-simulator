@@ -170,11 +170,11 @@ export default function DraftSummaryPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setLocation(`/?resume=${sessionId}`)}
+              onClick={() => setLocation('/')}
               className="flex items-center gap-2 text-xs sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Back to Draft</span>
+              <span className="hidden sm:inline">Back to Home</span>
               <span className="sm:hidden">Back</span>
             </Button>
             <div>

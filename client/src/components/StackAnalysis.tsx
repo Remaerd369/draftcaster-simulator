@@ -253,6 +253,34 @@ export default function StackAnalysis({ stacks }: StackAnalysisProps) {
   }
 
   function renderStackCard(stack: StackAnalysis, index: number, isMatchup = false) {
+    const isWeek17Matchup = stack.type === 'Week 17 Matchup';
+    
+    return (
+      <div key={index} className="mb-4">
+        <div className="text-sm font-medium text-gray-700 mb-1">
+          {isWeek17Matchup ? "Week 17 Matchup" : "Team Stack"}
+        </div>
+        <div className="text-lg font-bold text-gray-900 mb-1">
+          {stack.nflTeam} • {stack.players.length} players
+        </div>
+        <div className="text-sm font-medium text-gray-900 mb-2">
+          Elite
+        </div>
+        <p className="text-sm text-gray-600 mb-3 leading-relaxed">
+          {stack.description}
+        </p>
+        <div className="space-y-1">
+          {stack.players.map((player, idx) => (
+            <div key={idx} className="text-sm text-gray-700">
+              ({player.position})
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function renderStackCardOld(stack: StackAnalysis, index: number, isMatchup = false) {
     const stackTypeBadges = getStackTypeBadges(stack.players, isMatchup);
 
     // For Week 17 matchups, separate players by team
