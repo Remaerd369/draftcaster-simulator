@@ -487,13 +487,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Get player data for grade calculation
         const players = await storage.getAllPlayers();
         
-        // Calculate final grade based on picks
-        const gradeData = calculateDraftGrade(userPicks, players);
+        // Use stored grade if available, otherwise calculate
+        const storedGrade = draft.grade;
+        const finalGrade = storedGrade || getLetterGrade(calculateDraftGrade(userPicks, players).score);
         
         return {
           id: draft.id,
           sessionId: draft.sessionId,
-          grade: getLetterGrade(gradeData.score),
+          grade: finalGrade,
           completedAt: draft.completedAt || draft.updatedAt,
           draftPosition: draft.draftPosition,
           totalPicks: userPicks.length,
