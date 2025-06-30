@@ -2612,16 +2612,26 @@ export default function MockDraftPage() {
               </div>
             )}
 
-            <Button 
-              className="modern-button secondary" 
-              size="sm" 
-              onClick={async () => {
-                setShowSummary(true);
-                await fetchSummaryData();
-              }}
-            >
-              Draft Summary
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button 
+                    className="modern-button secondary" 
+                    size="sm" 
+                    onClick={async () => {
+                      setShowSummary(true);
+                      await fetchSummaryData();
+                    }}
+                  >
+                    Draft Summary
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  View your current draft performance including overall grade, best picks, team stacks, and strategic recommendations based on your selections so far.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+
             <Button
               className="modern-button secondary" 
               size="sm" 
@@ -2720,20 +2730,54 @@ export default function MockDraftPage() {
                               </div>
                             </div>
                           </div>
-                          <div className="grid grid-cols-3 gap-6 text-center">
-                            <div>
-                              <div className="text-xl font-bold text-blue-400">{Math.round(summary.strategyAdherence || 78)}%</div>
-                              <div className="text-sm text-gray-400">Strategy</div>
+                          <TooltipProvider>
+                            <div className="grid grid-cols-3 gap-6 text-center">
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="cursor-help">
+                                    <div className="flex items-center justify-center gap-1">
+                                      <div className="text-xl font-bold text-blue-400">{Math.round(summary.strategyAdherence || 78)}%</div>
+                                      <Info className="h-4 w-4 text-gray-400" />
+                                    </div>
+                                    <div className="text-sm text-gray-400">Strategy</div>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  How well your picks align with your selected draft strategies. Based on positional priorities, round targeting, and strategic consistency. Maximum: 25 points.
+                                </TooltipContent>
+                              </Tooltip>
+
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="cursor-help">
+                                    <div className="flex items-center justify-center gap-1">
+                                      <div className="text-xl font-bold text-green-400">{Math.round(summary.valueGrabbed || 85)}%</div>
+                                      <Info className="h-4 w-4 text-gray-400" />
+                                    </div>
+                                    <div className="text-sm text-gray-400">Value</div>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  How much draft value you captured by selecting players ahead of their Average Draft Position (ADP). Measures your ability to find steals and avoid reaches. Maximum: 25 points.
+                                </TooltipContent>
+                              </Tooltip>
+
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="cursor-help">
+                                    <div className="flex items-center justify-center gap-1">
+                                      <div className="text-xl font-bold text-purple-400">{Math.round(summary.positionBalance || 82)}%</div>
+                                      <Info className="h-4 w-4 text-gray-400" />
+                                    </div>
+                                    <div className="text-sm text-gray-400">Balance</div>
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  How well-balanced your roster construction is across all positions. Evaluates depth, starter quality, and positional distribution for optimal lineup flexibility. Maximum: 25 points.
+                                </TooltipContent>
+                              </Tooltip>
                             </div>
-                            <div>
-                              <div className="text-xl font-bold text-green-400">{Math.round(summary.valueGrabbed || 85)}%</div>
-                              <div className="text-sm text-gray-400">Value</div>
-                            </div>
-                            <div>
-                              <div className="text-xl font-bold text-purple-400">{Math.round(summary.positionBalance || 82)}%</div>
-                              <div className="text-sm text-gray-400">Balance</div>
-                            </div>
-                          </div>
+                          </TooltipProvider>
                         </div>
                       </div>
 

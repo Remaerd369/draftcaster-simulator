@@ -250,18 +250,34 @@
   }
 
   /* Tooltip styling - solid background for readability */
-  [data-radix-tooltip-content] {
-    background-color: hsl(214 32% 8%) !important;
-    border: 1px solid hsl(214 32% 20%) !important;
-    color: hsl(0 0% 98%) !important;
+  [data-radix-tooltip-content],
+  .radix-tooltip-content,
+  [role="tooltip"] {
+    background: #1a1f2e !important;
+    background-color: #1a1f2e !important;
+    border: 1px solid #374151 !important;
+    color: #f9fafb !important;
     backdrop-filter: none !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8) !important;
-    z-index: 9999 !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9) !important;
+    z-index: 99999 !important;
+    opacity: 1 !important;
+    padding: 12px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    max-width: 300px !important;
   }
   
   /* Ensure tooltip arrow matches */
-  [data-radix-tooltip-arrow] {
-    fill: hsl(214 32% 8%) !important;
+  [data-radix-tooltip-arrow],
+  .radix-tooltip-arrow {
+    fill: #1a1f2e !important;
+    color: #1a1f2e !important;
+  }
+  
+  /* Additional tooltip content styling */
+  [data-radix-tooltip-content] * {
+    color: #f9fafb !important;
   }
 
   .modern-button {
