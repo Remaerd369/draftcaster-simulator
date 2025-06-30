@@ -7,7 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, Settings, Award, TrendingDown, Users, BarChart3, X } from "lucide-react";
+import { Download, Settings, Award, TrendingDown, Users, BarChart3, X, Info } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import CompletedDrafts from "@/components/CompletedDrafts";
 import StackAnalysis from "@/components/StackAnalysis";
 import type { Player } from "@shared/schema";
@@ -2043,9 +2049,26 @@ export default function MockDraftPage() {
                 {/* Draft Position */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-3">
-                      Draft Position (1-12)
-                    </label>
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-3 cursor-help">
+                            Draft Position (1-12)
+                            <Info className="h-4 w-4 text-gray-400" />
+                          </label>
+                        </TooltipTrigger>
+                        <TooltipContent className="max-w-xs">
+                          <div className="space-y-2">
+                            <p className="font-semibold">Your Pick Order in Draft</p>
+                            <ul className="text-xs space-y-1">
+                              <li>• <strong>Early (1-3):</strong> Get top-tier talent first</li>
+                              <li>• <strong>Middle (4-9):</strong> Balanced pick timing</li>
+                              <li>• <strong>Late (10-12):</strong> Back-to-back picks in snake draft</li>
+                            </ul>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                     <select
                       value={setupOptions.draftPosition}
                       onChange={(e) => setSetupOptions(prev => ({ ...prev, draftPosition: parseInt(e.target.value) }))}
@@ -2062,9 +2085,29 @@ export default function MockDraftPage() {
 
                 {/* Draft Strategies */}
                 <div>
-                  <label className="block text-lg font-semibold text-foreground mb-4">
-                    Draft Strategies (Select Multiple)
-                  </label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
+                          Draft Strategies (Select Multiple)
+                          <Info className="h-4 w-4 text-gray-400" />
+                        </label>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-sm">
+                        <div className="space-y-2">
+                          <p className="font-semibold">Strategic Draft Approaches</p>
+                          <p className="text-xs">Choose strategies that align with your fantasy philosophy:</p>
+                          <ul className="text-xs space-y-1">
+                            <li>• <strong>Position Strategies:</strong> Zero RB, Robust RB focus</li>
+                            <li>• <strong>Timing Strategies:</strong> Late QB, 4WR Early</li>
+                            <li>• <strong>Stack Strategies:</strong> Team correlations for upside</li>
+                            <li>• <strong>Risk Strategies:</strong> Floor vs Ceiling approaches</li>
+                          </ul>
+                          <p className="text-xs text-gray-300">Selected strategies will highlight recommended players during your draft.</p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                   <p className="text-sm text-white mb-4">
                     Select strategies to get guidance and player recommendations during your draft
                   </p>
@@ -2137,9 +2180,29 @@ export default function MockDraftPage() {
 
                 {/* Team Stacks */}
                 <div>
-                  <label className="block text-lg font-semibold text-foreground mb-4">
-                    Team Stacks
-                  </label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
+                          Team Stacks
+                          <Info className="h-4 w-4 text-gray-400" />
+                        </label>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-sm">
+                        <div className="space-y-2">
+                          <p className="font-semibold">NFL Team Correlation Strategy</p>
+                          <p className="text-xs">Stack multiple players from the same NFL team for shared upside:</p>
+                          <ul className="text-xs space-y-1">
+                            <li>• <strong>QB + WR:</strong> Basic stack for passing TDs</li>
+                            <li>• <strong>QB + 2 WRs:</strong> Double stack for big weeks</li>
+                            <li>• <strong>QB + RB + WR:</strong> Triple stack for maximum correlation</li>
+                            <li>• <strong>Popular Stacks:</strong> KC, MIA, BUF, SF offenses</li>
+                          </ul>
+                          <p className="text-xs text-gray-300">Selected teams will be prioritized during player recommendations.</p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                   <p className="text-sm text-muted-foreground mb-4">
                     Select teams to prioritize stacking QB + skill players from the same team
                   </p>
@@ -2399,9 +2462,29 @@ export default function MockDraftPage() {
 
                 {/* Week 17 Matchups */}
                 <div>
-                  <label className="block text-lg font-semibold text-foreground mb-4">
-                    Week 17 Championship Matchups
-                  </label>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
+                          Week 17 Championship Matchups
+                          <Info className="h-4 w-4 text-gray-400" />
+                        </label>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-sm">
+                        <div className="space-y-2">
+                          <p className="font-semibold">Championship Week Strategy</p>
+                          <p className="text-xs">Target players from high-scoring Week 17 matchups when divisions and playoffs are decided:</p>
+                          <ul className="text-xs space-y-1">
+                            <li>• <strong>Division Rivalries:</strong> WAS vs DAL, CLE vs PIT</li>
+                            <li>• <strong>High-Scoring Games:</strong> KC vs DEN, MIA vs TB</li>
+                            <li>• <strong>Both Sides Stack:</strong> Draft players from both teams</li>
+                            <li>• <strong>Elite Ceiling:</strong> When both teams need wins</li>
+                          </ul>
+                          <p className="text-xs text-gray-300">Championship week correlations provide maximum upside when it matters most.</p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                   <p className="text-sm text-white mb-4">
                     Target players from high-scoring Week 17 matchups for championship potential
                   </p>
@@ -2466,13 +2549,34 @@ export default function MockDraftPage() {
                 </div>
 
                 <div className="pt-6 border-t border-gray-200">
-                  <Button
-                    onClick={handleStartDraft}
-                    disabled={isLoading}
-                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-lg"
-                  >
-                    {isLoading ? "Starting Draft..." : "Start Advanced Mock Draft"}
-                  </Button>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          onClick={handleStartDraft}
+                          disabled={isLoading}
+                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-lg"
+                        >
+                          {isLoading ? "Starting Draft..." : "Start Advanced Mock Draft"}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-sm">
+                        <div className="space-y-2">
+                          <p className="font-semibold">Begin Your Draft Experience</p>
+                          <p className="text-xs">Starting your draft will:</p>
+                          <ul className="text-xs space-y-1">
+                            <li>• Create a 12-team, 20-round snake draft</li>
+                            <li>• Place you in your selected draft position</li>
+                            <li>• Load 350+ NFL players with current ADP data</li>
+                            <li>• Begin AI auto-drafting until your turn</li>
+                            <li>• Provide real-time strategy guidance</li>
+                            <li>• Track all your selected preferences</li>
+                          </ul>
+                          <p className="text-xs text-gray-300">Your draft will be saved and you can resume anytime.</p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </div>
               </div>
             </CardContent>

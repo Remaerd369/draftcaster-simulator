@@ -1,0 +1,186 @@
+DraftCaster Simulator
+Professional Fantasy Football Draft Experience
+
+Completed Drafts
+Draft from 6/29/2025
+B-
+Position 12 • 20 picks • 100% complete
+Final Grade: B-
+View Summary
+Export CSV
+Draft from 6/29/2025
+C+
+Position 1 • 20 picks • 100% complete
+Final Grade: C+
+View Summary
+Export CSV
+Enhanced Draft Setup
+Draft Position (1-12)
+
+Position 1 (Early)
+Draft Strategies (Select Multiple)
+Select strategies to get guidance and player recommendations during your draft
+
+🚫 Zero RB
+No RBs in first 5 rounds - prioritizing WR depth
+🦸 Anchor RB
+1 elite RB rounds 1-3, then WR heavy
+💪 Robust RB
+3+ RBs early - position strength approach
+🌊 WR Avalanche
+5+ WRs by round 7 - ceiling maximizing
+⚡ 4WR Early
+4 WRs in first 6 rounds - receiver priority
+⏰ Late QB
+QB after round 8 - streaming approach
+🔺 Hyperfragile
+2-3 RBs total, rest WR/TE - high variance
+🌐 Diversified
+Max 1 player per NFL team - spread risk
+👽 Contrarian
+3+ players from under-drafted teams
+🔄 Bring-Back
+Stack opposing team vs your foundation pick
+🎯 Game Stack
+2+ players from same NFL matchup
+🔥 Max Correlation
+5+ pass catchers from 2 teams max
+🏆 Championship Week
+Target Week 17 playoff matchups
+🔗 Handcuff Heavy
+3+ RB handcuff pairs for security
+🚀 Ceiling Chaser
+Young breakout candidates over safe vets
+🛡️ Floor Prioritizer
+Target consistent weekly performers
+🤏 Mini Stack
+2 players same team - QB+WR or RB+WR
+🤝 Team Stack
+3 players same team for correlation
+💥 Super Stack
+4+ players same team - elite correlation
+👑 Onslaught
+5+ players same team - maximum exposure
+🏃 Run-Back
+Pair opposing RB with WR/TE stack
+🥢 Skinny Stack
+QB + single pass catcher only
+2️⃣ Double Stack
+QB + 2 pass catchers same team
+⚖️ Leverage Play
+Fade popular teams, target contrarian builds
+💡 Strategy Guidance
+Selected strategies will highlight recommended players and show strategy adherence badges. The system also auto-detects your actual strategy as you draft.
+Team Stacks
+Select teams to prioritize stacking QB + skill players from the same team
+
+AFC Conference
+AFC East
+BUF
+MIA
+NYJ
+NE
+AFC North
+BAL
+CIN
+CLE
+PIT
+AFC South
+HOU
+IND
+JAX
+TEN
+AFC West
+KC
+LAC
+DEN
+LV
+NFC Conference
+NFC East
+DAL
+PHI
+NYG
+WAS
+NFC North
+DET
+GB
+MIN
+CHI
+NFC South
+ATL
+NO
+TB
+CAR
+NFC West
+SF
+LAR
+SEA
+ARI
+Week 17 Championship Matchups
+Target players from high-scoring Week 17 matchups for championship potential
+
+
+WAS vs DAL
+NFC East Rivalry
+Division title implications
+
+MIN vs DET
+NFC North Battle
+Division crown at stake
+
+KC vs DEN
+AFC West Clash
+Mahomes vs Broncos
+
+CLE vs PIT
+AFC North Rivalry
+Divisional showdown
+
+IND vs JAX
+AFC South Battle
+Division title stakes
+
+MIA vs TB
+Cross-Conference
+High-scoring potential
+
+NYJ vs NE
+AFC East Rivalry
+Season finale rivalry
+
+TEN vs NO
+Cross-Conference
+Offensive showcase
+
+BUF vs PHI
+Cross-Conference
+Elite offenses clash
+
+SF vs CHI
+Cross-Conference
+Weather factor
+
+ATL vs LAR
+Cross-Conference
+High-scoring potential
+
+CAR vs SEA
+Cross-Conference
+Playoff positioning
+
+CIN vs ARI
+Cross-Conference
+Offensive firepower
+
+GB vs BAL
+Cross-Conference
+Elite QBs face off
+
+HOU vs LAC
+Cross-Conference
+Young stars showcase
+
+LV vs NYG
+Cross-Conference
+Wild card implications
+Start Advanced Mock Draft
