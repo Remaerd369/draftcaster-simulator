@@ -5,7 +5,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StackAnalysis from "@/components/StackAnalysis";
-import { ArrowLeft, Download, TrendingUp, TrendingDown, Award, Users } from "lucide-react";
+import { ArrowLeft, Download, TrendingUp, TrendingDown, Award, Users, Info } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface DraftPick {
   playerName: string;
@@ -212,20 +218,76 @@ export default function DraftSummaryPage() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-1 sm:gap-4 text-center">
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.strategyAdherence)}%</div>
-                  <div className="text-xs text-gray-400">Strategy</div>
+              <TooltipProvider>
+                <div className="grid grid-cols-3 gap-1 sm:gap-4 text-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="min-w-0 cursor-help">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.strategyAdherence)}%</div>
+                          <Info className="h-3 w-3 text-gray-400" />
+                        </div>
+                        <div className="text-xs text-gray-400">Strategy</div>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      <div className="space-y-2">
+                        <p className="font-semibold">Strategy Score (25 points max)</p>
+                        <p>Measures draft strategy adherence:</p>
+                        <ul className="text-xs space-y-1">
+                          <li>• Zero RB, Anchor RB, Robust RB strategies</li>
+                          <li>• Early round position selection (RB vs WR focus)</li>
+                          <li>• Consistent strategic approach throughout draft</li>
+                        </ul>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="min-w-0 cursor-help">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.valueGrabbed)}%</div>
+                          <Info className="h-3 w-3 text-gray-400" />
+                        </div>
+                        <div className="text-xs text-gray-400">Value</div>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      <div className="space-y-2">
+                        <p className="font-semibold">Value Score (25 points max)</p>
+                        <p>Compares your picks to Average Draft Position (ADP):</p>
+                        <ul className="text-xs space-y-1">
+                          <li>• Rewards picking players below their ADP (steals)</li>
+                          <li>• Penalizes reaches (picking much higher than ADP)</li>
+                          <li>• Based on consensus expert rankings</li>
+                        </ul>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="min-w-0 cursor-help">
+                        <div className="flex items-center justify-center gap-1">
+                          <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.positionBalance)}%</div>
+                          <Info className="h-3 w-3 text-gray-400" />
+                        </div>
+                        <div className="text-xs text-gray-400">Balance</div>
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs">
+                      <div className="space-y-2">
+                        <p className="font-semibold">Balance Score (25 points max)</p>
+                        <p>Evaluates roster construction and depth:</p>
+                        <ul className="text-xs space-y-1">
+                          <li>• Target: 2QB, 6RB, 7WR, 2TE distribution</li>
+                          <li>• Rewards adequate depth at each position</li>
+                          <li>• Considers optimal fantasy lineup flexibility</li>
+                        </ul>
+                      </div>
+                    </TooltipContent>
+                  </Tooltip>
                 </div>
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.valueGrabbed)}%</div>
-                  <div className="text-xs text-gray-400">Value</div>
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm sm:text-lg font-semibold text-primary truncate">{Math.round(summaryData.positionBalance)}%</div>
-                  <div className="text-xs text-gray-400">Balance</div>
-                </div>
-              </div>
+              </TooltipProvider>
             </div>
           </CardContent>
         </Card>
