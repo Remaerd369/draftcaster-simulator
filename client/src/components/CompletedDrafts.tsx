@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download } from "lucide-react";
+import { Download, BarChart3 } from "lucide-react";
+import { Link } from "wouter";
 
 interface CompletedDraft {
   id: number;
@@ -189,14 +190,26 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
                     Final Grade: {draft.grade}
                   </Badge>
                 </div>
-                <Button
-                  onClick={() => exportDraftCSV(draft)}
-                  size="sm"
-                  className="modern-button flex items-center gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Export CSV
-                </Button>
+                <div className="flex gap-2">
+                  <Link href={`/draft-summary/${draft.sessionId}`}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex items-center gap-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/10"
+                    >
+                      <BarChart3 className="h-4 w-4" />
+                      View Summary
+                    </Button>
+                  </Link>
+                  <Button
+                    onClick={() => exportDraftCSV(draft)}
+                    size="sm"
+                    className="modern-button flex items-center gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Export CSV
+                  </Button>
+                </div>
               </div>
             </div>
           );
