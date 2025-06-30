@@ -118,6 +118,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           console.log('✅ Completed draft saved successfully');
           
+          // Send draft data to draftcaster.com dashboard (async, non-blocking)
+          sendDraftToDashboard(roomCode, room, updatedPicks, gradeData, actualUserId).catch(err => 
+            console.error('Dashboard sync failed:', err)
+          );
+          
           // Trigger cleanup of old drafts for this user (async, non-blocking)
           cleanupOldDrafts(actualUserId).catch(err => 
             console.error('Cleanup failed:', err)
@@ -209,6 +214,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
           
           console.log(`✅ Completed draft saved with grade ${gradeData.overall}`);
+          
+          // Send draft data to draftcaster.com dashboard (async, non-blocking)
+          sendDraftToDashboard(room.roomCode, room, room.picks, gradeData, room.userId || 'user').catch(err => 
+            console.error('Dashboard sync failed:', err)
+          );
         }
         return;
       }
@@ -657,6 +667,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   }
 
   // API ROUTES
+  // Store user auth tokens (in production, use secure storage)
+  const userTokens = new Map<string, string>();
+
+  app.post("/api/draftcaster/token", async (req, res) => {
+    try {
+      const { userId, token } = req.body;
+      
+      if (!userId || !token) {
+        return res.status(400).json({ error: "Missing userId or token" });
+      }
+      
+      // Store token (in production, use secure database storage)
+      userTokens.set(userId, token);
+      
+      res.json({ success: true, message: "Token saved successfully" });
+    } catch (error) {
+      console.error('Token save error:', error);
+      res.status(500).json({ error: "Failed to save token" });
+    }
+  });
+
   app.get("/api/players", async (req, res) => {
     try { 
       res.json(await storage.getAllPlayers()); 
@@ -1327,6 +1358,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     return areas.slice(0, 4);
   }
   
+  // Send completed draft data to draftcaster.com dashboard
+  async function sendDraftToDashboard(sessionId: string, room: any, allPicks: any[], gradeData: any, userId: string) {
+    try {
+      // Check for user token in storage
+      const userToken = userTokens.get(userId) || process.env.DRAFTCASTER_USER_TOKEN;
+      
+      if (!userToken) {
+        console.log('⚠️ No DraftCaster auth token found for user - draft not synced to dashboard');
+        console.log('💡 Users can provide auth token through draft setup interface');
+        return;
+      }
+      
+      // Format draft data according to draftcaster.com API specification
+      const draftData = {
+        tournament: "Mock Draft Simulator",
+        draftPosition: room.draftPosition || 1,
+        teams: room.teams.map((team: any, index: number) => ({
+          name: team.name,
+          position: index + 1,
+          picks: allPicks
+            .filter((pick: any) => pick.team === team.id)
+            .map((pick: any) => ({
+              playerName: pick.playerName,
+              position: pick.position,
+              nflTeam: pick.playerTeam,
+              overall: pick.pick,
+              round: Math.ceil(pick.pick / 12),
+              roundPick: ((pick.pick - 1) % 12) + 1
+            }))
+        })),
+        grade: gradeData.overall,
+        sessionId: sessionId,
+        completedAt: new Date().toISOString()
+      };
+      
+      console.log(`🌐 Sending draft to DraftCaster dashboard: ${sessionId}`);
+      
+      const response = await fetch('https://draftcaster.com/api/simulator/save-draft', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${userToken}`
+        },
+        body: JSON.stringify(draftData)
+      });
+      
+      if (response.ok) {
+        console.log('✅ Draft successfully synced to DraftCaster dashboard');
+      } else {
+        const errorText = await response.text();
+        console.error(`❌ Failed to sync draft to dashboard: ${response.status} - ${errorText}`);
+      }
+      
+    } catch (error) {
+      console.error('❌ Error syncing draft to dashboard:', error);
+    }
+  }
+
   // Clean up old drafts for a user, keeping only the most recent 10 completed + 5 active
   async function cleanupOldDrafts(userId: string) {
     try {
