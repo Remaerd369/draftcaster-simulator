@@ -127,15 +127,16 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 30, 2025: Database Scalability Optimization & Draft Completion Fixes
-  - ✅ Fixed critical `draftPosition` database constraint error preventing draft completion
-  - ✅ Implemented automatic cleanup system: max 10 completed + 5 active drafts per user
-  - ✅ Added 30-day retention policy with automatic purging of old drafts
-  - ✅ Enhanced cleanup triggers on draft completion (async, non-blocking)
-  - ✅ Analyzed database growth patterns: ~75GB/month at 100k users
-  - ✅ Fixed draft summary API SyntaxError responses
-  - ✅ Expanded draft strategies from 8 to complete 24-strategy taxonomy
-  - → System now scales efficiently with automatic data lifecycle management
+- June 30, 2025: Draft Exit Functionality & Stack Display Fixes
+  - ✅ Added `/api/draft/exit` endpoint to save incomplete drafts when users click "go home"
+  - ✅ Fixed draft saving issue where early exits weren't appearing in completed drafts list
+  - ✅ Enhanced frontend exit functionality with proper API integration using roomCode and userId
+  - ✅ Added comprehensive logging for draft exit process with grade calculation
+  - ✅ Fixed "Best Stacks" section to display actual player names instead of position abbreviations
+  - ✅ Enhanced stack analysis data structure with both `name` and `playerName` fields for compatibility
+  - ✅ Updated frontend to handle dual field names for robust player name display
+  - ✅ Maintained database scalability optimization & 24-strategy taxonomy from previous updates
+  - → Users can now safely exit drafts early and see them saved in their completed drafts history
 
 - June 29, 2025: Complete Draft Exit Functionality & Mobile Refresh Fixes
   - ✅ Fixed mobile refresh 404 errors with proper SPA routing configuration

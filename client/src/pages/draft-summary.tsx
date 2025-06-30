@@ -268,7 +268,7 @@ export default function DraftSummaryPage() {
                           <div className="flex flex-wrap gap-1 mt-2">
                             {stack.players.map((player, pidx) => (
                               <span key={pidx} className="text-xs bg-black/30 px-2 py-1 rounded text-gray-300">
-                                {player.playerName} ({player.position})
+                                {player.playerName || player.name} ({player.position})
                               </span>
                             ))}
                           </div>

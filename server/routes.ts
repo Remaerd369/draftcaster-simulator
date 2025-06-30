@@ -812,6 +812,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add draft exit endpoint to save incomplete drafts
+  app.post("/api/draft/exit", async (req, res) => {
+    try {
+      const { roomCode, userId } = req.body;
+      
+      if (!roomCode || !userId) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Missing required fields: roomCode, userId" 
+        });
+      }
+      
+      console.log(`🚪 Processing draft exit for user ${userId} in room ${roomCode}`);
+      
+      const room = await storage.getDraftRoomByCode(roomCode);
+      if (!room) {
+        return res.status(404).json({ message: "Draft room not found" });
+      }
+      
+      // Find user team and their picks
+      const userTeam = room.teams.find((t: any) => t.isUser);
+      if (!userTeam) {
+        return res.status(404).json({ message: "User team not found" });
+      }
+      
+      const userPicks = room.picks.filter((pick: any) => pick.team === userTeam.id) || [];
+      console.log(`💾 Saving incomplete draft with ${userPicks.length} user picks`);
+      
+      // Only save if user has made at least 1 pick
+      if (userPicks.length > 0) {
+        try {
+          const allPlayers = await storage.getAllPlayers();
+          const gradeData = calculateDraftGrade(userPicks, allPlayers);
+          
+          // Create draft record for incomplete draft
+          await storage.createDraft({
+            sessionId: roomCode,
+            draftPosition: userTeam.id || room.draftPosition || 1,
+            userId: userId,
+            teams: room.teams,
+            picks: room.picks,
+            status: 'completed', // Mark as completed so it shows in history
+            grade: gradeData.overall,
+            completedAt: new Date()
+          });
+          
+          console.log(`✅ Incomplete draft saved with grade ${gradeData.overall} (${userPicks.length} picks)`);
+          
+          // Trigger cleanup of old drafts for this user (async, non-blocking)
+          cleanupOldDrafts(userId).catch(err => 
+            console.error('Cleanup failed:', err)
+          );
+        } catch (error) {
+          console.error('❌ Failed to save incomplete draft:', error);
+        }
+      }
+      
+      // Mark room as exited to prevent further picks
+      await storage.updateDraftRoom(room.id, {
+        status: 'exited'
+      });
+      
+      res.json({ success: true, message: 'Draft saved successfully' });
+      
+    } catch (error) {
+      console.error('Draft exit error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to exit draft",
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Add missing getLetterGrade function
   function getLetterGrade(score: number): string {
     if (score >= 95) return 'A+';
@@ -1096,7 +1170,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const player = playerMap.get(pick.playerName);
         
         teamGroups[nflTeam].push({
-          name: pick.playerName,
+          playerName: pick.playerName,  // Frontend expects playerName
+          name: pick.playerName,        // StackAnalysis component expects name
           position: pick.position,
           round: Math.ceil(pick.pick / 12),
           teamAffiliation: nflTeam,
