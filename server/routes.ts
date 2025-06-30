@@ -96,7 +96,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create permanent draft record
           await storage.createDraft({
             sessionId: roomCode,
-            draftPosition: userTeam.id,
+            draftPosition: room.draftPosition || 1,
             userId: userId,
             teams: room.teams,
             picks: updatedPicks,
