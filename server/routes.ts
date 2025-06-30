@@ -97,6 +97,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const userDraftPosition = userTeam.id || room.draftPosition || 1;
           console.log(`📍 User draft position: ${userDraftPosition} (from team ID: ${userTeam.id}, room position: ${room.draftPosition})`);
           
+          // Always use the room's userId, not the passed userId (which could be "AI" for final pick)
+          const actualUserId = room.userId || 'user';
+          console.log(`👤 Using user ID: ${actualUserId} (from room, not parameter: ${userId})`);
+          
           // Calculate final grade
           const allPlayers = await storage.getAllPlayers();
           const gradeData = calculateDraftGrade(userPicks, allPlayers);
@@ -105,7 +109,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.createDraft({
             sessionId: roomCode,
             draftPosition: userDraftPosition,
-            userId: userId,
+            userId: actualUserId,
             teams: room.teams,
             picks: updatedPicks,
             status: 'completed',
@@ -115,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('✅ Completed draft saved successfully');
           
           // Trigger cleanup of old drafts for this user (async, non-blocking)
-          cleanupOldDrafts(userId).catch(err => 
+          cleanupOldDrafts(actualUserId).catch(err => 
             console.error('Cleanup failed:', err)
           );
         } catch (error) {
@@ -193,7 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Create completed draft entry
           await storage.createDraft({
             sessionId: room.roomCode,
-            userId: userTeam.userId || 'anonymous',
+            userId: room.userId || 'user',
             status: 'completed',
             draftPosition: room.draftPosition || userTeam.id,
             currentRound: 20,
