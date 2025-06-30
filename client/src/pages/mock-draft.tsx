@@ -282,6 +282,24 @@ export default function MockDraftPage() {
   async function handleStartDraft() {
     setIsLoading(true);
     try {
+      // Save DraftCaster token if provided
+      if (draftcasterToken.trim()) {
+        const userId = username || 'user-' + Math.random().toString(36).substr(2, 9);
+        try {
+          await fetch("/api/draftcaster/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              userId: userId,
+              token: draftcasterToken.trim()
+            }),
+          });
+          console.log('🔑 DraftCaster auth token saved for dashboard sync');
+        } catch (error) {
+          console.warn('⚠️ Failed to save DraftCaster token - draft will proceed without dashboard sync', error);
+        }
+      }
+
       const res = await fetch("/api/draft/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
