@@ -193,36 +193,36 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
           </TooltipProvider>
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-4 px-3 sm:px-6">
         {completedDrafts.map((draft) => {
           return (
             <div
               key={draft.id}
-              className="p-4 border border-border/30 rounded-lg hover:border-primary/50 transition-colors"
+              className="p-3 sm:p-4 border border-border/30 rounded-lg hover:border-primary/50 transition-colors"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                     <div className="text-white font-medium">
                       Draft from {new Date(draft.completedAt).toLocaleDateString()}
                     </div>
-                    <div className={`font-bold text-lg ${getGradeColor(draft.grade)}`}>
+                    <div className={`font-bold text-lg ${getGradeColor(draft.grade)} self-start`}>
                       {draft.grade}
                     </div>
                   </div>
                   <div className="text-sm text-gray-400">
                     Position {draft.draftPosition} • {draft.userPicks.length} picks • 100% complete
                   </div>
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className="text-xs w-fit">
                     Final Grade: {draft.grade}
                   </Badge>
                 </div>
-                <div className="flex gap-2">
-                  <Link href={`/draft-summary/${draft.sessionId}`}>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <Link href={`/draft-summary/${draft.sessionId}`} className="w-full sm:w-auto">
                     <Button
                       size="sm"
                       variant="outline"
-                      className="flex items-center gap-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/10"
+                      className="flex items-center justify-center gap-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/10 w-full sm:w-auto"
                     >
                       <BarChart3 className="h-4 w-4" />
                       View Summary
@@ -231,7 +231,7 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
                   <Button
                     onClick={() => exportDraftCSV(draft)}
                     size="sm"
-                    className="modern-button flex items-center gap-2"
+                    className="modern-button flex items-center justify-center gap-2 w-full sm:w-auto"
                   >
                     <Download className="h-4 w-4" />
                     Export CSV
