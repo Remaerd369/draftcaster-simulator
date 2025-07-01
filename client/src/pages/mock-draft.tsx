@@ -2646,55 +2646,53 @@ export default function MockDraftPage() {
   return (
     <div className="min-h-screen" id="top">
       {/* Header */}
-      <div className="glass-card border-b border-border/30 p-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold gradient-text">DraftCaster Simulator</h1>
-            <p className="text-sm text-muted-foreground">
-              Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            {isUserTurn && (
-              <div className="flex items-center gap-3">
-                <div className="modern-button primary animate-pulse text-sm px-4 py-2">
+      <div className="glass-card border-b border-border/30 p-3 sm:p-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex-1">
+              <h1 className="text-lg sm:text-xl font-bold gradient-text">DraftCaster Simulator</h1>
+              <p className="text-sm text-muted-foreground">
+                Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
+              </p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
+              {isUserTurn && (
+                <div className="modern-button primary animate-pulse text-sm px-4 py-2 text-center">
                   YOUR TURN TO PICK!
                 </div>
-                {draftState.timeRemaining && draftState.timeRemaining > 0 && (
-                  <div className={`modern-button text-sm px-3 py-2 ${draftState.timeRemaining <= 10 ? 'timer-critical' : ''}`}>
-                    {draftState.timeRemaining}s LEFT
-                  </div>
-                )}
+              )}
+
+              <div className="flex gap-2">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button 
+                        className="modern-button secondary flex-1 sm:flex-none" 
+                        size="sm" 
+                        onClick={async () => {
+                          setShowSummary(true);
+                          await fetchSummaryData();
+                        }}
+                      >
+                        Draft Summary
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      View your current draft performance including overall grade, best picks, team stacks, and strategic recommendations based on your selections so far.
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+
+                <Button
+                  className="modern-button secondary flex-1 sm:flex-none" 
+                  size="sm" 
+                  onClick={handleExitDraft}
+                >
+                  Exit Draft
+                </Button>
               </div>
-            )}
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button 
-                    className="modern-button secondary" 
-                    size="sm" 
-                    onClick={async () => {
-                      setShowSummary(true);
-                      await fetchSummaryData();
-                    }}
-                  >
-                    Draft Summary
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  View your current draft performance including overall grade, best picks, team stacks, and strategic recommendations based on your selections so far.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
-            <Button
-              className="modern-button secondary" 
-              size="sm" 
-              onClick={handleExitDraft}
-            >
-              Exit Draft
-            </Button>
+            </div>
           </div>
         </div>
       </div>

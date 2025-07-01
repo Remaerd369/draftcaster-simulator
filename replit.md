@@ -127,7 +127,7 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- June 30, 2025: DraftCaster.com API Integration & Dashboard Sync
+- June 30, 2025: DraftCaster.com API Integration & Mobile Layout Optimization
   - ✅ Implemented complete API integration with draftcaster.com dashboard
   - ✅ Added POST endpoint to https://draftcaster.com/api/simulator/save-draft for automatic draft submission
   - ✅ Created user token management system with frontend interface for DraftCaster auth tokens
@@ -135,8 +135,12 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Added optional DraftCaster auth token input field in draft setup form with comprehensive tooltips
   - ✅ Implemented dual completion detection to sync drafts to centralized dashboard automatically
   - ✅ Added proper error handling and fallback behavior when no auth token is provided
+  - ✅ Fixed mobile layout issues in completed drafts section with responsive button stacking
+  - ✅ Optimized draft header for mobile with vertical layout and removed unnecessary timer display
+  - ✅ Enhanced mobile responsiveness with proper padding, spacing, and touch-friendly button sizes
   - → Completed drafts now automatically appear in users' DraftCaster.com dashboard history
   - → Cross-platform draft tracking fully operational with comprehensive tournament data format
+  - → Mobile interface now provides clean, organized layout without button overlapping or cutoff issues
 
 - June 30, 2025: Authentication Integration & Tooltip Enhancement
   - ✅ Successfully integrated authentication system with draftcaster.com for simulator.draftcaster subdomain
