@@ -17,71 +17,9 @@ import {
 import CompletedDrafts from "@/components/CompletedDrafts";
 import StackAnalysis from "@/components/StackAnalysis";
 import type { Player } from "@shared/schema";
-
-interface DraftSetupOptions {
-  draftPosition: number;
-  enabledStrategies: string[];
-  enabledTeamStacks: string[];
-  enabledW17Matchups: string[];
-}
-
-interface DraftState {
-  sessionId: string;
-  teams: Array<{
-    id: number;
-    name: string;
-    picks: any[];
-    isUser: boolean;
-  }>;
-  playerPool: Player[];
-  currentPick: number;
-  userTeamIndex: number;
-  status: string;
-  currentTeam: number;
-  timeRemaining?: number;
-  setupOptions?: DraftSetupOptions;
-  allPicks?: any[];
-}
-
-// Week 17 Schedule
-const W17_SCHEDULE: Record<string, string> = {
-  WAS: "DAL", DAL: "WAS",
-  MIN: "DET", DET: "MIN",
-  KC: "DEN", DEN: "KC",
-  CLE: "PIT", PIT: "CLE",
-  IND: "JAX", JAX: "IND",
-  MIA: "TB", TB: "MIA",
-  NYJ: "NE", NE: "NYJ",
-  TEN: "NO", NO: "TEN",
-  BUF: "PHI", PHI: "BUF",
-  SF: "CHI", CHI: "SF",
-  ATL: "LAR", LAR: "ATL",
-  CAR: "SEA", SEA: "CAR",
-  CIN: "ARI", ARI: "CIN",
-  GB: "BAL", BAL: "GB",
-  HOU: "LAC", LAC: "HOU",
-  LV: "NYG", NYG: "LV"
-};
-
-function getOpposingTeamW17(team: string): string | null {
-  return W17_SCHEDULE[team?.toUpperCase()] || null;
-}
-
-const AVAILABLE_STRATEGIES = [
-  "Zero RB", "Hero RB", "Late Round QB", "4WR Early", "RB Heavy", "Stack Strategy"
-];
-
-const POPULAR_TEAMS = [
-  "BUF", "CIN", "DET", "DAL", "KC", "SF", "MIA", "MIN", "PHI", "LAR"
-];
-
-const W17_MATCHUPS = [
-  "DAL@WAS", "MIN@DET", "KC@DEN", "CLE@PIT", "IND@JAX", 
-  "MIA@TB", "NYJ@NE", "TEN@NO", "BUF@PHI", "SF@CHI",
-  "ATL@LAR", "CAR@SEA", "CIN@ARI", "GB@BAL", "HOU@LAC", "LV@NYG"
-];
-
-const POSITIONS = ["ALL", "QB", "RB", "WR", "TE"];
+import type { DraftSetupOptions, DraftState } from "@/types/draft";
+import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
+import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 
 export default function MockDraftPage() {
   const [, setLocation] = useLocation();
