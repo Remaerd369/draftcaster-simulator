@@ -6,6 +6,7 @@ import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { STRATEGY_OPTIONS } from "@/lib/draft-constants";
 import type { DraftSetupOptions } from "@/types/draft";
+import draftCasterLogo from "@assets/F3E062AF-D8C1-4336-9082-410E501DC03B_1752010003161.png";
 
 interface DraftSetupFormProps {
   onStartDraft: (username: string, setupOptions: DraftSetupOptions, token: string) => void;
@@ -30,9 +31,13 @@ export default function DraftSetupForm({ onStartDraft, isLoading }: DraftSetupFo
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-6xl">
         <div className="text-center mb-8">
-          <h1 className="text-4xl sm:text-5xl font-bold gradient-text mb-4">
-            DraftCaster Simulator
-          </h1>
+          <div className="flex justify-center mb-4">
+            <img 
+              src={draftCasterLogo} 
+              alt="DraftCaster Simulator" 
+              className="h-20 sm:h-24 w-auto object-contain"
+            />
+          </div>
           <p className="text-xl text-muted-foreground">
             Professional Fantasy Football Draft Experience
           </p>

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import draftCasterLogo from "@assets/F3E062AF-D8C1-4336-9082-410E501DC03B_1752010003161.png";
 
 interface DraftHeaderProps {
   currentRound: number;
@@ -23,10 +24,16 @@ export default function DraftHeader({
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex-1">
-            <h1 className="text-lg sm:text-xl font-bold gradient-text">DraftCaster Simulator</h1>
-            <p className="text-sm text-muted-foreground">
-              Round {currentRound} • Pick {currentPick}/{totalPicks}
-            </p>
+            <div className="flex items-center gap-3">
+              <img 
+                src={draftCasterLogo} 
+                alt="DraftCaster Simulator" 
+                className="h-8 sm:h-10 w-auto object-contain"
+              />
+              <p className="text-sm text-muted-foreground">
+                Round {currentRound} • Pick {currentPick}/{totalPicks}
+              </p>
+            </div>
           </div>
           
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">

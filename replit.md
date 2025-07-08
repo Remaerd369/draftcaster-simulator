@@ -127,6 +127,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 9, 2025: DraftCaster Logo Integration
+  - ✅ Replaced text-based "DraftCaster Simulator" branding with new logo image throughout application
+  - ✅ Updated DraftSetupForm component to display logo prominently on home page (h-20 sm:h-24 sizing)
+  - ✅ Enhanced DraftHeader component with inline logo display next to round/pick information (h-8 sm:h-10 sizing)
+  - ✅ Added proper HTML page title for browser tabs and SEO optimization
+  - ✅ Maintained responsive design with appropriate logo scaling for mobile and desktop views
+  - → Professional logo branding now consistent across all main application interfaces
+
 - January 8, 2025: Strategic AI Opponents Implementation
   - ✅ Implemented comprehensive AI draft strategies system with 6 main strategies
   - ✅ Created aiDraftStrategies.ts with Zero RB, Hero RB, Robust RB, WR Avalanche, 4WR Early, and Late QB strategies
