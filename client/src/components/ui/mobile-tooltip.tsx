@@ -1,6 +1,7 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useIsMobile } from "@/hooks/use-media-query";
+import { createPortal } from "react-dom";
 
 interface MobileTooltipProps {
   children: ReactNode;
@@ -11,6 +12,20 @@ interface MobileTooltipProps {
 export function MobileTooltip({ children, content, className }: MobileTooltipProps) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
+  const [desktopOpen, setDesktopOpen] = useState(false);
+
+  // Create backdrop blur effect for desktop
+  useEffect(() => {
+    if (!isMobile && desktopOpen && typeof document !== 'undefined') {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'tooltip-backdrop-blur';
+      document.body.appendChild(backdrop);
+
+      return () => {
+        document.body.removeChild(backdrop);
+      };
+    }
+  }, [desktopOpen, isMobile]);
 
   if (isMobile) {
     return (
@@ -29,7 +44,7 @@ export function MobileTooltip({ children, content, className }: MobileTooltipPro
 
   return (
     <TooltipProvider>
-      <Tooltip>
+      <Tooltip open={desktopOpen} onOpenChange={setDesktopOpen}>
         <TooltipTrigger asChild>
           {children}
         </TooltipTrigger>

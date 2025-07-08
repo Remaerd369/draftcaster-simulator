@@ -319,6 +319,9 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
                         <li>• <strong>Export CSV:</strong> Download picks for external analysis</li>
                         <li>• <strong>Learn & Improve:</strong> See missed opportunities</li>
                       </ul>
+                      <p className="text-xs text-purple-700 font-medium mt-2">
+                        💡 Want AI-powered guidance? Paste your DraftCaster token to enable Guided Drafts!
+                      </p>
                     </div>
                   </TooltipContent>
                 </Tooltip>

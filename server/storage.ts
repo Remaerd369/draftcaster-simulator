@@ -135,8 +135,20 @@ export class DatabaseStorage implements IStorage {
 
   async getAllPlayers(): Promise<Player[]> {
     const result = await db.select().from(players).orderBy(players.adp);
-    console.log(`📊 Retrieved ${result.length} players, top 5:`, result.slice(0, 5).map(p => `${p.name} (ADP: ${p.adp})`));
-    return result;
+    
+    // Deduplicate players by name, keeping the one with the lowest ADP
+    const uniquePlayers = new Map<string, Player>();
+    for (const player of result) {
+      const key = `${player.name}-${player.position}-${player.team}`;
+      const existing = uniquePlayers.get(key);
+      if (!existing || player.adp < existing.adp) {
+        uniquePlayers.set(key, player);
+      }
+    }
+    
+    const dedupedResult = Array.from(uniquePlayers.values()).sort((a, b) => a.adp - b.adp);
+    console.log(`📊 Retrieved ${dedupedResult.length} unique players (from ${result.length} total), top 5:`, dedupedResult.slice(0, 5).map(p => `${p.name} (ADP: ${p.adp})`));
+    return dedupedResult;
   }
 
   async getPlayerById(id: number): Promise<Player | undefined> {

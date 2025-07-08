@@ -124,6 +124,25 @@
     color: hsl(0 0% 98%);
   }
   
+  /* Tooltip backdrop blur effect */
+  [data-radix-tooltip-content] {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+  
+  /* Global backdrop blur overlay for tooltips */
+  .tooltip-backdrop-blur {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 40;
+    pointer-events: none;
+  }
+  
   .position-badge {
     @apply inline-flex items-center justify-center px-3 py-1.5 text-xs font-bold rounded-full border-2 shadow-lg transition-all duration-300;
     min-width: 40px;
