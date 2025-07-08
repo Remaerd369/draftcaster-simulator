@@ -269,6 +269,21 @@
     max-width: 300px !important;
   }
   
+  /* Backdrop overlay when tooltip is open */
+  body:has([data-radix-tooltip-content][data-state="open"]) {
+    position: relative;
+  }
+  
+  body:has([data-radix-tooltip-content][data-state="open"])::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(2px);
+    z-index: 99998;
+    pointer-events: none;
+  }
+  
   /* Ensure tooltip arrow matches */
   [data-radix-tooltip-arrow],
   .radix-tooltip-arrow {

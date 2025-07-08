@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { MobileTooltip } from "@/components/ui/mobile-tooltip";
 import { STRATEGY_OPTIONS } from "@/lib/draft-constants";
 import type { DraftSetupOptions } from "@/types/draft";
 import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
@@ -163,30 +164,27 @@ export default function DraftSetupForm({ onStartDraft, isLoading }: DraftSetupFo
               </div>
 
               {/* Advanced Draft Guide Token */}
-              <div>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
-                        Activate Advanced Draft Guide (Optional)
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </label>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
-                      <div className="space-y-2">
-                        <p className="font-semibold">DraftCaster Advanced Draft Guide</p>
-                        <p className="text-xs">Enhance your draft with AI-powered insights:</p>
-                        <ul className="text-xs space-y-1">
-                          <li>• Player exposure analysis from your past drafts</li>
-                          <li>• Contrarian opportunities vs field trends</li>
-                          <li>• Stack recommendations based on your history</li>
-                          <li>• Real-time strategy adjustments</li>
-                        </ul>
-                        <p className="text-xs text-gray-300">Get your token from DraftCaster.com</p>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+              <div className="mt-6">
+                <MobileTooltip
+                  content={
+                    <div className="space-y-2">
+                      <p className="font-semibold">DraftCaster Advanced Draft Guide</p>
+                      <p className="text-xs">Enhance your draft with AI-powered insights:</p>
+                      <ul className="text-xs space-y-1">
+                        <li>• Player exposure analysis from your past drafts</li>
+                        <li>• Contrarian opportunities vs field trends</li>
+                        <li>• Stack recommendations based on your history</li>
+                        <li>• Real-time strategy adjustments</li>
+                      </ul>
+                      <p className="text-xs text-gray-300">Get your token from DraftCaster.com</p>
+                    </div>
+                  }
+                >
+                  <label className="flex items-center gap-2 text-lg font-semibold text-white mb-4 cursor-help">
+                    Activate Advanced Draft Guide (Optional)
+                    <Info className="h-4 w-4 text-gray-400" />
+                  </label>
+                </MobileTooltip>
                 <Input
                   type="text"
                   placeholder="Paste your DraftCaster token here"

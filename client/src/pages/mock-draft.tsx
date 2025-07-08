@@ -15,6 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { MobileTooltip } from "@/components/ui/mobile-tooltip";
 import CompletedDrafts from "@/components/CompletedDrafts";
 import StackAnalysis from "@/components/StackAnalysis";
 import GuidancePanel from "@/components/draft/GuidancePanel";
@@ -2536,7 +2537,44 @@ export default function MockDraftPage() {
                   </div>
                 </div>
 
-
+                {/* Advanced Draft Guide Token */}
+                <div className="mt-6">
+                  <MobileTooltip
+                    content={
+                      <div className="space-y-2">
+                        <p className="font-semibold">DraftCaster Advanced Draft Guide</p>
+                        <p className="text-xs">Enhance your draft with AI-powered insights:</p>
+                        <ul className="text-xs space-y-1">
+                          <li>• Player exposure analysis from your past drafts</li>
+                          <li>• Contrarian opportunities vs field trends</li>
+                          <li>• Stack recommendations based on your history</li>
+                          <li>• Real-time strategy adjustments</li>
+                        </ul>
+                        <p className="text-xs text-gray-300">Get your token from DraftCaster.com</p>
+                      </div>
+                    }
+                  >
+                    <label className="flex items-center gap-2 text-lg font-semibold text-white mb-4 cursor-help">
+                      Activate Advanced Draft Guide (Optional)
+                      <Info className="h-4 w-4 text-gray-400" />
+                    </label>
+                  </MobileTooltip>
+                  <Input
+                    type="text"
+                    placeholder="Paste your DraftCaster token here"
+                    value={draftcasterToken}
+                    onChange={(e) => setDraftcasterToken(e.target.value)}
+                    className="modern-input font-mono text-sm"
+                  />
+                  {draftcasterToken && (
+                    <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      Advanced Draft Guide activated
+                    </p>
+                  )}
+                </div>
 
                 <div className="pt-6 border-t border-gray-200">
                   <TooltipProvider>
