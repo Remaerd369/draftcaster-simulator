@@ -274,6 +274,15 @@ export default function MockDraftPage() {
       localStorage.setItem('draftcaster_current_session', state.sessionId);
       console.log('💾 Stored session in localStorage:', state.sessionId);
       
+      // If token is provided, redirect to activate guided draft mode
+      if (draftcasterToken) {
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('token', draftcasterToken);
+        currentUrl.searchParams.set('guided', 'true');
+        window.location.href = currentUrl.toString();
+        return;
+      }
+      
       // Start polling immediately
       setTimeout(() => startPolling(state.sessionId), 100);
     } catch (error) {
