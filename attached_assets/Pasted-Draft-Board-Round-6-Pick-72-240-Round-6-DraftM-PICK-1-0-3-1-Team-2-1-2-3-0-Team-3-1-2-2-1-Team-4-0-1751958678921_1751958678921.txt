@@ -1,0 +1,293 @@
+Draft Board
+Round 6 • Pick 72/240
+Round 6
+DraftM
+PICK
+1
+0
+3
+1
+Team 2
+1
+2
+3
+0
+Team 3
+1
+2
+2
+1
+Team 4
+0
+3
+3
+0
+Team 5
+0
+2
+3
+1
+Team 6
+1
+1
+4
+0
+Team 7
+1
+2
+2
+1
+Team 8
+0
+2
+4
+0
+Team 9
+1
+1
+4
+0
+Team 1
+0
+4
+2
+0
+Team 1
+0
+2
+4
+0
+Team 1
+0
+3
+3
+0
+1
+#1T1
+Justin Jeffe...
+WR - MIN
+#2T2
+Ja'Marr Chas...
+WR - CIN
+#3T3
+Saquon Barkl...
+RB - PHI
+#4T4
+Bijan Robins...
+RB - ATL
+#5T5
+Jahmyr Gibbs
+RB - DET
+#6T6
+CeeDee Lamb
+WR - DAL
+#7T7
+Puka Nacua
+WR - LAR
+#8T8
+Christian Mc...
+RB - SF
+#9T9
+Malik Nabers
+WR - NYG
+#10T10
+Ashton Jeant...
+RB - LV
+#11T11
+Amon-Ra St. ...
+WR - DET
+#12T12
+Derrick Henr...
+RB - BAL
+2
+#24T1
+Jameson Will...
+WR - DET
+#23T2
+Tee Higgins
+WR - CIN
+#22T3
+Rashee Rice
+WR - KC
+#21T4
+Bucky Irving
+RB - TB
+#20T5
+Brock Bowers
+TE - LV
+#19T6
+Jonathan Tay...
+RB - IND
+#18T7
+A.J. Brown
+WR - PHI
+#17T8
+Ladd McConke...
+WR - LAC
+#16T9
+Drake London
+WR - ATL
+#15T10
+Brian Thomas...
+WR - JAX
+#14T11
+De'Von Achan...
+RB - MIA
+#13T12
+Nico Collins
+WR - HOU
+3
+#25T1
+Lamar Jackso...
+QB - BAL
+#26T2
+Josh Jacobs
+RB - GB
+#27T3
+Trey McBride
+TE - ARI
+#28T4
+Garrett Wils...
+WR - NYJ
+#29T5
+Chase Brown
+RB - CIN
+#30T6
+Marvin Harri...
+WR - ARI
+#31T7
+Josh Allen
+QB - BUF
+#32T8
+Terry McLaur...
+WR - WAS
+#33T9
+Jaxon Smith-...
+WR - SEA
+#34T10
+Kyren Willia...
+RB - LAR
+#35T11
+Davante Adam...
+WR - LAR
+#36T12
+Tyreek Hill
+WR - MIA
+4
+#48T1
+Sam LaPorta
+TE - DET
+#47T2
+DeVonta Smit...
+WR - PHI
+#46T3
+Courtland Su...
+WR - DEN
+#45T4
+Tetairoa McM...
+WR - CAR
+#44T5
+Xavier Worth...
+WR - KC
+#43T6
+DK Metcalf
+WR - PIT
+#42T7
+George Kittl...
+TE - SF
+#41T8
+DJ Moore
+WR - CHI
+#40T9
+Jayden Danie...
+QB - WAS
+#39T10
+Mike Evans
+WR - TB
+#38T11
+James Cook
+RB - BUF
+#37T12
+Breece Hall
+RB - NYJ
+5
+#49T1
+Jaylen Waddl...
+WR - MIA
+#50T2
+Omarion Hamp...
+RB - LAC
+#51T3
+Joe Burrow
+QB - CIN
+#52T4
+Chuba Hubbar...
+RB - CAR
+#53T5
+Zay Flowers
+WR - BAL
+#54T6
+Jalen Hurts
+QB - PHI
+#55T7
+Alvin Kamara
+RB - NO
+#56T8
+Kenneth Walk...
+RB - SEA
+#57T9
+Joe Mixon
+RB - HOU
+#58T10
+James Conner
+RB - ARI
+#59T11
+George Picke...
+WR - DAL
+#60T12
+TreVeyon Hen...
+RB - NE
+6
+#72T1
+YOUR PICK!
+#71T2
+Patrick Maho...
+QB - KC
+#70T3
+D'Andre Swif...
+RB - CHI
+#69T4
+Rome Odunze
+WR - CHI
+#68T5
+Jauan Jennin...
+WR - SF
+#67T6
+Jerry Jeudy
+WR - CLE
+#66T7
+David Montgo...
+RB - DET
+#65T8
+Deebo Samuel...
+WR - WAS
+#64T9
+Chris Godwin
+WR - TB
+#63T10
+RJ Harvey
+RB - DEN
+#62T11
+Calvin Ridle...
+WR - TEN
+#61T12
+Travis Hunte...
+WR - JAX
+7
+#73T1
+Available
+#74T2
+Available
+#75T3
+Available
+#76T4

@@ -276,7 +276,57 @@ export function assignTeamStrategy(teamId: number, draftPosition: number): strin
   return viableStrategies[Math.floor(Math.random() * viableStrategies.length)] || "BALANCED";
 }
 
-// Main AI draft function that considers strategy
+// Check if a player would complete a team stack
+function checkStackPotential(player: Player, roster: Player[]): boolean {
+  // Count teammates already on roster
+  const teammates = roster.filter(p => p.team === player.team);
+  
+  // QB-WR/TE stack is most valuable
+  if (player.position === "QB" && teammates.some(p => ["WR", "TE"].includes(p.position))) {
+    return true;
+  }
+  
+  // WR/TE-QB stack (reverse)
+  if (["WR", "TE"].includes(player.position) && teammates.some(p => p.position === "QB")) {
+    return true;
+  }
+  
+  // WR-WR stack can be valuable too
+  if (player.position === "WR" && teammates.some(p => p.position === "WR")) {
+    return true;
+  }
+  
+  return false;
+}
+
+// Calculate stack value bonus
+function getStackBonus(player: Player, roster: Player[]): number {
+  const teammates = roster.filter(p => p.team === player.team);
+  
+  // QB completing a stack with 2+ pass catchers is extremely valuable
+  if (player.position === "QB" && teammates.filter(p => ["WR", "TE"].includes(p.position)).length >= 2) {
+    return 2.0; // Double the value
+  }
+  
+  // QB with 1 pass catcher is very valuable
+  if (player.position === "QB" && teammates.some(p => ["WR", "TE"].includes(p.position))) {
+    return 1.5;
+  }
+  
+  // Pass catcher with QB already rostered
+  if (["WR", "TE"].includes(player.position) && teammates.some(p => p.position === "QB")) {
+    return 1.3;
+  }
+  
+  // WR with another WR (WR duo)
+  if (player.position === "WR" && teammates.some(p => p.position === "WR")) {
+    return 1.2;
+  }
+  
+  return 1.0;
+}
+
+// Main AI draft function that considers strategy AND stacking
 export function makeStrategicPick(
   teamId: number,
   draftPosition: number,
@@ -290,7 +340,31 @@ export function makeStrategicPick(
   const strategy = teamStrategy || assignTeamStrategy(teamId, draftPosition);
   const aiStrategy = AI_STRATEGIES[strategy];
   
-  // Let strategy evaluate the pick
+  // First, check for high-value stacking opportunities
+  const stackCandidates = availablePlayers
+    .slice(0, 40) // Look at top 40 players
+    .filter(p => checkStackPotential(p, roster))
+    .map(p => ({
+      player: p,
+      stackBonus: getStackBonus(p, roster),
+      reach: calculateReach(p, currentPick)
+    }))
+    .filter(({ reach }) => reach <= 30) // Don't reach too far even for stacks
+    .sort((a, b) => {
+      // Sort by value considering stack bonus and reach
+      const aValue = a.stackBonus / (1 + a.reach * 0.1);
+      const bValue = b.stackBonus / (1 + b.reach * 0.1);
+      return bValue - aValue;
+    });
+  
+  // If we have a strong stacking opportunity, take it
+  if (stackCandidates.length > 0 && stackCandidates[0].stackBonus >= 1.5) {
+    const stackPick = stackCandidates[0].player;
+    console.log(`🎯 Team ${teamId} (${strategy}) completing stack: ${stackPick.name} (ADP ${stackPick.adp}) - Stack bonus: ${stackCandidates[0].stackBonus}x`);
+    return stackPick;
+  }
+  
+  // Otherwise, let strategy evaluate the pick
   const strategicPick = aiStrategy.evaluate(
     currentPick,
     roster,
