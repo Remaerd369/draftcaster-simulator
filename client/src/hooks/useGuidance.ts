@@ -16,18 +16,38 @@ export function useGuidance() {
       if (token && guided === 'true') {
         setIsGuidedDraft(true);
         try {
-          const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`);
+          const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+            mode: 'cors',
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+            }
+          });
+          
           if (response.ok) {
             const data = await response.json();
             setGuidanceData(data);
             console.log('✅ Draft guidance data loaded successfully');
           } else {
-            const error = await response.json();
-            setGuidanceError(error.error || 'Failed to load guidance data');
+            const errorText = await response.text();
+            let errorMessage = 'Failed to load guidance data';
+            try {
+              const errorJson = JSON.parse(errorText);
+              errorMessage = errorJson.error || errorMessage;
+            } catch {
+              errorMessage = `Failed to load guidance data (${response.status})`;
+            }
+            setGuidanceError(errorMessage);
+            console.error('Guidance API error:', errorMessage);
           }
         } catch (error) {
-          console.error('Failed to load guidance data:', error);
-          setGuidanceError('Failed to connect to guidance API');
+          console.error('Failed to connect to guidance API:', error);
+          // More descriptive error message
+          if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+            setGuidanceError('Unable to connect to guidance API. Please check your internet connection or try again later.');
+          } else {
+            setGuidanceError('Failed to connect to guidance API. Please ensure you have a valid token.');
+          }
         }
       }
     }
