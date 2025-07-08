@@ -127,6 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Updated Player Database with New DraftKings ADP Rankings
+  - ✅ Updated CSV file path to use new DkPreDraftRankings (6)_1752017632130.csv file
+  - ✅ Successfully loaded 372 players from updated CSV with 2025 rankings data
+  - ✅ Merged with API data for total of 421 active players with current ADP values
+  - ✅ Removed all old data files including obsolete JSON file and pasted text files
+  - ✅ Fixed duplicate player issues with enhanced deduplication logic
+  - → Players now show updated ADP values (e.g., Ja'Marr Chase at 1.14, Saquon Barkley at 2.78)
+  - → System automatically merges CSV and API data sources for comprehensive player pool
+
 - January 10, 2025: Implemented Auto-Exit Functionality with 30-Minute Inactivity Timer
   - ✅ Added automatic session expiration for drafts inactive for more than 30 minutes
   - ✅ Session expiration check runs on page load and clears expired sessions from localStorage

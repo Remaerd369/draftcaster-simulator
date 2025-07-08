@@ -876,7 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         sessionId,
         teams: updatedRoom.teams,
-        playerPool: availablePlayers,
+        playerPool: playerPool, // Send ALL players, not just available ones
         currentPick: updatedRoom.picks.length + 1,
         userTeamIndex: draftPosition - 1,
         status: updatedRoom.status,
