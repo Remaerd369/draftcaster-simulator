@@ -1,6 +1,7 @@
 import { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { generateRoomCode } from "../lib/utils";
+import { assignTeamStrategy } from "../lib/aiDraftStrategies";
 import { nanoid } from "nanoid";
 
 export function registerDraftRoutes(app: Express) {
@@ -37,14 +38,21 @@ export function registerDraftRoutes(app: Express) {
       const roomCode = generateRoomCode();
       const userId = req.query.userId as string || nanoid(8);
       
-      // Create teams
-      const teams = Array.from({ length: 12 }, (_, i) => ({
-        id: i + 1,
-        name: i === draftPosition - 1 ? username : `Team ${i + 1}`,
-        isUser: i === draftPosition - 1,
-        userId: i === draftPosition - 1 ? userId : undefined,
-        picks: []
-      }));
+      // Create teams with strategic AI
+      const teams = Array.from({ length: 12 }, (_, i) => {
+        const teamNumber = i + 1;
+        const isUserTeam = i === draftPosition - 1;
+        
+        return {
+          id: teamNumber,
+          name: isUserTeam ? username : `Team ${teamNumber}`,
+          isUser: isUserTeam,
+          userId: isUserTeam ? userId : undefined,
+          picks: [],
+          draftPosition: teamNumber,
+          strategy: isUserTeam ? undefined : assignTeamStrategy(teamNumber, teamNumber)
+        };
+      });
 
       // Create draft room
       const room = await storage.createDraftRoom({

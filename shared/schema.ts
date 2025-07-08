@@ -67,6 +67,8 @@ export type DraftTeam = {
   isUser: boolean;
   userId?: string;
   picks: DraftPick[];
+  strategy?: string;
+  draftPosition?: number;
 };
 
 export type StrategyFilter = {

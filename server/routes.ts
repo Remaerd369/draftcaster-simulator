@@ -5,6 +5,7 @@ import { storage } from "./storage";
 import { insertDraftSchema, insertPlayerSchema, type DraftPick, type DraftTeam } from "@shared/schema";
 import { validateStackCorrelation, validatePlayerTeam } from "./roster-validator";
 import { analyzeTeamStacks, calculateDraftGrade, findBestPicks, findQuestionablePicks, calculateRosterConstruction, generateImprovementAreas, generateMissedOpportunities } from "./lib/draftAnalysis";
+import { makeStrategicPick, assignTeamStrategy } from "./lib/aiDraftStrategies";
 import { z } from "zod";
 
 const DEBUG = !!process.env.DEBUG;
@@ -240,7 +241,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return;
       }
       
-      // Best available by ADP
+      // Sort available players by ADP for strategic AI
       available.sort((a, b) => {
         if (a.adp === 0 && b.adp > 0) return 1;
         if (a.adp > 0 && b.adp === 0) return -1;
@@ -248,8 +249,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return a.adp - b.adp;
       });
       
-      console.log(`🤖 AI drafting pick ${currentPickNumber} for Team ${currentTeamNumber}: ${available[0].name} (ADP ${available[0].adp})`);
-      await handleDraftPick(roomCode, available[0].id, 'AI');
+      // Get current team's roster for strategic decision
+      const currentTeam = room.teams.find((t: DraftTeam) => t.id === currentTeamNumber);
+      const currentRoster = room.picks
+        .filter((p: DraftPick) => p.team === currentTeamNumber)
+        .map((p: DraftPick) => {
+          const player = allPlayers.find(pl => pl.id === p.playerId);
+          return player;
+        })
+        .filter(Boolean);
+      
+      // Calculate current round
+      const round = Math.ceil(currentPickNumber / 12);
+      
+      // Get team's draft position (1-12)
+      const draftPosition = currentTeam?.draftPosition || currentTeamNumber;
+      
+      // Assign a strategy if not already assigned (store in memory for consistency)
+      if (!currentTeam?.strategy) {
+        const strategy = assignTeamStrategy(currentTeamNumber, draftPosition);
+        console.log(`🎮 Team ${currentTeamNumber} assigned strategy: ${strategy}`);
+        if (currentTeam) {
+          currentTeam.strategy = strategy;
+        }
+      }
+      
+      // Make strategic pick based on team's strategy
+      const strategicPick = makeStrategicPick(
+        currentTeamNumber,
+        draftPosition,
+        currentPickNumber,
+        round,
+        currentRoster,
+        available,
+        currentTeam?.strategy
+      );
+      
+      console.log(`🤖 AI Team ${currentTeamNumber} (${currentTeam?.strategy || 'BALANCED'}) drafting pick ${currentPickNumber}: ${strategicPick.name} (ADP ${strategicPick.adp})`);
+      await handleDraftPick(roomCode, strategicPick.id, 'AI');
       
     } catch (error) {
       console.error('❌ AI auto-pick error:', error);
