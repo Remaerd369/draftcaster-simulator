@@ -1,5 +1,6 @@
 import { storage } from "../storage";
 import type { InsertPlayer } from "@shared/schema";
+import { loadPlayersFromLatestCSV, mergePlayerData } from "./csvPlayerLoader";
 
 interface DraftCasterADPData {
   lastUpdated: string;
@@ -92,28 +93,29 @@ async function fullRefreshPlayerData(newPlayers: DraftCasterADPData['players']):
   // Delete all existing players
   await db.db.delete(players);
   
-  // Prepare fresh player data with sequential IDs
-  const freshPlayers: InsertPlayer[] = newPlayers.map((player, index) => ({
-    id: index + 1,  // Sequential IDs starting from 1
-    name: player.name,
-    position: player.position,
-    team: player.team,
-    adp: player.adp,
-    tier: player.tier || calculateTier(player.adp),
-    age: 0,  // Default values - these can be updated later
-    byeWeek: 0,
-    notes: ''
-  }));
+  // Load players from CSV file to ensure we have all players
+  const csvPlayers = loadPlayersFromLatestCSV();
+  console.log(`📄 Loaded ${csvPlayers.length} players from CSV file`);
+  
+  // Merge API and CSV data to get comprehensive player list
+  const mergedPlayers = mergePlayerData(newPlayers, csvPlayers);
+  console.log(`🔀 Merged to ${mergedPlayers.length} total players (API + CSV)`);
+  
+  // Log if we found specific players like Darren Waller
+  const wallerCheck = mergedPlayers.find(p => p.name.toLowerCase().includes('waller'));
+  if (wallerCheck) {
+    console.log(`✅ Found ${wallerCheck.name} - ${wallerCheck.position} - ${wallerCheck.team} - ADP: ${wallerCheck.adp}`);
+  }
 
   // Batch insert all players
   const batchSize = 100;
-  for (let i = 0; i < freshPlayers.length; i += batchSize) {
-    const batch = freshPlayers.slice(i, i + batchSize);
+  for (let i = 0; i < mergedPlayers.length; i += batchSize) {
+    const batch = mergedPlayers.slice(i, i + batchSize);
     await storage.bulkUpdatePlayers(batch);
-    console.log(`📝 Imported ${Math.min(i + batchSize, freshPlayers.length)}/${freshPlayers.length} players...`);
+    console.log(`📝 Imported ${Math.min(i + batchSize, mergedPlayers.length)}/${mergedPlayers.length} players...`);
   }
   
-  console.log(`✅ Successfully imported ${freshPlayers.length} players with fresh ADP data`);
+  console.log(`✅ Successfully imported ${mergedPlayers.length} players with fresh ADP data`);
 }
 
 function calculateTier(adp: number): number {
