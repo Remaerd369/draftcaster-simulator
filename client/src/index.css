@@ -249,16 +249,16 @@
     background-color: hsla(var(--accent), 0.2);
   }
 
-  /* Tooltip styling - solid background for readability */
+  /* Tooltip styling - white background with black text */
   [data-radix-tooltip-content],
   .radix-tooltip-content,
   [role="tooltip"] {
-    background: #1a1f2e !important;
-    background-color: #1a1f2e !important;
-    border: 1px solid #374151 !important;
-    color: #f9fafb !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    color: #000000 !important;
     backdrop-filter: none !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
     z-index: 99999 !important;
     opacity: 1 !important;
     padding: 12px !important;
@@ -271,13 +271,13 @@
   /* Ensure tooltip arrow matches */
   [data-radix-tooltip-arrow],
   .radix-tooltip-arrow {
-    fill: #1a1f2e !important;
-    color: #1a1f2e !important;
+    fill: #ffffff !important;
+    color: #ffffff !important;
   }
   
   /* Additional tooltip content styling */
   [data-radix-tooltip-content] * {
-    color: #f9fafb !important;
+    color: #000000 !important;
   }
 
   .modern-button {
