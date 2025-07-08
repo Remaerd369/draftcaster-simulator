@@ -23,6 +23,7 @@ import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 import { useGuidance } from "@/hooks/useGuidance";
+import draftCasterLogo from "@assets/F3E062AF-D8C1-4336-9082-410E501DC03B_1752010003161.png";
 
 export default function MockDraftPage() {
   const [, setLocation] = useLocation();
@@ -2005,7 +2006,13 @@ export default function MockDraftPage() {
       <div className="min-h-screen p-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-5xl font-bold gradient-text mb-4">DraftCaster Simulator</h1>
+            <div className="flex justify-center mb-4">
+              <img 
+                src={draftCasterLogo} 
+                alt="DraftCaster Simulator" 
+                className="h-20 sm:h-24 w-auto object-contain"
+              />
+            </div>
             <p className="text-xl text-muted-foreground">Professional Fantasy Football Draft Experience</p>
           </div>
 
@@ -2603,10 +2610,16 @@ export default function MockDraftPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex-1">
-              <h1 className="text-lg sm:text-xl font-bold gradient-text">DraftCaster Simulator</h1>
-              <p className="text-sm text-muted-foreground">
-                Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
-              </p>
+              <div className="flex items-center gap-3">
+                <img 
+                  src={draftCasterLogo} 
+                  alt="DraftCaster Simulator" 
+                  className="h-8 sm:h-10 w-auto object-contain"
+                />
+                <p className="text-sm text-muted-foreground">
+                  Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
+                </p>
+              </div>
             </div>
             
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
