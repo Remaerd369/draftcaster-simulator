@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, BarChart3, Info } from "lucide-react";
+import { Download, BarChart3, Info, Trash2, Sparkles } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -18,6 +18,7 @@ interface CompletedDraft {
   completedAt: string;
   draftPosition: number;
   totalPicks: number;
+  isGuided?: boolean;
   userPicks: Array<{
     playerName: string;
     position: string;
@@ -55,6 +56,20 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
       console.error("Failed to fetch completed drafts:", error);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function deleteDraft(draftId: number) {
+    try {
+      const response = await fetch(`/api/drafts/${draftId}`, {
+        method: 'DELETE',
+      });
+      
+      if (response.ok) {
+        setCompletedDrafts(prev => prev.filter(d => d.id !== draftId));
+      }
+    } catch (error) {
+      console.error("Failed to delete draft:", error);
     }
   }
 
@@ -147,6 +162,27 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
     );
   }
 
+  if (loading) {
+    return (
+      <Card className="glass-card">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-white">
+            Completed Drafts
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8 text-gray-400">
+            Loading completed drafts...
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Separate guided and regular drafts
+  const guidedDrafts = completedDrafts.filter(draft => draft.isGuided);
+  const regularDrafts = completedDrafts.filter(draft => !draft.isGuided);
+
   if (completedDrafts.length === 0) {
     return (
       <Card className="glass-card">
@@ -166,82 +202,187 @@ export default function CompletedDrafts({}: CompletedDraftsProps) {
   }
 
   return (
-    <Card className="glass-card">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-white">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="flex items-center gap-2 cursor-help">
-                  Completed Drafts
-                  <Info className="h-4 w-4 text-gray-400" />
-                </div>
-              </TooltipTrigger>
-              <TooltipContent className="max-w-xs">
-                <div className="space-y-2">
-                  <p className="font-semibold">Your Draft History</p>
-                  <p className="text-xs">View past draft performances:</p>
-                  <ul className="text-xs space-y-1">
-                    <li>• <strong>Grades:</strong> Overall draft performance (A+ to F)</li>
-                    <li>• <strong>View Summary:</strong> Complete analysis with stacks & insights</li>
-                    <li>• <strong>Export CSV:</strong> Download picks for external analysis</li>
-                    <li>• <strong>Learn & Improve:</strong> See missed opportunities</li>
-                  </ul>
-                </div>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 px-3 sm:px-6">
-        {completedDrafts.map((draft) => {
-          return (
-            <div
-              key={draft.id}
-              className="p-3 sm:p-4 border border-border/30 rounded-lg hover:border-primary/50 transition-colors"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                    <div className="text-white font-medium">
-                      Draft from {new Date(draft.completedAt).toLocaleDateString()}
+    <div className="space-y-6">
+      {/* Guided Drafts Section */}
+      {guidedDrafts.length > 0 && (
+        <Card className="glass-card border-purple-500/30">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-white">
+              <Sparkles className="h-5 w-5 text-purple-400" />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-2 cursor-help">
+                      Guided Drafts
+                      <Info className="h-4 w-4 text-gray-400" />
                     </div>
-                    <div className={`font-bold text-lg ${getGradeColor(draft.grade)} self-start`}>
-                      {draft.grade}
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <div className="space-y-2">
+                      <p className="font-semibold">AI-Powered Draft History</p>
+                      <p className="text-xs">Drafts completed with DraftCaster guidance:</p>
+                      <ul className="text-xs space-y-1">
+                        <li>• <strong>Advanced Analysis:</strong> AI-driven insights</li>
+                        <li>• <strong>Exposure Tracking:</strong> Based on your history</li>
+                        <li>• <strong>Contrarian Picks:</strong> Against field trends</li>
+                        <li>• <strong>Stack Optimization:</strong> Personalized recommendations</li>
+                      </ul>
                     </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 px-3 sm:px-6">
+            {guidedDrafts.map((draft) => (
+              <div
+                key={draft.id}
+                className="p-3 sm:p-4 border border-purple-500/30 rounded-lg hover:border-purple-500/50 transition-colors bg-purple-500/5"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                      <div className="text-white font-medium">
+                        Draft from {new Date(draft.completedAt).toLocaleDateString()}
+                      </div>
+                      <div className={`font-bold text-lg ${getGradeColor(draft.grade)} self-start`}>
+                        {draft.grade}
+                      </div>
+                      <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30 text-xs">
+                        <Sparkles className="h-3 w-3 mr-1" />
+                        Guided
+                      </Badge>
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Position {draft.draftPosition} • {draft.userPicks.length} picks • 100% complete
+                    </div>
+                    <Badge variant="secondary" className="text-xs w-fit">
+                      Final Grade: {draft.grade}
+                    </Badge>
                   </div>
-                  <div className="text-sm text-gray-400">
-                    Position {draft.draftPosition} • {draft.userPicks.length} picks • 100% complete
-                  </div>
-                  <Badge variant="secondary" className="text-xs w-fit">
-                    Final Grade: {draft.grade}
-                  </Badge>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                  <Link href={`/draft-summary/${draft.sessionId}`} className="w-full sm:w-auto">
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Link href={`/draft-summary/${draft.sessionId}`} className="w-full sm:w-auto">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex items-center justify-center gap-2 border-purple-500/30 hover:border-purple-500 text-purple-400 hover:bg-purple-500/10 w-full sm:w-auto"
+                      >
+                        <BarChart3 className="h-4 w-4" />
+                        View Summary
+                      </Button>
+                    </Link>
                     <Button
+                      onClick={() => exportDraftCSV(draft)}
                       size="sm"
-                      variant="outline"
-                      className="flex items-center justify-center gap-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/10 w-full sm:w-auto"
+                      className="modern-button flex items-center justify-center gap-2 w-full sm:w-auto"
                     >
-                      <BarChart3 className="h-4 w-4" />
-                      View Summary
+                      <Download className="h-4 w-4" />
+                      Export CSV
                     </Button>
-                  </Link>
-                  <Button
-                    onClick={() => exportDraftCSV(draft)}
-                    size="sm"
-                    className="modern-button flex items-center justify-center gap-2 w-full sm:w-auto"
-                  >
-                    <Download className="h-4 w-4" />
-                    Export CSV
-                  </Button>
+                    <Button
+                      onClick={() => deleteDraft(draft.id)}
+                      size="sm"
+                      variant="ghost"
+                      className="flex items-center justify-center gap-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 w-full sm:w-auto"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </Button>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </CardContent>
-    </Card>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Regular Drafts Section */}
+      {regularDrafts.length > 0 && (
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-white">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div className="flex items-center gap-2 cursor-help">
+                      Standard Drafts
+                      <Info className="h-4 w-4 text-gray-400" />
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-xs">
+                    <div className="space-y-2">
+                      <p className="font-semibold">Standard Draft History</p>
+                      <p className="text-xs">View past draft performances:</p>
+                      <ul className="text-xs space-y-1">
+                        <li>• <strong>Grades:</strong> Overall draft performance (A+ to F)</li>
+                        <li>• <strong>View Summary:</strong> Complete analysis with stacks & insights</li>
+                        <li>• <strong>Export CSV:</strong> Download picks for external analysis</li>
+                        <li>• <strong>Learn & Improve:</strong> See missed opportunities</li>
+                      </ul>
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 px-3 sm:px-6">
+            {regularDrafts.map((draft) => (
+              <div
+                key={draft.id}
+                className="p-3 sm:p-4 border border-border/30 rounded-lg hover:border-primary/50 transition-colors"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                      <div className="text-white font-medium">
+                        Draft from {new Date(draft.completedAt).toLocaleDateString()}
+                      </div>
+                      <div className={`font-bold text-lg ${getGradeColor(draft.grade)} self-start`}>
+                        {draft.grade}
+                      </div>
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Position {draft.draftPosition} • {draft.userPicks.length} picks • 100% complete
+                    </div>
+                    <Badge variant="secondary" className="text-xs w-fit">
+                      Final Grade: {draft.grade}
+                    </Badge>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Link href={`/draft-summary/${draft.sessionId}`} className="w-full sm:w-auto">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="flex items-center justify-center gap-2 border-primary/30 hover:border-primary text-primary hover:bg-primary/10 w-full sm:w-auto"
+                      >
+                        <BarChart3 className="h-4 w-4" />
+                        View Summary
+                      </Button>
+                    </Link>
+                    <Button
+                      onClick={() => exportDraftCSV(draft)}
+                      size="sm"
+                      className="modern-button flex items-center justify-center gap-2 w-full sm:w-auto"
+                    >
+                      <Download className="h-4 w-4" />
+                      Export CSV
+                    </Button>
+                    <Button
+                      onClick={() => deleteDraft(draft.id)}
+                      size="sm"
+                      variant="ghost"
+                      className="flex items-center justify-center gap-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 w-full sm:w-auto"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </div>
   );
 }

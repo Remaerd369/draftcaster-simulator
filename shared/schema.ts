@@ -24,6 +24,8 @@ export const drafts = pgTable("drafts", {
   teams: jsonb("teams").$type<DraftTeam[]>().notNull().default([]),
   grade: text("grade"),
   status: text("status").notNull().default("active"), // active, completed, paused
+  isGuided: boolean("is_guided").notNull().default(false), // Track if draft used DraftCaster guidance
+  draftcasterToken: text("draftcaster_token"), // Store token if used
   currentRound: integer("current_round").notNull().default(1),
   currentPick: integer("current_pick").notNull().default(1),
   currentTeam: integer("current_team").notNull().default(1),

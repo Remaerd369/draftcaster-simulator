@@ -115,6 +115,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             picks: updatedPicks,
             status: 'completed',
             grade: gradeData.overall,
+            isGuided: !!userTokens.get(actualUserId), // Track if user has DraftCaster token
+            draftcasterToken: userTokens.get(actualUserId) || undefined,
             completedAt: new Date()
           });
           console.log('✅ Completed draft saved successfully');
@@ -211,6 +213,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             grade: gradeData.overall,
             picks: userPicks,
             teams: room.teams,
+            isGuided: !!userTokens.get(room.userId || 'user'), // Track if user has DraftCaster token
+            draftcasterToken: userTokens.get(room.userId || 'user') || undefined,
             completedAt: new Date()
           });
           
@@ -507,6 +511,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get completed drafts with grades and export data
+  app.delete("/api/drafts/:id", async (req, res) => {
+    try {
+      const draftId = parseInt(req.params.id);
+      
+      if (isNaN(draftId)) {
+        return res.status(400).json({ error: "Invalid draft ID" });
+      }
+      
+      const success = await storage.deleteDraft(draftId);
+      
+      if (success) {
+        res.json({ success: true });
+      } else {
+        res.status(404).json({ error: "Draft not found" });
+      }
+    } catch (error) {
+      console.error("Failed to delete draft:", error);
+      res.status(500).json({ error: "Failed to delete draft" });
+    }
+  });
+
   app.get("/api/drafts/completed", async (req, res) => {
     try {
       const { userId } = req.query;
@@ -545,6 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completedAt: draft.completedAt || draft.updatedAt,
           draftPosition: draft.draftPosition,
           totalPicks: userPicks.length,
+          isGuided: draft.isGuided || false,
           userPicks: userPicks.map((pick: any) => {
             const player = players.find(p => p.id === pick.playerId);
             return {
