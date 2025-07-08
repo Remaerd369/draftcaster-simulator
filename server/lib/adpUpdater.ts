@@ -14,6 +14,7 @@ interface DraftCasterADPData {
 
 const ADP_UPDATE_INTERVAL = 3600000; // 1 hour in milliseconds
 let lastUpdateCheck: Date | null = null;
+let lastDataVersion: string | null = null;
 
 export async function checkForADPUpdates(): Promise<boolean> {
   try {
@@ -55,24 +56,25 @@ export async function checkForADPUpdates(): Promise<boolean> {
         }))
     };
     
-    // Check if data is newer than our last update
-    const currentPlayers = await storage.getAllPlayers();
-    const ourLastUpdate = currentPlayers[0]?.updatedAt || new Date(0);
-    const theirLastUpdate = new Date(adpData.lastUpdated);
-
-    if (theirLastUpdate <= ourLastUpdate) {
-      console.log('✅ ADP data is up to date');
+    // Check if this is the same data version we already have
+    const currentDataVersion = adpData.lastUpdated || new Date().toISOString();
+    
+    if (lastDataVersion === currentDataVersion) {
+      console.log('✅ ADP data version unchanged, skipping update');
       lastUpdateCheck = new Date();
       return false;
     }
 
-    console.log(`📊 New ADP data available! Updating ${adpData.players.length} players...`);
-    
-    // Update our player database
-    await updatePlayerADP(adpData.players);
-    
+    console.log(`📊 New ADP data version detected! Full refresh with ${adpData.players.length} players...`);
+    console.log(`📊 Old version: ${lastDataVersion || 'none'}, New version: ${currentDataVersion}`);
+
+    // Perform full refresh - clear old data and insert new
+    await fullRefreshPlayerData(adpData.players);
+
+    // Store the new data version
+    lastDataVersion = currentDataVersion;
     lastUpdateCheck = new Date();
-    console.log('✅ ADP update complete');
+    console.log('✅ ADP full refresh complete');
     return true;
 
   } catch (error) {
@@ -81,48 +83,37 @@ export async function checkForADPUpdates(): Promise<boolean> {
   }
 }
 
-async function updatePlayerADP(newPlayers: DraftCasterADPData['players']): Promise<void> {
-  const currentPlayers = await storage.getAllPlayers();
-  const playerMap = new Map(currentPlayers.map(p => [p.name.toLowerCase(), p]));
+async function fullRefreshPlayerData(newPlayers: DraftCasterADPData['players']): Promise<void> {
+  // Clear existing players to avoid conflicts
+  console.log('🗑️ Clearing existing player data for fresh import...');
+  const db = await import('../db');
+  const { players } = await import('@shared/schema');
+  
+  // Delete all existing players
+  await db.db.delete(players);
+  
+  // Prepare fresh player data with sequential IDs
+  const freshPlayers: InsertPlayer[] = newPlayers.map((player, index) => ({
+    id: index + 1,  // Sequential IDs starting from 1
+    name: player.name,
+    position: player.position,
+    team: player.team,
+    adp: player.adp,
+    tier: player.tier || calculateTier(player.adp),
+    age: 0,  // Default values - these can be updated later
+    byeWeek: 0,
+    notes: ''
+  }));
 
-  const updates: InsertPlayer[] = [];
-  let newPlayerCount = 0;
-  let updatedPlayerCount = 0;
-
-  for (const newPlayer of newPlayers) {
-    const existingPlayer = playerMap.get(newPlayer.name.toLowerCase());
-    
-    if (existingPlayer) {
-      // Only update if ADP has changed
-      if (Math.abs(existingPlayer.adp - newPlayer.adp) > 0.01) {
-        updates.push({
-          id: existingPlayer.id,
-          name: existingPlayer.name,
-          position: newPlayer.position,
-          team: newPlayer.team,
-          adp: newPlayer.adp,
-          tier: newPlayer.tier || calculateTier(newPlayer.adp),
-          // Preserve other fields
-          age: existingPlayer.age,
-          byeWeek: existingPlayer.byeWeek,
-          notes: existingPlayer.notes
-        });
-        updatedPlayerCount++;
-      }
-    } else {
-      // Skip new players for now to avoid ID conflicts
-      newPlayerCount++;
-    }
-  }
-
-  if (updates.length > 0) {
-    await storage.bulkUpdatePlayers(updates);
-    console.log(`📝 Updated ${updatedPlayerCount} player ADPs`);
+  // Batch insert all players
+  const batchSize = 100;
+  for (let i = 0; i < freshPlayers.length; i += batchSize) {
+    const batch = freshPlayers.slice(i, i + batchSize);
+    await storage.bulkUpdatePlayers(batch);
+    console.log(`📝 Imported ${Math.min(i + batchSize, freshPlayers.length)}/${freshPlayers.length} players...`);
   }
   
-  if (newPlayerCount > 0) {
-    console.log(`ℹ️ Skipped ${newPlayerCount} new players to avoid conflicts`);
-  }
+  console.log(`✅ Successfully imported ${freshPlayers.length} players with fresh ADP data`);
 }
 
 function calculateTier(adp: number): number {
