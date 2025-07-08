@@ -25,8 +25,8 @@ export async function checkForADPUpdates(): Promise<boolean> {
       return false;
     }
 
-    // Fetch latest ADP data from DraftCaster
-    const response = await fetch('https://draftcaster.com/api/adp/latest', {
+    // Fetch latest ADP data from DraftCaster public API
+    const response = await fetch('https://draftcaster.com/api/players/adp-data', {
       headers: {
         'User-Agent': 'DraftCaster-Simulator/1.0',
         'Accept': 'application/json'
@@ -38,7 +38,22 @@ export async function checkForADPUpdates(): Promise<boolean> {
       return false;
     }
 
-    const adpData: DraftCasterADPData = await response.json();
+    const rawData = await response.json();
+    
+    // Transform API response to match our interface and filter out icon duplicates
+    const adpData: DraftCasterADPData = {
+      lastUpdated: rawData.lastUpdated || new Date().toISOString(),
+      players: rawData.players
+        .filter((p: any) => !p.name.includes(' icon'))  // Filter out icon duplicates
+        .filter((p: any) => p.adp !== null && p.adp !== undefined && p.adp > 0)  // Filter out null/invalid ADP values
+        .map((p: any) => ({
+          name: p.name,
+          position: p.position,
+          team: p.nflTeam || 'FA',  // Map nflTeam to team, default to FA if null
+          adp: p.adp,
+          tier: p.tier || calculateTier(p.adp)
+        }))
+    };
     
     // Check if data is newer than our last update
     const currentPlayers = await storage.getAllPlayers();
@@ -71,44 +86,42 @@ async function updatePlayerADP(newPlayers: DraftCasterADPData['players']): Promi
   const playerMap = new Map(currentPlayers.map(p => [p.name.toLowerCase(), p]));
 
   const updates: InsertPlayer[] = [];
+  let newPlayerCount = 0;
+  let updatedPlayerCount = 0;
 
   for (const newPlayer of newPlayers) {
     const existingPlayer = playerMap.get(newPlayer.name.toLowerCase());
     
     if (existingPlayer) {
-      // Update existing player
-      updates.push({
-        id: existingPlayer.id,
-        name: existingPlayer.name,
-        position: newPlayer.position,
-        team: newPlayer.team,
-        adp: newPlayer.adp,
-        tier: newPlayer.tier || calculateTier(newPlayer.adp),
-        // Preserve other fields
-        age: existingPlayer.age,
-        byeWeek: existingPlayer.byeWeek,
-        notes: existingPlayer.notes
-      });
+      // Only update if ADP has changed
+      if (Math.abs(existingPlayer.adp - newPlayer.adp) > 0.01) {
+        updates.push({
+          id: existingPlayer.id,
+          name: existingPlayer.name,
+          position: newPlayer.position,
+          team: newPlayer.team,
+          adp: newPlayer.adp,
+          tier: newPlayer.tier || calculateTier(newPlayer.adp),
+          // Preserve other fields
+          age: existingPlayer.age,
+          byeWeek: existingPlayer.byeWeek,
+          notes: existingPlayer.notes
+        });
+        updatedPlayerCount++;
+      }
     } else {
-      // Add new player
-      const maxId = Math.max(...currentPlayers.map(p => p.id), 0);
-      updates.push({
-        id: maxId + 1,
-        name: newPlayer.name,
-        position: newPlayer.position,
-        team: newPlayer.team,
-        adp: newPlayer.adp,
-        tier: newPlayer.tier || calculateTier(newPlayer.adp),
-        age: 0, // Default values for new players
-        byeWeek: 0,
-        notes: ''
-      });
+      // Skip new players for now to avoid ID conflicts
+      newPlayerCount++;
     }
   }
 
   if (updates.length > 0) {
     await storage.bulkUpdatePlayers(updates);
-    console.log(`📝 Updated ${updates.length} player ADPs`);
+    console.log(`📝 Updated ${updatedPlayerCount} player ADPs`);
+  }
+  
+  if (newPlayerCount > 0) {
+    console.log(`ℹ️ Skipped ${newPlayerCount} new players to avoid conflicts`);
   }
 }
 

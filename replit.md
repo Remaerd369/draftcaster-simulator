@@ -137,13 +137,16 @@ This is a full-stack React and Express application that simulates fantasy footba
   - ✅ Integrated makeStrategicPick function that evaluates position needs and strategy fit for intelligent AI picks
   - → AI opponents now draft with realistic fantasy football strategies making drafts more fun and challenging
 
-- January 8, 2025: Automatic ADP Updates from DraftCaster.com
+- January 8, 2025: Automatic ADP Updates from DraftCaster.com Public API
   - ✅ Implemented automatic ADP update checker that runs every hour
-  - ✅ Created adpUpdater service that fetches latest player data from draftcaster.com/api/adp-data
+  - ✅ Updated adpUpdater service to use new public API endpoint at draftcaster.com/api/players/adp-data
+  - ✅ Fixed field mapping to transform API response (nflTeam → team) for database compatibility
+  - ✅ Added filtering to remove duplicate icon entries from API response
+  - ✅ Modified update logic to only update existing players to avoid ID conflicts
   - ✅ Added bulkUpdatePlayers method to match players by name and update ADP values
   - ✅ Created manual update endpoint at POST /api/adp/check-updates for on-demand updates
   - ✅ Integrated ADP update checker into server startup process
-  - → System now automatically keeps player rankings current without manual intervention
+  - → System now automatically syncs with DraftCaster's public ADP data keeping rankings current
 
 - June 30, 2025: DraftCaster.com API Integration & Mobile Layout Optimization
   - ✅ Implemented complete API integration with draftcaster.com dashboard
