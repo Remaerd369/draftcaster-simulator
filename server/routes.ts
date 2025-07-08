@@ -725,6 +725,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Proxy endpoint for DraftCaster guidance API to bypass CORS
+  app.get("/api/draft-guidance/data/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      console.log('🔗 Proxying guidance request for token:', token?.substring(0, 20) + '...');
+      
+      // Make server-side request to DraftCaster API
+      const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        }
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ DraftCaster API error:', errorText);
+        return res.status(response.status).json({ 
+          error: `DraftCaster API error: ${response.status}`,
+          details: errorText 
+        });
+      }
+      
+      const data = await response.json();
+      console.log('✅ Successfully proxied guidance data');
+      
+      // Forward the response with proper CORS headers
+      res.setHeader('Cache-Control', 'public, max-age=300'); // Cache for 5 minutes
+      res.json(data);
+      
+    } catch (error) {
+      console.error('❌ Proxy error:', error);
+      res.status(500).json({ 
+        error: 'Failed to fetch guidance data',
+        details: error.message 
+      });
+    }
+  });
+
   app.get("/api/players", async (req, res) => {
     try { 
       res.json(await storage.getAllPlayers()); 

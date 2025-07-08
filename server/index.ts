@@ -1,10 +1,27 @@
 import express, { type Request, Response, NextFunction } from "express";
+import cors from "cors";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { startADPUpdateChecker } from "./lib/adpUpdater";
 import { registerADPRoutes } from "./routes/adp";
 
 const app = express();
+
+// Configure CORS to allow requests from draftcaster.com
+app.use(cors({
+  origin: [
+    'https://draftcaster.com',
+    'https://www.draftcaster.com',
+    'http://localhost:3000',
+    'http://localhost:5173',
+    // Allow all origins for now to ensure it works
+    true
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept']
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 

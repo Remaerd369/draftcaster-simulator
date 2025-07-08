@@ -24,12 +24,12 @@ export function useGuidance() {
         console.log('🎯 Guided draft mode activated with token');
         setIsGuidedDraft(true);
         
-        const apiUrl = `https://draftcaster.com/api/draft-guidance/data/${token}`;
-        console.log('🔗 Fetching guidance data from:', apiUrl);
+        // Use local proxy endpoint to bypass CORS
+        const apiUrl = `/api/draft-guidance/data/${token}`;
+        console.log('🔗 Fetching guidance data from proxy:', apiUrl);
         
         try {
           const response = await fetch(apiUrl, {
-            mode: 'cors',
             headers: {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
