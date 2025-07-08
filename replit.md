@@ -127,6 +127,17 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Removed DraftCaster Integration UI & CSP Analysis
+  - ✅ Removed "Automatic DraftCaster Dashboard Integration (Optional)" section from DraftSetupForm.tsx
+  - ✅ Removed same section from mock-draft.tsx setup form
+  - ✅ Removed input field for "Enter your DraftCaster auth token (optional)"
+  - ✅ Removed helper text "Get your auth token from DraftCaster.com dashboard → Generate Auth Token"
+  - ✅ Analyzed Content Security Policy (CSP) error - confirmed simulator code doesn't use eval()
+  - ✅ Verified all JavaScript parsing uses safe JSON.parse() method, not eval()
+  - ✅ Confirmed CSP restrictions on simulator.draftcaster.com won't affect functionality
+  - → Guided draft feature still works via URL parameters (?token=xxx&guided=true)
+  - → DraftCaster API integration remains functional without UI elements
+
 - January 9, 2025: DraftCaster Logo Integration & Tooltip Styling Update
   - ✅ Replaced text-based "DraftCaster Simulator" branding with new logo image throughout application
   - ✅ Updated DraftSetupForm component to display logo prominently on home page (h-20 sm:h-24 sizing)

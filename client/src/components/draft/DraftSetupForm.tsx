@@ -162,42 +162,7 @@ export default function DraftSetupForm({ onStartDraft, isLoading }: DraftSetupFo
                 </div>
               </div>
 
-              {/* DraftCaster Dashboard Integration */}
-              <div>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
-                        Automatic DraftCaster Dashboard Integration (Optional)
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </label>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
-                      <div className="space-y-2">
-                        <p className="font-semibold">Sync to DraftCaster.com Dashboard</p>
-                        <p className="text-xs">Connect your completed drafts to your DraftCaster dashboard:</p>
-                        <ul className="text-xs space-y-1">
-                          <li>• Generate auth token from DraftCaster.com dashboard</li>
-                          <li>• Completed drafts automatically appear in your history</li>
-                          <li>• Full analytics, grades, and export options</li>
-                          <li>• Cross-platform draft tracking</li>
-                        </ul>
-                        <p className="text-xs text-gray-300">Leave blank to use simulator without dashboard sync.</p>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                <Input
-                  type="password"
-                  placeholder="Enter your DraftCaster auth token (optional)"
-                  value={draftcasterToken}
-                  onChange={(e) => setDraftcasterToken(e.target.value)}
-                  className="glass-input"
-                />
-                <p className="text-xs text-gray-400 mt-2">
-                  Get your auth token from DraftCaster.com dashboard → Generate Auth Token
-                </p>
-              </div>
+
 
               <div className="pt-6 border-t border-gray-200">
                 <TooltipProvider>
