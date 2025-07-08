@@ -70,7 +70,31 @@ export default function MockDraftPage() {
     } else {
       // Check for existing draft session in localStorage
       const storedSessionId = localStorage.getItem('draftcaster_current_session');
-      if (storedSessionId) {
+      const lastActivity = localStorage.getItem('draftcaster_last_activity');
+      
+      if (storedSessionId && lastActivity) {
+        const now = Date.now();
+        const lastActivityTime = parseInt(lastActivity);
+        const thirtyMinutes = 30 * 60 * 1000; // 30 minutes in milliseconds
+        
+        if (now - lastActivityTime > thirtyMinutes) {
+          console.log('🕒 Draft session expired after 30 minutes of inactivity, clearing and redirecting to home');
+          localStorage.removeItem('draftcaster_current_session');
+          localStorage.removeItem('draftcaster_last_activity');
+          // Clear any polling intervals
+          if (pollInterval) {
+            clearInterval(pollInterval);
+            setPollInterval(null);
+          }
+          // Don't attempt to resume, just show the setup form
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+          console.log('📱 Restoring draft session from localStorage:', storedSessionId);
+          resumeDraftBySessionId(storedSessionId);
+        }
+      } else if (storedSessionId) {
+        // If we have a session but no activity timestamp, set one now
+        localStorage.setItem('draftcaster_last_activity', Date.now().toString());
         console.log('📱 Restoring draft session from localStorage:', storedSessionId);
         resumeDraftBySessionId(storedSessionId);
       } else {
@@ -115,6 +139,7 @@ export default function MockDraftPage() {
         
         // Store session in localStorage for persistence
         localStorage.setItem('draftcaster_current_session', room.roomCode);
+        localStorage.setItem('draftcaster_last_activity', Date.now().toString());
         console.log('💾 Restored and stored session in localStorage:', room.roomCode);
         console.log('🎯 Loaded player pool with', players.length, 'players');
         
@@ -232,6 +257,29 @@ export default function MockDraftPage() {
     serverHas23Picks: "should be 23 from server"
   });
 
+  // Update last activity timestamp whenever user interacts
+  function updateActivityTimestamp() {
+    if (draftState?.sessionId) {
+      localStorage.setItem('draftcaster_last_activity', Date.now().toString());
+    }
+  }
+
+  // Track activity on any user interaction
+  useEffect(() => {
+    const handleUserActivity = () => updateActivityTimestamp();
+    
+    // Listen for various user interactions
+    document.addEventListener('click', handleUserActivity);
+    document.addEventListener('keydown', handleUserActivity);
+    document.addEventListener('scroll', handleUserActivity);
+    
+    return () => {
+      document.removeEventListener('click', handleUserActivity);
+      document.removeEventListener('keydown', handleUserActivity);
+      document.removeEventListener('scroll', handleUserActivity);
+    };
+  }, [draftState?.sessionId]);
+
   // --- Draft controls ---
 
   async function handleStartDraft() {
@@ -273,6 +321,7 @@ export default function MockDraftPage() {
       
       // Store session in localStorage for persistence on refresh
       localStorage.setItem('draftcaster_current_session', state.sessionId);
+      localStorage.setItem('draftcaster_last_activity', Date.now().toString());
       console.log('💾 Stored session in localStorage:', state.sessionId);
       
       // If token is provided, redirect to activate guided draft mode

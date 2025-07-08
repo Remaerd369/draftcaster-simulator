@@ -127,6 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Implemented Auto-Exit Functionality with 30-Minute Inactivity Timer
+  - ✅ Added automatic session expiration for drafts inactive for more than 30 minutes
+  - ✅ Session expiration check runs on page load and clears expired sessions from localStorage
+  - ✅ Activity tracking updates timestamp on all user interactions (clicks, keyboard, scrolling)
+  - ✅ Initial activity timestamp set when starting new draft or resuming existing draft
+  - ✅ Expired sessions automatically redirect to home page (setup form) on page load
+  - → Prevents users from getting stuck in abandoned draft sessions
+  - → All user activity resets the 30-minute timer, ensuring active drafts are never interrupted
+
 - January 10, 2025: Updated DraftCaster Simulator Logo & Fixed CORS Integration
   - ✅ Replaced logo with new DraftCaster Simulator branding across all pages
   - ✅ Updated DraftHeader, DraftSetupForm, and mock-draft.tsx with new logo asset
