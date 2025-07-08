@@ -62,7 +62,8 @@ app.use((req, res, next) => {
   const server = await registerRoutes(app);
   
   // Start the ADP update checker
-  startADPUpdateChecker();
+  // DISABLED: Using only CSV data, no API merging
+  // startADPUpdateChecker();
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

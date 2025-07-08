@@ -2666,8 +2666,8 @@ export default function MockDraftPage() {
   // --- Draft Room ---
   return (
     <div className="min-h-screen" id="top">
-      {/* Header */}
-      <div className="glass-card border-b border-border/30 p-3 sm:p-4">
+      {/* Header - Fixed/Sticky */}
+      <div className="fixed top-0 left-0 right-0 z-50 glass-card border-b border-border/30 p-3 sm:p-4 backdrop-blur-lg">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex-1">
@@ -3057,7 +3057,8 @@ export default function MockDraftPage() {
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto p-4 space-y-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
+      {/* Main Content - Add padding top for fixed header */}
+      <div className="max-w-7xl mx-auto p-4 pt-24 space-y-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
         {/* Available Players - Mobile First */}
         <div className="order-1 lg:order-3 lg:col-span-1 space-y-4">
           <Card className="glass-card h-fit">

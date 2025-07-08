@@ -127,14 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- January 10, 2025: Updated Player Database with New DraftKings ADP Rankings
-  - ✅ Updated CSV file path to use new DkPreDraftRankings (6)_1752017632130.csv file
-  - ✅ Successfully loaded 372 players from updated CSV with 2025 rankings data
-  - ✅ Merged with API data for total of 421 active players with current ADP values
-  - ✅ Removed all old data files including obsolete JSON file and pasted text files
-  - ✅ Fixed duplicate player issues with enhanced deduplication logic
-  - → Players now show updated ADP values (e.g., Ja'Marr Chase at 1.14, Saquon Barkley at 2.78)
-  - → System automatically merges CSV and API data sources for comprehensive player pool
+- January 10, 2025: Updated Player Database with New DraftKings ADP Rankings & Easy Update System
+  - ✅ Implemented automatic CSV file detection system - finds latest DraftKings file in attached_assets
+  - ✅ System now uses ONLY CSV data (369 players) - no API merging for complete data integrity  
+  - ✅ Disabled ADP update checker to prevent any external data contamination
+  - ✅ CSV loader automatically finds files matching pattern: "DkPreDraftRankings*.csv"
+  - ✅ Currently using: DkPreDraftRankings (6)_1752018632177.csv  
+  - → To update ADP data: Simply upload new DraftKings CSV to attached_assets folder
+  - → System automatically detects and uses the newest file based on filename sorting
+  - → AI opponents fetch current player data dynamically from database
 
 - January 10, 2025: Implemented Auto-Exit Functionality with 30-Minute Inactivity Timer
   - ✅ Added automatic session expiration for drafts inactive for more than 30 minutes

@@ -12,7 +12,27 @@ export interface CSVPlayer {
 
 export function loadPlayersFromLatestCSV(): CSVPlayer[] {
   try {
-    const csvPath = join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (6)_1752018372849.csv');
+    const fs = require('fs');
+    const assetsDir = join(process.cwd(), 'attached_assets');
+    
+    // Find all DraftKings CSV files
+    const files = fs.readdirSync(assetsDir);
+    const dkCsvFiles = files.filter((file: string) => 
+      file.startsWith('DkPreDraftRankings') && file.endsWith('.csv')
+    );
+    
+    if (dkCsvFiles.length === 0) {
+      console.error('❌ No DraftKings CSV files found in attached_assets');
+      return [];
+    }
+    
+    // Sort to get the latest file (assuming newer files have higher numbers/timestamps)
+    dkCsvFiles.sort((a: string, b: string) => b.localeCompare(a));
+    const latestCsvFile = dkCsvFiles[0];
+    
+    console.log(`📄 Using latest DraftKings CSV: ${latestCsvFile}`);
+    
+    const csvPath = join(assetsDir, latestCsvFile);
     const csvContent = readFileSync(csvPath, 'utf8');
     const lines = csvContent.split('\n');
     
