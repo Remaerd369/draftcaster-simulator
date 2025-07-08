@@ -281,6 +281,27 @@
     color: #000000 !important;
   }
 
+  /* Mobile tooltip fixes */
+  @media (max-width: 768px) {
+    /* Make tooltips work on tap for mobile */
+    [data-radix-tooltip-trigger] {
+      cursor: pointer !important;
+    }
+    
+    /* Ensure tooltips are visible when open on mobile */
+    [data-radix-tooltip-content][data-state="open"] {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+    
+    /* Adjust tooltip positioning for mobile */
+    [data-radix-tooltip-content] {
+      max-width: calc(100vw - 32px) !important;
+      margin: 0 16px !important;
+    }
+  }
+
   .modern-button {
     @apply glass-card px-6 py-3 rounded-xl font-semibold transition-all duration-300;
     @apply border border-primary text-primary;
