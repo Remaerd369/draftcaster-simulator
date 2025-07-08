@@ -2,7 +2,7 @@ import { players, drafts, draftRooms, type Player, type Draft, type DraftRoom, t
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 import { validatePlayerTeam } from "./roster-validator";
-import { ADPParser } from "./adp-parser";
+// CSV parsing logic integrated directly
 
 export interface IStorage {
   // Players
@@ -154,9 +154,30 @@ export class DatabaseStorage implements IStorage {
   }
 
   async bulkUpdatePlayers(playersData: InsertPlayer[]): Promise<void> {
-    // Clear existing players and insert new ones
-    await db.delete(players);
-    await db.insert(players).values(playersData);
+    // Update existing players by matching on name
+    const existingPlayers = await this.getAllPlayers();
+    const playersByName = new Map(existingPlayers.map(p => [p.name, p]));
+    
+    for (const playerData of playersData) {
+      const existingPlayer = playersByName.get(playerData.name);
+      
+      if (existingPlayer) {
+        // Update existing player
+        await db
+          .update(players)
+          .set({
+            ...playerData,
+            lastUpdated: new Date()
+          })
+          .where(eq(players.id, existingPlayer.id));
+      } else {
+        // Insert new player
+        await db.insert(players).values({
+          ...playerData,
+          lastUpdated: new Date()
+        });
+      }
+    }
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {

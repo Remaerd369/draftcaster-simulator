@@ -7,7 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Download, Settings, Award, TrendingDown, Users, BarChart3, X, Info } from "lucide-react";
+import { Download, Settings, Award, TrendingDown, Users, BarChart3, X, Info, AlertTriangle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Tooltip,
   TooltipContent,
@@ -16,10 +17,12 @@ import {
 } from "@/components/ui/tooltip";
 import CompletedDrafts from "@/components/CompletedDrafts";
 import StackAnalysis from "@/components/StackAnalysis";
+import GuidancePanel from "@/components/draft/GuidancePanel";
 import type { Player } from "@shared/schema";
 import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
+import { useGuidance } from "@/hooks/useGuidance";
 
 export default function MockDraftPage() {
   const [, setLocation] = useLocation();
@@ -41,6 +44,18 @@ export default function MockDraftPage() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [hasNavigatedToSummary, setHasNavigatedToSummary] = useState(false);
   const [draftcasterToken, setDraftcasterToken] = useState("");
+
+  // Guidance hook - only active when guided=true in URL
+  const {
+    guidanceData,
+    isGuidedDraft,
+    guidanceError,
+    getPlayerHighlight,
+    evaluateStack,
+    getPositionRecommendations,
+    analyzeCurrentBuild,
+    getContrarianTargets
+  } = useGuidance();
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
@@ -2511,7 +2526,7 @@ export default function MockDraftPage() {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
-                          DraftCaster Dashboard Integration (Optional)
+                          Automatic DraftCaster Dashboard Integration (Optional)
                           <Info className="h-4 w-4 text-gray-400" />
                         </label>
                       </TooltipTrigger>
@@ -2970,7 +2985,7 @@ export default function MockDraftPage() {
 
       <div className="max-w-7xl mx-auto p-4 space-y-6 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">
         {/* Available Players - Mobile First */}
-        <div className="order-1 lg:order-3 lg:col-span-1">
+        <div className="order-1 lg:order-3 lg:col-span-1 space-y-4">
           <Card className="glass-card h-fit">
             <CardHeader className="pb-4">
               <CardTitle className="text-white">Available Players</CardTitle>
@@ -3011,6 +3026,7 @@ export default function MockDraftPage() {
                   const highlights = getPlayerHighlights(player);
                   const userPicks = draftState?.teams[draftState.userTeamIndex]?.picks || [];
                   const strategyBadges = getRosterStrategies(userPicks);
+                  const exposureHighlight = isGuidedDraft ? getPlayerHighlight(player.name) : null;
                   
                   return (
                     <div
@@ -3124,6 +3140,24 @@ export default function MockDraftPage() {
                             <span className="text-primary">ADP {player.adp}</span>
                           )}
                         </div>
+
+                        {/* Exposure Badge - Only in Guided Mode */}
+                        {exposureHighlight && (
+                          <div className="mt-2">
+                            <Badge 
+                              variant="outline" 
+                              className={`text-xs border ${
+                                exposureHighlight.color === 'green' 
+                                  ? 'border-green-500 bg-green-500/10 text-green-400' 
+                                  : exposureHighlight.color === 'yellow'
+                                  ? 'border-yellow-500 bg-yellow-500/10 text-yellow-400'
+                                  : 'border-red-500 bg-red-500/10 text-red-400'
+                              }`}
+                            >
+                              {exposureHighlight.message}
+                            </Badge>
+                          </div>
+                        )}
                         
                         {/* Stack & Strategy Guidance Badges (Bottom Area) */}
                         {(highlights.stackBadges?.length > 0 || highlights.strategyGuidance?.length > 0) && (
@@ -3204,6 +3238,27 @@ export default function MockDraftPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Guidance Panel - Only in Guided Mode */}
+          {isGuidedDraft && draftState && (
+            <GuidancePanel
+              guidanceData={guidanceData}
+              currentPicks={draftState.teams[draftState.userTeamIndex]?.picks || []}
+              draftPosition={setupOptions.draftPosition}
+              analyzeCurrentBuild={analyzeCurrentBuild}
+              getContrarianTargets={getContrarianTargets}
+            />
+          )}
+
+          {/* Guidance Error Alert */}
+          {isGuidedDraft && guidanceError && (
+            <Alert className="border-red-500/50 bg-red-500/10">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription className="text-sm">
+                {guidanceError}
+              </AlertDescription>
+            </Alert>
+          )}
         </div>
 
         {/* Draft Board - Smaller on mobile */}

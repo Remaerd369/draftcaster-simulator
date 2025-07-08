@@ -127,6 +127,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 8, 2025: Automatic ADP Updates from DraftCaster.com
+  - ✅ Implemented automatic ADP update checker that runs every hour
+  - ✅ Created adpUpdater service that fetches latest player data from draftcaster.com/api/adp-data
+  - ✅ Added bulkUpdatePlayers method to match players by name and update ADP values
+  - ✅ Created manual update endpoint at POST /api/adp/check-updates for on-demand updates
+  - ✅ Integrated ADP update checker into server startup process
+  - → System now automatically keeps player rankings current without manual intervention
+
 - June 30, 2025: DraftCaster.com API Integration & Mobile Layout Optimization
   - ✅ Implemented complete API integration with draftcaster.com dashboard
   - ✅ Added POST endpoint to https://draftcaster.com/api/simulator/save-draft for automatic draft submission

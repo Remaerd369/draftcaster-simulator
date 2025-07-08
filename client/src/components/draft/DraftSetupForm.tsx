@@ -163,7 +163,7 @@ export default function DraftSetupForm({ onStartDraft, isLoading }: DraftSetupFo
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
-                        DraftCaster Dashboard Integration (Optional)
+                        Automatic DraftCaster Dashboard Integration (Optional)
                         <Info className="h-4 w-4 text-gray-400" />
                       </label>
                     </TooltipTrigger>
