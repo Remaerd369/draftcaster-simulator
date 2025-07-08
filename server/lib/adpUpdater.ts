@@ -93,29 +93,34 @@ async function fullRefreshPlayerData(newPlayers: DraftCasterADPData['players']):
   // Delete all existing players
   await db.db.delete(players);
   
-  // Load players from CSV file to ensure we have all players
+  // Load players from CSV file - USE ONLY CSV DATA
   const csvPlayers = loadPlayersFromLatestCSV();
   console.log(`📄 Loaded ${csvPlayers.length} players from CSV file`);
   
-  // Merge API and CSV data to get comprehensive player list
-  const mergedPlayers = mergePlayerData(newPlayers, csvPlayers);
-  console.log(`🔀 Merged to ${mergedPlayers.length} total players (API + CSV)`);
+  // Convert CSV players to InsertPlayer format without merging API data
+  const playersToInsert: InsertPlayer[] = csvPlayers.map((p, index) => ({
+    id: index + 1, // Sequential IDs starting from 1
+    name: p.name,
+    position: p.position,
+    team: p.team,
+    adp: p.adp,
+    tier: calculateTier(p.adp),
+    age: 0,
+    byeWeek: 0,
+    notes: ''
+  }));
   
-  // Log if we found specific players like Darren Waller
-  const wallerCheck = mergedPlayers.find(p => p.name.toLowerCase().includes('waller'));
-  if (wallerCheck) {
-    console.log(`✅ Found ${wallerCheck.name} - ${wallerCheck.position} - ${wallerCheck.team} - ADP: ${wallerCheck.adp}`);
-  }
-
+  console.log(`📊 Using ${playersToInsert.length} players from DraftKings CSV (no API merge)`);
+  
   // Batch insert all players
   const batchSize = 100;
-  for (let i = 0; i < mergedPlayers.length; i += batchSize) {
-    const batch = mergedPlayers.slice(i, i + batchSize);
+  for (let i = 0; i < playersToInsert.length; i += batchSize) {
+    const batch = playersToInsert.slice(i, i + batchSize);
     await storage.bulkUpdatePlayers(batch);
-    console.log(`📝 Imported ${Math.min(i + batchSize, mergedPlayers.length)}/${mergedPlayers.length} players...`);
+    console.log(`📝 Imported ${Math.min(i + batchSize, playersToInsert.length)}/${playersToInsert.length} players...`);
   }
   
-  console.log(`✅ Successfully imported ${mergedPlayers.length} players with fresh ADP data`);
+  console.log(`✅ Successfully imported ${playersToInsert.length} players from DraftKings CSV data only`);
 }
 
 function calculateTier(adp: number): number {

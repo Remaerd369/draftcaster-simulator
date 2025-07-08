@@ -12,7 +12,7 @@ export interface CSVPlayer {
 
 export function loadPlayersFromLatestCSV(): CSVPlayer[] {
   try {
-    const csvPath = join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (6)_1752017632130.csv');
+    const csvPath = join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (6)_1752018372849.csv');
     const csvContent = readFileSync(csvPath, 'utf8');
     const lines = csvContent.split('\n');
     

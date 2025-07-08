@@ -48,7 +48,7 @@ export class DatabaseStorage implements IStorage {
       const fs = await import('fs');
       const path = await import('path');
       
-      const csvPath = path.join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (6)_1752017632130.csv');
+      const csvPath = path.join(process.cwd(), 'attached_assets', 'DkPreDraftRankings (6)_1752018372849.csv');
       const csvContent = fs.readFileSync(csvPath, 'utf-8');
       const lines = csvContent.split('\n');
       
@@ -136,17 +136,40 @@ export class DatabaseStorage implements IStorage {
   async getAllPlayers(): Promise<Player[]> {
     const result = await db.select().from(players).orderBy(players.adp);
     
-    // Deduplicate players by name, keeping the one with the lowest ADP
+    // Normalize player name for deduplication
+    const normalizePlayerName = (name: string): string => {
+      return name
+        .toLowerCase()
+        .replace(/\s+jr\.?$/i, ' jr') // Normalize Jr./Jr/jr variations
+        .replace(/\s+sr\.?$/i, ' sr') // Normalize Sr./Sr/sr variations
+        .replace(/\s+iii$/i, ' iii')   // Normalize III variations
+        .replace(/\s+ii$/i, ' ii')     // Normalize II variations
+        .replace(/\s+i$/i, ' i')       // Normalize I variations
+        .replace(/\s+/g, ' ')          // Normalize multiple spaces
+        .trim();
+    };
+    
+    // Deduplicate players by normalized name, keeping the one with the lowest ADP
     const uniquePlayers = new Map<string, Player>();
     for (const player of result) {
-      const key = `${player.name}-${player.position}-${player.team}`;
+      const normalizedName = normalizePlayerName(player.name);
+      const key = `${normalizedName}-${player.position}-${player.team}`;
       const existing = uniquePlayers.get(key);
-      if (!existing || player.adp < existing.adp) {
+      
+      // Keep the player with the better ADP (non-zero and lower)
+      if (!existing || (player.adp > 0 && (existing.adp === 0 || player.adp < existing.adp))) {
         uniquePlayers.set(key, player);
       }
     }
     
-    const dedupedResult = Array.from(uniquePlayers.values()).sort((a, b) => a.adp - b.adp);
+    const dedupedResult = Array.from(uniquePlayers.values()).sort((a, b) => {
+      // Sort by ADP, with 0 ADP players at the end
+      if (a.adp === 0 && b.adp === 0) return 0;
+      if (a.adp === 0) return 1;
+      if (b.adp === 0) return -1;
+      return a.adp - b.adp;
+    });
+    
     console.log(`📊 Retrieved ${dedupedResult.length} unique players (from ${result.length} total), top 5:`, dedupedResult.slice(0, 5).map(p => `${p.name} (ADP: ${p.adp})`));
     return dedupedResult;
   }
