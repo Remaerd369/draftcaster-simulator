@@ -249,16 +249,17 @@
     background-color: hsla(var(--accent), 0.2);
   }
 
-  /* Tooltip styling - white background with black text */
+  /* Tooltip styling - white background with black text and backdrop blur */
   [data-radix-tooltip-content],
   .radix-tooltip-content,
   [role="tooltip"] {
-    background: #ffffff !important;
-    background-color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    background-color: rgba(255, 255, 255, 0.95) !important;
     border: 1px solid #e5e7eb !important;
     color: #000000 !important;
-    backdrop-filter: none !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 0 40px rgba(0, 0, 0, 0.05) !important;
     z-index: 99999 !important;
     opacity: 1 !important;
     padding: 12px !important;
