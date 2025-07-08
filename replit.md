@@ -127,6 +127,16 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Updated DraftCaster Simulator Logo & Fixed CORS Integration
+  - ✅ Replaced logo with new DraftCaster Simulator branding across all pages
+  - ✅ Updated DraftHeader, DraftSetupForm, and mock-draft.tsx with new logo asset
+  - ✅ Fixed CORS issue by implementing server-side proxy endpoint for DraftCaster API
+  - ✅ Added CORS middleware configuration to allow cross-origin requests
+  - ✅ Created `/api/draft-guidance/data/:token` proxy endpoint to bypass browser CORS restrictions
+  - ✅ Updated useGuidance hook to use local proxy instead of direct API calls
+  - → Guided draft integration now works seamlessly with DraftCaster.com
+  - → New logo displays "DRAFT CASTER SIMULATOR" with professional blue/green gradient design
+
 - January 10, 2025: Removed DraftCaster Integration UI & CSP Analysis
   - ✅ Removed "Automatic DraftCaster Dashboard Integration (Optional)" section from DraftSetupForm.tsx
   - ✅ Removed same section from mock-draft.tsx setup form

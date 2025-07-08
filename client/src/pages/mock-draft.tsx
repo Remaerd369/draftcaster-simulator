@@ -23,7 +23,7 @@ import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 import { useGuidance } from "@/hooks/useGuidance";
-import draftCasterLogo from "@assets/F3E062AF-D8C1-4336-9082-410E501DC03B_1752010003161.png";
+import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
 
 export default function MockDraftPage() {
   const [, setLocation] = useLocation();

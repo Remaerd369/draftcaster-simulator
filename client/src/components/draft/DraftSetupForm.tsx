@@ -6,7 +6,7 @@ import { Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { STRATEGY_OPTIONS } from "@/lib/draft-constants";
 import type { DraftSetupOptions } from "@/types/draft";
-import draftCasterLogo from "@assets/F3E062AF-D8C1-4336-9082-410E501DC03B_1752010003161.png";
+import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
 
 interface DraftSetupFormProps {
   onStartDraft: (username: string, setupOptions: DraftSetupOptions, token: string) => void;
