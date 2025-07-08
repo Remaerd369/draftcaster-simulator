@@ -9,14 +9,26 @@ export function useGuidance() {
 
   useEffect(() => {
     async function initializeGuidance() {
+      // Log current URL for debugging
+      console.log('🔍 Current URL:', window.location.href);
+      console.log('🔍 URL Search params:', window.location.search);
+      
       const urlParams = new URLSearchParams(window.location.search);
       const token = urlParams.get('token');
       const guided = urlParams.get('guided');
+      
+      console.log('🔍 Parsed params - token:', token ? `${token.substring(0, 20)}...` : 'null');
+      console.log('🔍 Parsed params - guided:', guided);
 
       if (token && guided === 'true') {
+        console.log('🎯 Guided draft mode activated with token');
         setIsGuidedDraft(true);
+        
+        const apiUrl = `https://draftcaster.com/api/draft-guidance/data/${token}`;
+        console.log('🔗 Fetching guidance data from:', apiUrl);
+        
         try {
-          const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+          const response = await fetch(apiUrl, {
             mode: 'cors',
             headers: {
               'Accept': 'application/json',
@@ -24,31 +36,48 @@ export function useGuidance() {
             }
           });
           
+          console.log('📡 API Response status:', response.status);
+          console.log('📡 API Response headers:', response.headers);
+          
           if (response.ok) {
             const data = await response.json();
             setGuidanceData(data);
             console.log('✅ Draft guidance data loaded successfully');
+            console.log('📊 Guidance data summary:', {
+              userDraftCount: data.userDraftCount,
+              fieldDraftCount: data.fieldDraftCount,
+              hasExposures: !!data.playerExposures,
+              hasContrarianTargets: !!data.contrarianTargets
+            });
           } else {
             const errorText = await response.text();
+            console.error('❌ API Error Response:', errorText);
+            
             let errorMessage = 'Failed to load guidance data';
             try {
               const errorJson = JSON.parse(errorText);
               errorMessage = errorJson.error || errorMessage;
             } catch {
-              errorMessage = `Failed to load guidance data (${response.status})`;
+              errorMessage = `Failed to load guidance data (HTTP ${response.status})`;
             }
             setGuidanceError(errorMessage);
             console.error('Guidance API error:', errorMessage);
           }
         } catch (error) {
-          console.error('Failed to connect to guidance API:', error);
+          console.error('❌ Failed to connect to guidance API:', error);
+          console.error('Error type:', error instanceof TypeError ? 'TypeError' : error.constructor.name);
+          console.error('Error message:', error.message);
+          
           // More descriptive error message
           if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-            setGuidanceError('Unable to connect to guidance API. Please check your internet connection or try again later.');
+            setGuidanceError('Unable to connect to guidance API. This may be a CORS issue or network problem.');
+            console.error('🚫 Likely CORS issue - check if draftcaster.com allows requests from:', window.location.origin);
           } else {
             setGuidanceError('Failed to connect to guidance API. Please ensure you have a valid token.');
           }
         }
+      } else {
+        console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);
       }
     }
 
