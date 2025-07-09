@@ -127,6 +127,18 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 9, 2025: Implemented Advanced Player Card UX Features for Guided Drafts
+  - ✅ Enlarged ADP display - now shows prominently on right side of player cards (large font)
+  - ✅ Added Magnet Picks indicator (🧲) - alerts when player fits multiple high-value stacks
+  - ✅ Added Field Leverage indicator (💎) - highlights contrarian plays with <5% field ownership  
+  - ✅ Added Smart Stack Advisor (🎯) - shows when player creates stack AND fits build needs
+  - ✅ Implemented Draft Path Tooltip - hover effect shows how pick changes build strategy
+  - ✅ Added Exposure Flip detection (⚖️) - warns when diversification from overexposed teams needed
+  - ✅ Added Diversifier Mode (🔄) - alerts when team was already used in previous drafts
+  - ✅ Created Mini Correlation Grid - visualizes QB/WR/TE connections at bottom of player list
+  - → All features activate only when DraftCaster token is provided for guided drafts
+  - → Advanced tooltips provide detailed strategic context for each indicator
+
 - July 9, 2025: Clarified Contrarian Targets Definition in Guidance Panel
   - ✅ Updated "Contrarian Targets" to "True Contrarian Targets" with explanatory text
   - ✅ Added clarification that these are stacks with LOW field ownership, not popular field stacks

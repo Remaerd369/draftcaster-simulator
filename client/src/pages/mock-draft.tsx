@@ -24,7 +24,7 @@ import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 import { useGuidance } from "@/hooks/useGuidance";
-import { WEEK17_MATCHUPS } from "@/lib/week17-matchups";
+import { WEEK17_MATCHUPS, getWeek17Games } from "@/lib/week17-matchups";
 import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
 
 export default function MockDraftPage() {
@@ -2080,6 +2080,169 @@ export default function MockDraftPage() {
     return badges.sort((a, b) => a.priority - b.priority);
   }
 
+  // Advanced guidance features for player cards
+  const analyzeAdvancedGuidance = (player: Player) => {
+    if (!isGuidedDraft || !guidanceData) return null;
+    
+    const userPicks = draftState?.teams[draftState.userTeamIndex]?.picks || [];
+    const analysis: any = {};
+    
+    // 1. Draft Path Tooltip - How this pick changes your build
+    const currentBuild = getRosterStrategies(userPicks);
+    const projectedPicks = [...userPicks, { ...player, pick: totalPicks + 1, round: Math.ceil((totalPicks + 1) / 12) }];
+    const newBuild = getRosterStrategies(projectedPicks);
+    
+    if (currentBuild[0]?.type !== newBuild[0]?.type) {
+      analysis.draftPath = {
+        icon: '✴️',
+        title: 'Build Shift',
+        change: `${currentBuild[0]?.text || 'Balanced'} → ${newBuild[0]?.text || 'New Strategy'}`,
+        impact: newBuild[0]?.type === 'ZeroRB' ? 'Pivoting to WR-heavy approach' :
+                newBuild[0]?.type === 'HeroRB' ? 'Committing to single anchor RB' :
+                newBuild[0]?.type === 'RobustRB' ? 'Strengthening RB depth' :
+                'Adjusting roster construction'
+      };
+    }
+    
+    // 2. Magnet Picks - Fits multiple stacks
+    const magnetScore = [];
+    const teamStacks = userPicks.reduce((acc, pick) => {
+      const team = pick.playerTeam || pick.team;
+      if (!acc[team]) acc[team] = [];
+      acc[team].push(pick);
+      return acc;
+    }, {} as Record<string, any[]>);
+    
+    // Check team stack potential
+    if (teamStacks[player.team]?.length >= 1) {
+      magnetScore.push(`${player.team} Stack (${teamStacks[player.team].length + 1} players)`);
+    }
+    
+    // Check Week 17 potential
+    const week17Games = getWeek17Games();
+    const hasWeek17 = week17Games.some(game => 
+      (game.home === player.team || game.away === player.team) &&
+      userPicks.some(p => p.playerTeam === game.home || p.playerTeam === game.away)
+    );
+    if (hasWeek17) {
+      magnetScore.push('Week 17 correlation');
+    }
+    
+    // Check position correlation
+    const hasQB = userPicks.some(p => p.position === 'QB' && p.playerTeam === player.team);
+    if (hasQB && ['WR', 'TE'].includes(player.position)) {
+      magnetScore.push('QB Stack correlation');
+    }
+    
+    if (magnetScore.length >= 2) {
+      analysis.magnetPick = {
+        icon: '🧲',
+        title: 'Magnet Pick',
+        stacks: magnetScore,
+        description: `Fits ${magnetScore.length} high-value correlations`
+      };
+    }
+    
+    // 3. Smart Stack Advisor
+    const stackAdvice = [];
+    const positionCounts = userPicks.reduce((acc, pick) => {
+      acc[pick.position] = (acc[pick.position] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    // Check if player creates valuable stack AND fits build needs
+    if (player.position === 'WR' && positionCounts.WR < 4 && teamStacks[player.team]?.length >= 1) {
+      stackAdvice.push({ type: 'Build+Stack', text: 'WR need + team correlation' });
+    }
+    if (player.position === 'QB' && !positionCounts.QB && userPicks.some(p => p.playerTeam === player.team)) {
+      stackAdvice.push({ type: 'QB Stack', text: 'Complete pass-game stack' });
+    }
+    
+    if (stackAdvice.length > 0) {
+      analysis.smartStack = {
+        icon: '🎯',
+        title: 'Smart Stack',
+        advice: stackAdvice
+      };
+    }
+    
+    // 4. Exposure Flip - Balance over-exposure
+    const teamExposure = Object.entries(teamStacks)
+      .map(([team, players]) => ({ team, count: players.length }))
+      .sort((a, b) => b.count - a.count);
+    
+    const maxExposure = teamExposure[0];
+    if (maxExposure && maxExposure.count >= 3 && player.team !== maxExposure.team) {
+      analysis.exposureFlip = {
+        icon: '⚖️',
+        title: 'Exposure Balance',
+        text: `Diversify from ${maxExposure.team} (${maxExposure.count} players)`,
+        newTeam: player.team
+      };
+    }
+    
+    // 5. Field-Leveraged Picks
+    const fieldData = guidanceData.topPlayersByPosition?.[player.position] || [];
+    const playerFieldRate = fieldData.find((p: any) => p.name === player.name)?.exposure || 0;
+    
+    if (playerFieldRate < 5 && player.adp && player.adp <= 100) {
+      analysis.fieldLeverage = {
+        icon: '💎',
+        title: 'Field Leverage',
+        exposure: `${playerFieldRate}% owned`,
+        edge: 'Contrarian value play'
+      };
+    }
+    
+    // 6. Diversifier Mode
+    const existingStrategies = guidanceData.draftPositionHistory?.[draftState.userTeamIndex + 1]?.usedStacks || [];
+    if (existingStrategies.includes(player.team)) {
+      analysis.diversifier = {
+        icon: '🔄',
+        title: 'Diversify',
+        warning: `Already used ${player.team} in previous drafts`,
+        suggestion: 'Consider different team for unique build'
+      };
+    }
+    
+    return analysis;
+  };
+
+  // Mini Correlation Grid Component
+  const MiniCorrelationGrid = ({ picks }: { picks: any[] }) => {
+    const qbs = picks.filter(p => p.position === 'QB');
+    const pass_catchers = picks.filter(p => ['WR', 'TE'].includes(p.position));
+    
+    if (qbs.length === 0 || pass_catchers.length === 0) return null;
+    
+    const correlations = qbs.map(qb => {
+      const teammates = pass_catchers.filter(pc => pc.playerTeam === qb.playerTeam);
+      return { qb, teammates };
+    }).filter(c => c.teammates.length > 0);
+    
+    if (correlations.length === 0) return null;
+    
+    return (
+      <div className="mt-2 p-2 bg-slate-800/50 rounded text-xs">
+        <div className="flex items-center gap-1 mb-1 text-slate-400">
+          <span className="text-[10px]">⚡</span>
+          <span className="font-medium">QB Correlations</span>
+        </div>
+        {correlations.map((corr, idx) => (
+          <div key={idx} className="flex items-center gap-1 text-[10px]">
+            <span className="text-red-400">{corr.qb.playerName}</span>
+            <span className="text-slate-500">→</span>
+            {corr.teammates.map((tm, tmIdx) => (
+              <span key={tmIdx} className={`${tm.position === 'WR' ? 'text-yellow-400' : 'text-blue-400'}`}>
+                {tm.playerName}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   // --- Enhanced Setup form ---
   if (!draftState || showSetup) {
     return (
@@ -3123,12 +3286,13 @@ export default function MockDraftPage() {
                   const userPicks = draftState?.teams[draftState.userTeamIndex]?.picks || [];
                   const strategyBadges = getRosterStrategies(userPicks);
                   const exposureHighlight = isGuidedDraft ? getPlayerHighlight(player.name) : null;
+                  const advancedGuidance = analyzeAdvancedGuidance(player);
                   
                   return (
                     <div
                       key={player.id}
                       onClick={() => isUserTurn && handleDraftPick(player)}
-                      className={`p-3 rounded-lg border transition-all cursor-pointer relative ${
+                      className={`p-3 rounded-lg border transition-all cursor-pointer relative group ${
                         isUserTurn
                           ? "hover:border-primary hover:bg-primary/10"
                           : "opacity-60 cursor-not-allowed"
@@ -3213,29 +3377,98 @@ export default function MockDraftPage() {
                       )}
 
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <Badge
-                            variant="secondary"
-                            className={`text-xs ${
-                              player.position === "QB"
-                                ? "bg-red-500/20 text-red-400 border-red-500/30"
-                                : player.position === "RB"
-                                ? "bg-green-500/20 text-green-400 border-green-500/30"
-                                : player.position === "WR"
-                                ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
-                                : "bg-blue-500/20 text-blue-400 border-blue-500/30"
-                            }`}
-                          >
-                            {player.position}
-                          </Badge>
-                          <span className="font-medium text-white text-sm">{player.name}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-300">{player.team}</span>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant="secondary"
+                              className={`text-xs ${
+                                player.position === "QB"
+                                  ? "bg-red-500/20 text-red-400 border-red-500/30"
+                                  : player.position === "RB"
+                                  ? "bg-green-500/20 text-green-400 border-green-500/30"
+                                  : player.position === "WR"
+                                  ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
+                                  : "bg-blue-500/20 text-blue-400 border-blue-500/30"
+                              }`}
+                            >
+                              {player.position}
+                            </Badge>
+                            <span className="text-gray-300 text-xs">{player.team}</span>
+                          </div>
                           {player.adp && (
-                            <span className="text-primary">ADP {player.adp}</span>
+                            <div className="text-right">
+                              <div className="text-xs text-gray-400">ADP</div>
+                              <div className="text-lg font-bold text-primary">{player.adp}</div>
+                            </div>
                           )}
                         </div>
+                        <div className="font-medium text-white text-base">{player.name}</div>
+                        
+                        {/* Advanced Guidance Indicators - Only show when guided */}
+                        {isGuidedDraft && advancedGuidance && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {advancedGuidance.magnetPick && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <div className="flex items-center gap-1 bg-purple-600/20 text-purple-400 px-2 py-1 rounded text-xs border border-purple-500/30 cursor-help">
+                                      <span>{advancedGuidance.magnetPick.icon}</span>
+                                      <span>{advancedGuidance.magnetPick.title}</span>
+                                    </div>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-xs">
+                                    <div className="space-y-1">
+                                      <p className="font-semibold">{advancedGuidance.magnetPick.description}</p>
+                                      {advancedGuidance.magnetPick.stacks.map((stack: string, idx: number) => (
+                                        <p key={idx} className="text-xs">• {stack}</p>
+                                      ))}
+                                    </div>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            
+                            {advancedGuidance.fieldLeverage && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <div className="flex items-center gap-1 bg-yellow-600/20 text-yellow-400 px-2 py-1 rounded text-xs border border-yellow-500/30 cursor-help">
+                                      <span>{advancedGuidance.fieldLeverage.icon}</span>
+                                      <span>{advancedGuidance.fieldLeverage.exposure}</span>
+                                    </div>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <div>
+                                      <p className="font-semibold">{advancedGuidance.fieldLeverage.title}</p>
+                                      <p className="text-xs mt-1">{advancedGuidance.fieldLeverage.edge}</p>
+                                    </div>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            
+                            {advancedGuidance.smartStack && (
+                              <div className="flex items-center gap-1 bg-green-600/20 text-green-400 px-2 py-1 rounded text-xs border border-green-500/30">
+                                <span>{advancedGuidance.smartStack.icon}</span>
+                                <span className="text-[10px]">{advancedGuidance.smartStack.advice[0]?.text}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        
+                        {/* Draft Path Hover Effect */}
+                        {isGuidedDraft && advancedGuidance?.draftPath && (
+                          <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none rounded-lg">
+                            <div className="absolute top-2 left-2 right-2 bg-gray-900/95 rounded p-2 text-xs text-white">
+                              <div className="flex items-center gap-1 mb-1">
+                                <span>{advancedGuidance.draftPath.icon}</span>
+                                <span className="font-semibold">{advancedGuidance.draftPath.title}</span>
+                              </div>
+                              <div className="text-gray-300">{advancedGuidance.draftPath.change}</div>
+                              <div className="text-gray-400 text-[10px] mt-1">{advancedGuidance.draftPath.impact}</div>
+                            </div>
+                          </div>
+                        )}
 
                         {/* Exposure Badge - Only in Guided Mode */}
                         {exposureHighlight && (
@@ -3332,6 +3565,56 @@ export default function MockDraftPage() {
                   );
                 })}
               </div>
+              
+              {/* Mini Correlation Grid - Show when guided and have QB + pass catchers */}
+              {isGuidedDraft && draftState && (() => {
+                const picks = draftState.teams[draftState.userTeamIndex]?.picks || [];
+                const qb = picks.find(p => p.position === 'QB');
+                if (!qb) return null;
+                
+                const teamPassCatchers = picks.filter(p => 
+                  p.playerTeam === qb.playerTeam && 
+                  (p.position === 'WR' || p.position === 'TE')
+                );
+                
+                if (teamPassCatchers.length === 0) return null;
+                
+                return (
+                  <Card className="mt-4 p-3 bg-gradient-to-br from-purple-900/20 to-blue-900/20 border-purple-500/30">
+                    <div className="text-xs font-semibold text-purple-300 mb-2">QB/Pass Catcher Correlation</div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-center">
+                        <div className="text-[10px] text-gray-400">QB</div>
+                        <div className="bg-red-500/20 text-red-400 px-2 py-1 rounded text-xs font-medium border border-red-500/30">
+                          {qb.playerName.split(' ').pop()}
+                        </div>
+                      </div>
+                      
+                      <div className="text-gray-500">→</div>
+                      
+                      <div className="flex gap-1">
+                        {teamPassCatchers.map((player, idx) => (
+                          <div key={idx} className="text-center">
+                            <div className="text-[10px] text-gray-400">{player.position}</div>
+                            <div className={`px-2 py-1 rounded text-xs font-medium border ${
+                              player.position === 'WR' 
+                                ? 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30'
+                                : 'bg-blue-500/20 text-blue-400 border-blue-500/30'
+                            }`}>
+                              {player.playerName.split(' ').pop()}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      
+                      <div className="ml-auto text-right">
+                        <div className="text-[10px] text-gray-400">Stack</div>
+                        <div className="text-xs font-bold text-green-400">{qb.playerTeam}</div>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })()}
             </CardContent>
           </Card>
 
