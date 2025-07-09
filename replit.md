@@ -127,6 +127,12 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 9, 2025: Clarified Contrarian Targets Definition in Guidance Panel
+  - ✅ Updated "Contrarian Targets" to "True Contrarian Targets" with explanatory text
+  - ✅ Added clarification that these are stacks with LOW field ownership, not popular field stacks
+  - ✅ Changed "Unique Stacks" label to "Rare/Unpopular Stacks" for clarity
+  - → User wants TRUE contrarian plays that go against the field, not diversification opportunities
+
 - January 10, 2025: Fixed Critical Token Persistence Bug for Guided Drafts - Version 2
   - ✅ Resolved localStorage clearing issue that prevented token from being detected by guidance hook
   - ✅ Fixed order of operations: token now stored BEFORE clearing localStorage when starting draft

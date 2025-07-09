@@ -827,9 +827,12 @@ export default function GuidancePanel({
             <div className="space-y-2">
               <h4 className="text-sm font-medium flex items-center gap-1">
                 <TrendingUp className="h-4 w-4 text-green-400" />
-                Contrarian Targets
+                True Contrarian Targets
               </h4>
               <div className="bg-slate-800/50 rounded-lg p-2 sm:p-3">
+                <div className="text-xs text-amber-400 mb-2">
+                  <span className="font-medium">Go against the field!</span> These have low field ownership
+                </div>
                 {contrarianTargets.players.length > 0 && (
                   <div className="space-y-1">
                     <p className="text-xs text-muted-foreground">Low-Owned Players:</p>
@@ -845,7 +848,7 @@ export default function GuidancePanel({
 
                 {contrarianTargets.stacks.length > 0 && (
                   <div className="space-y-1 mt-2">
-                    <p className="text-xs text-muted-foreground">Unique Stacks:</p>
+                    <p className="text-xs text-muted-foreground">Rare/Unpopular Stacks:</p>
                     <div className="flex flex-wrap gap-1">
                       {contrarianTargets.stacks.map(team => (
                         <Badge key={team} variant="outline" className="text-xs h-5 border-green-600/50 text-green-400">
