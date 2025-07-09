@@ -3339,7 +3339,7 @@ export default function MockDraftPage() {
               draftPosition={setupOptions.draftPosition}
               analyzeCurrentBuild={analyzeCurrentBuild}
               getContrarianTargets={getContrarianTargets}
-              availablePlayers={availablePlayers}
+              availablePlayers={filteredPlayers}
               allPicks={allPicks}
             />
           )}
