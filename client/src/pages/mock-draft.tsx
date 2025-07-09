@@ -293,15 +293,17 @@ export default function MockDraftPage() {
     localStorage.removeItem('draftcaster_last_activity');
     // Don't clear token data if we're about to set it
     if (!hasToken) {
-      localStorage.removeItem('draftcaster_token');
-      localStorage.removeItem('draftcaster_guided');
+      localStorage.removeItem('draftcaster_auth_token');
+      localStorage.removeItem('draftcaster_guided_draft');
     }
     
     // Store token in localStorage immediately if provided
     if (hasToken) {
-      localStorage.setItem('draftcaster_token', draftcasterToken.trim());
-      localStorage.setItem('draftcaster_guided', 'true');
+      localStorage.setItem('draftcaster_auth_token', draftcasterToken.trim());
+      localStorage.setItem('draftcaster_guided_draft', 'true');
       console.log('💾 Stored token and guided mode in localStorage immediately');
+      console.log('💾 Token stored:', draftcasterToken.trim());
+      console.log('💾 Guided mode:', 'true');
     }
     
     try {
