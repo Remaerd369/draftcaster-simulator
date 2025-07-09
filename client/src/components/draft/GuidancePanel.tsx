@@ -200,10 +200,147 @@ export default function GuidancePanel({
     return uniqueStacks;
   };
   
+  // Calculate uniqueness score based on player exposures and stack rarity
+  const calculateUniquenessScore = () => {
+    let score = 0;
+    let factors = [];
+    
+    // Check player uniqueness
+    currentPicks.forEach(pick => {
+      const playerExposure = guidanceData?.playerExposures?.field?.[pick.playerName]?.exposureRate || 100;
+      if (playerExposure === 0) {
+        score += 30; // Major boost for zero exposure
+        factors.push(`${pick.playerName} (0%)`);
+      } else if (playerExposure < 5) {
+        score += 15;
+        factors.push(`${pick.playerName} (${playerExposure.toFixed(1)}%)`);
+      } else if (playerExposure < 10) {
+        score += 5;
+      }
+    });
+    
+    // Check stack uniqueness
+    const teamCounts: Record<string, number> = {};
+    currentPicks.forEach(pick => {
+      const team = pick.playerTeam || pick.team;
+      if (team) teamCounts[team] = (teamCounts[team] || 0) + 1;
+    });
+    
+    Object.entries(teamCounts).forEach(([team, count]) => {
+      if (count >= 2) {
+        const stackExposure = guidanceData?.stackExposures?.field?.[team]?.exposureRate || 100;
+        if (stackExposure < 5) {
+          score += 20;
+          factors.push(`${team} Stack`);
+        }
+      }
+    });
+    
+    // Normalize to 0-100
+    return { 
+      score: Math.min(100, Math.max(0, score)), 
+      factors,
+      rating: score >= 80 ? '🔥 Elite' : score >= 60 ? '✨ Unique' : score >= 40 ? '💎 Different' : '📊 Standard'
+    };
+  };
+  
+  // Calculate position exposure vs field
+  const calculatePositionExposure = () => {
+    const userPositions: Record<string, number> = {};
+    const fieldAvg: Record<string, number> = {
+      QB: 8, RB: 25, WR: 35, TE: 10 // Field averages per 100 picks
+    };
+    
+    currentPicks.forEach(pick => {
+      userPositions[pick.position] = (userPositions[pick.position] || 0) + 1;
+    });
+    
+    const totalPicks = currentPicks.length || 1;
+    const exposures = Object.entries(userPositions).map(([pos, count]) => {
+      const userPct = (count / totalPicks) * 100;
+      const fieldPct = fieldAvg[pos] || 0;
+      const diff = userPct - fieldPct;
+      return {
+        position: pos,
+        userPct,
+        fieldPct,
+        diff,
+        trend: diff > 10 ? '⬆️' : diff < -10 ? '⬇️' : '➡️'
+      };
+    });
+    
+    return exposures;
+  };
+  
+  // Calculate roster construction vs field averages
+  const calculateRosterConstruction = () => {
+    const positionCounts: Record<string, number> = {};
+    currentPicks.forEach(pick => {
+      positionCounts[pick.position] = (positionCounts[pick.position] || 0) + 1;
+    });
+    
+    // Field averages for first 100 picks
+    const fieldAvgBy100: Record<string, number> = {
+      QB: 1.2, RB: 3.5, WR: 4.8, TE: 1.5
+    };
+    
+    const pickRatio = Math.min(currentPicks.length / 100, 1);
+    const comparisons = Object.entries(fieldAvgBy100).map(([pos, fieldAvg]) => {
+      const expectedCount = fieldAvg * pickRatio;
+      const actualCount = positionCounts[pos] || 0;
+      const diff = actualCount - expectedCount;
+      
+      return {
+        position: pos,
+        count: actualCount,
+        fieldAvg: expectedCount.toFixed(1),
+        diff: diff.toFixed(1),
+        status: diff > 0.5 ? 'Above' : diff < -0.5 ? 'Below' : 'On Target'
+      };
+    });
+    
+    return comparisons;
+  };
+  
+  // Detect Week 17 stack opportunities
+  const detectWeek17Opportunities = () => {
+    const week17Games = [
+      { home: 'MIN', away: 'DET' },
+      { home: 'TB', away: 'CAR' },
+      { home: 'PHI', away: 'DAL' },
+      { home: 'MIA', away: 'NYJ' },
+      { home: 'LAC', away: 'LV' },
+      { home: 'WAS', away: 'ATL' }
+    ];
+    
+    const myTeams = new Set(currentPicks.map(p => p.playerTeam || p.team));
+    const opportunities = [];
+    
+    week17Games.forEach(game => {
+      const hasHome = myTeams.has(game.home);
+      const hasAway = myTeams.has(game.away);
+      
+      if (hasHome || hasAway) {
+        opportunities.push({
+          game: `${game.home} vs ${game.away}`,
+          status: hasHome && hasAway ? '🎯 Full Stack' : '🎲 Bring-back Available',
+          myTeam: hasHome ? game.home : game.away,
+          opponent: hasHome ? game.away : game.home
+        });
+      }
+    });
+    
+    return opportunities;
+  };
+  
   const fieldStackPercentages = calculateFieldStackPercentages();
   const positionTrends = getPositionDraftingTrends();
   const uniquePlayers = getUniquePlayerHighlights();
   const superUniqueStacks = detectSuperUniqueStacks();
+  const uniquenessData = calculateUniquenessScore();
+  const positionExposures = calculatePositionExposure();
+  const rosterConstruction = calculateRosterConstruction();
+  const week17Opportunities = detectWeek17Opportunities();
 
   return (
     <div className={cn(
@@ -265,6 +402,79 @@ export default function GuidancePanel({
                  "Lottery Tickets"}
               </div>
             </div>
+            
+            {/* Uniqueness Score Meter */}
+            {currentPicks.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <span className="text-lg">{uniquenessData.rating.split(' ')[0]}</span>
+                  Uniqueness Score
+                </h4>
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg p-3 border border-slate-700/50">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-lg font-bold">{uniquenessData.rating}</span>
+                    <span className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500">
+                      {uniquenessData.score}%
+                    </span>
+                  </div>
+                  <div className="relative w-full h-6 bg-slate-700/50 rounded-full overflow-hidden mb-2">
+                    <div 
+                      className="absolute h-full rounded-full transition-all duration-1000 ease-out"
+                      style={{ 
+                        width: `${uniquenessData.score}%`,
+                        background: uniquenessData.score >= 80 ? 'linear-gradient(to right, #f59e0b, #dc2626)' :
+                                   uniquenessData.score >= 60 ? 'linear-gradient(to right, #8b5cf6, #ec4899)' :
+                                   uniquenessData.score >= 40 ? 'linear-gradient(to right, #3b82f6, #8b5cf6)' :
+                                   'linear-gradient(to right, #64748b, #94a3b8)'
+                      }}
+                    >
+                      <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                    </div>
+                  </div>
+                  {uniquenessData.factors.length > 0 && (
+                    <div className="text-xs text-muted-foreground">
+                      <span className="font-medium">Unique factors:</span> {uniquenessData.factors.slice(0, 3).join(', ')}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Position Exposure vs Field */}
+            {positionExposures.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-amber-400" />
+                  Position Exposure vs Field
+                </h4>
+                <div className="bg-slate-800/50 rounded-lg p-2 sm:p-3">
+                  <div className="space-y-2">
+                    {positionExposures.map((exp) => (
+                      <div key={exp.position} className="space-y-1">
+                        <div className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="h-5 text-xs">
+                              {exp.position}
+                            </Badge>
+                            <span className="font-medium">{exp.trend}</span>
+                          </div>
+                          <div className="flex gap-3 text-xs">
+                            <span className="text-blue-400">You: {exp.userPct.toFixed(0)}%</span>
+                            <span className="text-muted-foreground">Field: {exp.fieldPct}%</span>
+                            <span className={cn(
+                              "font-bold",
+                              exp.diff > 0 ? "text-green-400" : exp.diff < 0 ? "text-red-400" : "text-gray-400"
+                            )}>
+                              {exp.diff > 0 ? '+' : ''}{exp.diff.toFixed(0)}%
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
             
             {/* Field Stack Percentages */}
             {fieldStackPercentages.length > 0 && (
@@ -449,6 +659,79 @@ export default function GuidancePanel({
                           </div>
                           <p className="text-sm font-medium text-white">{stack.players}</p>
                           <p className="text-xs text-purple-200 mt-1">{stack.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Roster Construction vs Field */}
+            {rosterConstruction.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <span className="text-lg">📊</span>
+                  Roster Construction vs Field
+                </h4>
+                <div className="bg-slate-800/50 rounded-lg p-2 sm:p-3">
+                  <div className="text-xs text-muted-foreground mb-2">By pick {currentPicks.length}:</div>
+                  <div className="space-y-2">
+                    {rosterConstruction.map((pos) => (
+                      <div key={pos.position} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="h-5 w-12 justify-center">
+                            {pos.position}
+                          </Badge>
+                          <span className="text-xs font-medium">{pos.count}</span>
+                        </div>
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="text-muted-foreground">Field: {pos.fieldAvg}</span>
+                          <Badge 
+                            variant="outline" 
+                            className={cn(
+                              "h-5 text-xs",
+                              pos.status === 'Above' ? "border-green-500/50 text-green-400" :
+                              pos.status === 'Below' ? "border-red-500/50 text-red-400" :
+                              "border-slate-500/50 text-slate-400"
+                            )}
+                          >
+                            {pos.status}
+                          </Badge>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Week 17 Stack Builder */}
+            {week17Opportunities.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Target className="h-4 w-4 text-green-400" />
+                  Week 17 Stack Builder
+                </h4>
+                <div className="bg-gradient-to-br from-green-900/20 to-blue-900/20 border border-green-500/30 rounded-lg p-2 sm:p-3">
+                  <div className="space-y-2">
+                    {week17Opportunities.map((opp, idx) => (
+                      <div key={idx} className="bg-slate-900/50 rounded p-2 border border-green-500/20">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs font-bold text-green-300">{opp.game}</span>
+                          <Badge className="text-[10px] bg-green-500/20 border-green-500/50 text-green-200">
+                            {opp.status}
+                          </Badge>
+                        </div>
+                        <div className="text-xs">
+                          <span className="text-muted-foreground">Your team: </span>
+                          <span className="text-green-400 font-medium">{opp.myTeam}</span>
+                          {opp.status.includes('Bring-back') && (
+                            <>
+                              <span className="text-muted-foreground"> → Target: </span>
+                              <span className="text-blue-400 font-medium">{opp.opponent}</span>
+                            </>
+                          )}
                         </div>
                       </div>
                     ))}
