@@ -11,8 +11,8 @@ export function useGuidance() {
   // Poll localStorage for changes
   useEffect(() => {
     const interval = setInterval(() => {
-      const token = localStorage.getItem('draftcaster_token');
-      const guided = localStorage.getItem('draftcaster_guided');
+      const token = localStorage.getItem('draftcaster_auth_token');
+      const guided = localStorage.getItem('draftcaster_guided_draft');
       console.log('🔍 Polling localStorage - token:', token ? 'exists' : 'null', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
       
       if (token && guided === 'true' && !isGuidedDraft) {
@@ -36,8 +36,8 @@ export function useGuidance() {
       
       // If not in URL, check localStorage
       if (!token) {
-        token = localStorage.getItem('draftcaster_token');
-        guided = localStorage.getItem('draftcaster_guided');
+        token = localStorage.getItem('draftcaster_auth_token');
+        guided = localStorage.getItem('draftcaster_guided_draft');
         console.log('📱 Checking localStorage - token:', token ? `${token.substring(0, 20)}...` : 'null', 'guided:', guided);
       }
       

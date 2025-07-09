@@ -36,6 +36,10 @@ export default function GuidancePanel({
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
   
+  console.log('🎯 GuidancePanel - guidanceData:', guidanceData);
+  console.log('🎯 GuidancePanel - currentPicks:', currentPicks);
+  console.log('🎯 GuidancePanel - isClosed:', isClosed);
+  
   if (!guidanceData || isClosed) return null;
 
   const buildAnalysis = analyzeCurrentBuild(currentPicks);
