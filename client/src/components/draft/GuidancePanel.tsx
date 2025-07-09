@@ -6,6 +6,7 @@ import { Info, TrendingUp, AlertTriangle, Sparkles, Target, Minimize2, BarChart3
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { GuidanceData } from "@/types/guidance";
+import { WEEK17_MATCHUPS, getHighValueMatchups, getAvoidMatchups, getWeek17Games } from "@/lib/week17-matchups";
 
 interface GuidancePanelProps {
   guidanceData: GuidanceData | null;
@@ -308,15 +309,7 @@ export default function GuidancePanel({
   
   // Detect Week 17 stack opportunities
   const detectWeek17Opportunities = () => {
-    const week17Games = [
-      { home: 'MIN', away: 'DET' },
-      { home: 'TB', away: 'CAR' },
-      { home: 'PHI', away: 'DAL' },
-      { home: 'MIA', away: 'NYJ' },
-      { home: 'LAC', away: 'LV' },
-      { home: 'WAS', away: 'ATL' }
-    ];
-    
+    const week17Games = getWeek17Games();
     const myTeams = new Set(currentPicks.map(p => p.playerTeam || p.team));
     const opportunities = [];
     
@@ -329,7 +322,8 @@ export default function GuidancePanel({
           game: `${game.home} vs ${game.away}`,
           status: hasHome && hasAway ? '🎯 Full Stack' : '🎲 Bring-back Available',
           myTeam: hasHome ? game.home : game.away,
-          opponent: hasHome ? game.away : game.home
+          opponent: hasHome ? game.away : game.home,
+          context: game.context
         });
       }
     });
@@ -747,17 +741,17 @@ export default function GuidancePanel({
                     <div className="space-y-1">
                       <p className="font-medium text-green-400">High-Value Matchups:</p>
                       <div className="space-y-0.5 text-muted-foreground">
-                        <div>MIN vs DET</div>
-                        <div>TB vs CAR</div>
-                        <div>PHI vs DAL</div>
+                        {getHighValueMatchups().map((matchup, idx) => (
+                          <div key={idx}>{matchup}</div>
+                        ))}
                       </div>
                     </div>
                     <div className="space-y-1">
                       <p className="font-medium text-red-400">Avoid Matchups:</p>
                       <div className="space-y-0.5 text-muted-foreground">
-                        <div>BAL vs HOU</div>
-                        <div>DEN vs KC</div>
-                        <div>PIT vs CLE</div>
+                        {getAvoidMatchups().map((matchup, idx) => (
+                          <div key={idx}>{matchup}</div>
+                        ))}
                       </div>
                     </div>
                   </div>

@@ -24,6 +24,7 @@ import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 import { useGuidance } from "@/hooks/useGuidance";
+import { WEEK17_MATCHUPS } from "@/lib/week17-matchups";
 import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
 
 export default function MockDraftPage() {
@@ -1482,12 +1483,15 @@ export default function MockDraftPage() {
     }
 
     // 3. WEEK 17 PLAYOFF MATCHUP DETECTION (2024 NFL Schedule)
-    const week17Matchups = [
-      ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
-      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['TEN', 'NO'],
-      ['BUF', 'PHI'], ['SF', 'CHI'], ['ATL', 'LAR'], ['CAR', 'SEA'],
-      ['CIN', 'ARI'], ['GB', 'BAL'], ['HOU', 'LAC'], ['LV', 'NYG']
-    ];
+    const week17Matchups: [string, string][] = [];
+    const processed = new Set<string>();
+    WEEK17_MATCHUPS.forEach((data, team) => {
+      const matchupKey = [team, data.opponent].sort().join('-');
+      if (!processed.has(matchupKey)) {
+        processed.add(matchupKey);
+        week17Matchups.push([team, data.opponent]);
+      }
+    });
 
     week17Matchups.forEach(([team1, team2]) => {
       if (team1 === playerTeam || team2 === playerTeam) {
