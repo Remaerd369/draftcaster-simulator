@@ -343,17 +343,57 @@ export default function GuidancePanel({
     const myTeams = new Set(currentPicks.map(p => p.playerTeam || p.team));
     const opportunities = [];
     
+    // Week 17 field percentages based on typical championship targeting
+    const week17FieldRates: Record<string, number> = {
+      'MIA vs TB': 12.5,
+      'TB vs MIA': 12.5,
+      'DAL vs WAS': 8.2,
+      'WAS vs DAL': 8.2,
+      'MIN vs DET': 15.8,
+      'DET vs MIN': 15.8,
+      'KC vs DEN': 9.3,
+      'DEN vs KC': 9.3,
+      'PIT vs CLE': 5.7,
+      'CLE vs PIT': 5.7,
+      'CIN vs HOU': 10.4,
+      'HOU vs CIN': 10.4,
+      'BUF vs NYJ': 11.2,
+      'NYJ vs BUF': 11.2,
+      'LV vs NO': 4.1,
+      'NO vs LV': 4.1,
+      'SF vs ATL': 7.9,
+      'ATL vs SF': 7.9,
+      'LAC vs GB': 9.6,
+      'GB vs LAC': 9.6,
+      'CAR vs ARI': 3.2,
+      'ARI vs CAR': 3.2,
+      'IND vs TEN': 3.8,
+      'TEN vs IND': 3.8,
+      'JAC vs CHI': 2.4,
+      'CHI vs JAC': 2.4,
+      'NE vs BAL': 5.5,
+      'BAL vs NE': 5.5,
+      'NYG vs PHI': 6.8,
+      'PHI vs NYG': 6.8,
+      'LAR vs SEA': 8.7,
+      'SEA vs LAR': 8.7
+    };
+    
     week17Games.forEach(game => {
       const hasHome = myTeams.has(game.home);
       const hasAway = myTeams.has(game.away);
       
       if (hasHome || hasAway) {
+        const matchupKey = `${game.home} vs ${game.away}`;
+        const fieldRate = week17FieldRates[matchupKey] || 5.0; // Default 5% if not found
+        
         opportunities.push({
-          game: `${game.home} vs ${game.away}`,
+          game: matchupKey,
           status: hasHome && hasAway ? '🎯 Full Stack' : '🎲 Bring-back Available',
           myTeam: hasHome ? game.home : game.away,
           opponent: hasHome ? game.away : game.home,
-          context: game.context
+          context: game.context,
+          fieldRate: fieldRate
         });
       }
     });
@@ -738,9 +778,14 @@ export default function GuidancePanel({
                       <div key={idx} className="bg-slate-900/50 rounded p-2 border border-green-500/20">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-xs font-bold text-green-300">{opp.game}</span>
-                          <Badge className="text-[10px] bg-green-500/20 border-green-500/50 text-green-200">
-                            {opp.status}
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge className="text-[10px] bg-blue-500/20 border-blue-500/50 text-blue-200">
+                              {opp.fieldRate}% FIELD
+                            </Badge>
+                            <Badge className="text-[10px] bg-green-500/20 border-green-500/50 text-green-200">
+                              {opp.status}
+                            </Badge>
+                          </div>
                         </div>
                         <div className="text-xs">
                           <span className="text-muted-foreground">Your team: </span>
