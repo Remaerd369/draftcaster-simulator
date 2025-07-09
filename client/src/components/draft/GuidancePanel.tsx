@@ -49,7 +49,22 @@ export default function GuidancePanel({
   
   // Calculate current round and pick for dynamic recommendations
   const currentRound = Math.ceil((currentPicks.length + 1) / 12);
-  const nextPickNumber = currentPicks.length + 1;
+  
+  // Calculate the actual pick number in the draft (1-240)
+  const totalPicks = currentPicks.length + allPicks.length;
+  const overallPickNumber = totalPicks + 1;
+  
+  // Calculate the pick number within the current round (1-12)
+  let pickInRound: number;
+  if (currentRound % 2 === 1) {
+    // Odd rounds go 1-12
+    pickInRound = draftPosition;
+  } else {
+    // Even rounds go 12-1 (snake)
+    pickInRound = 13 - draftPosition;
+  }
+  
+  const nextPickNumber = overallPickNumber;
   
   // Calculate field stack percentages and patterns
   const calculateFieldStackPercentages = () => {
