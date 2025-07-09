@@ -1063,7 +1063,21 @@ export default function GuidancePanel({
             <div className="pt-2 border-t border-slate-700">
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>Your drafts analyzed: {guidanceData.userDraftCount}</p>
-                <p>Field drafts analyzed: {guidanceData.userDraftCount * 11}</p>
+                <p>Field drafts analyzed: {guidanceData.fieldDraftCount || 'N/A'}</p>
+                <p className="text-xs text-yellow-400">
+                  API data from: {new Date(guidanceData.lastUpdated || Date.now()).toLocaleTimeString()}
+                </p>
+                <p className="text-xs text-amber-400">
+                  Note: API sync may lag behind recent drafts
+                </p>
+                {onReinitialize && (
+                  <button
+                    onClick={onReinitialize}
+                    className="text-xs text-blue-400 hover:text-blue-300 underline"
+                  >
+                    Refresh API Data
+                  </button>
+                )}
               </div>
             </div>
           </CardContent>
