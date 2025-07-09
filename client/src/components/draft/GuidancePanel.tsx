@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Info, TrendingUp, AlertTriangle, Sparkles, Target, X, Minimize2, BarChart3, Trophy, Users } from "lucide-react";
+import { Info, TrendingUp, AlertTriangle, Sparkles, Target, Minimize2, BarChart3, Trophy, Users } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { GuidanceData } from "@/types/guidance";
@@ -367,22 +367,13 @@ export default function GuidancePanel({
                 <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-400 animate-pulse" />
                 Premium Draft Guidance
               </CardTitle>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setIsMinimized(true)}
-                  className="p-1 hover:bg-slate-700/50 rounded transition-colors"
-                  aria-label="Minimize"
-                >
-                  <Minimize2 className="h-4 w-4 text-slate-400" />
-                </button>
-                <button
-                  onClick={() => setIsClosed(true)}
-                  className="p-1 hover:bg-slate-700/50 rounded transition-colors"
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4 text-slate-400" />
-                </button>
-              </div>
+              <button
+                onClick={() => setIsMinimized(true)}
+                className="p-1 hover:bg-slate-700/50 rounded transition-colors"
+                aria-label="Minimize"
+              >
+                <Minimize2 className="h-4 w-4 text-slate-400" />
+              </button>
             </div>
           ) : (
             <button
