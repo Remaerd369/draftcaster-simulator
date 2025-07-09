@@ -292,16 +292,19 @@ export default function MockDraftPage() {
     // Clear any existing draft data from localStorage
     localStorage.removeItem('draftcaster_current_session');
     localStorage.removeItem('draftcaster_last_activity');
-    // Don't clear token data if we're about to set it
+    // Clear ALL token data if no token provided for this draft
     if (!hasToken) {
       localStorage.removeItem('draftcaster_token');
       localStorage.removeItem('draftcaster_guided');
+      localStorage.removeItem('draftcaster_auth_token');
+      localStorage.removeItem('draftcaster_guided_draft');
+      console.log('🧹 Cleared all token data - starting normal mock draft');
     }
     
     // Store token in localStorage immediately if provided
     if (hasToken) {
-      localStorage.setItem('draftcaster_token', draftcasterToken.trim());
-      localStorage.setItem('draftcaster_guided', 'true');
+      localStorage.setItem('draftcaster_auth_token', draftcasterToken.trim());
+      localStorage.setItem('draftcaster_guided_draft', 'true');
       console.log('💾 Stored token and guided mode in localStorage immediately');
     }
     
