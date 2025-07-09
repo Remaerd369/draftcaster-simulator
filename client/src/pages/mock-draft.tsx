@@ -54,11 +54,14 @@ export default function MockDraftPage() {
     guidanceData,
     isGuidedDraft,
     guidanceError,
+    usingFallback,
     getPlayerHighlight,
     evaluateStack,
     getPositionRecommendations,
     analyzeCurrentBuild,
-    getContrarianTargets
+    getContrarianTargets,
+    reinitialize,
+    clearTokenCache
   } = useGuidance();
 
   // Check for resume parameter or localStorage session on component mount
@@ -3671,6 +3674,9 @@ export default function MockDraftPage() {
               availablePlayers={filteredPlayers}
               allPicks={draftState.allPicks || []}
               guidanceError={guidanceError}
+              usingFallback={usingFallback}
+              onReinitialize={reinitialize}
+              onClearTokenCache={clearTokenCache}
             />
           )}
 

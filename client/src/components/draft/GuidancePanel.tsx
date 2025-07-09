@@ -26,6 +26,7 @@ interface GuidancePanelProps {
   guidanceError?: string | null;
   usingFallback?: boolean;
   onReinitialize?: () => void;
+  onClearTokenCache?: () => void;
 }
 
 export default function GuidancePanel({
@@ -38,7 +39,8 @@ export default function GuidancePanel({
   allPicks = [],
   guidanceError = null,
   usingFallback = false,
-  onReinitialize
+  onReinitialize,
+  onClearTokenCache
 }: GuidancePanelProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
@@ -103,14 +105,34 @@ export default function GuidancePanel({
                       (guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue.")
                     }
                   </div>
-                  {onReinitialize && (
-                    <button
-                      onClick={onReinitialize}
-                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
-                    >
-                      Use Demo Guidance
-                    </button>
-                  )}
+                  <div className="flex flex-col gap-2">
+                    {onReinitialize && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={onReinitialize}
+                          className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
+                        >
+                          Retry Connection
+                        </button>
+                        <a 
+                          href="https://draftcaster.com/dashboard" 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
+                        >
+                          Get New Token
+                        </a>
+                      </div>
+                    )}
+                    {onClearTokenCache && (
+                      <button
+                        onClick={onClearTokenCache}
+                        className="bg-red-600 hover:bg-red-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
+                      >
+                        Clear Token Cache
+                      </button>
+                    )}
+                  </div>
                 </AlertDescription>
               </Alert>
               <div className="text-xs text-slate-400 space-y-2">

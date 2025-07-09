@@ -99,11 +99,9 @@ export function useGuidance() {
             setGuidanceError(errorMessage);
             console.error('Guidance API error:', errorMessage);
             
-            // Use fallback guidance when API fails
-            console.log('🔄 API failed, using fallback guidance data');
-            const fallbackData = generateFallbackGuidance(1); // Default to position 1, will be updated when draft starts
-            setGuidanceData(fallbackData);
-            setUsingFallback(true);
+            // Clear guidance data to force user to get fresh token
+            setGuidanceData(null);
+            setUsingFallback(false);
           }
         } catch (error) {
           console.error('❌ Failed to connect to guidance API:', error);
@@ -112,16 +110,15 @@ export function useGuidance() {
           
           // More descriptive error message
           if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-            setGuidanceError('Using demo guidance data - unable to connect to DraftCaster API.');
-            console.error('🚫 Likely CORS issue - check if draftcaster.com allows requests from:', window.location.origin);
+            setGuidanceError('Unable to connect to DraftCaster API - please check your connection.');
+            console.error('🚫 Network connection error');
           } else {
-            setGuidanceError('Using demo guidance data - please verify your DraftCaster token.');
+            setGuidanceError('Connection failed - please verify your DraftCaster token.');
           }
           
-          // Use fallback guidance when connection fails
-          console.log('🔄 Connection failed, using fallback guidance data');
-          const fallbackData = generateFallbackGuidance(1); // Default to position 1
-          setGuidanceData(fallbackData);
+          // Clear guidance data to force fresh token
+          setGuidanceData(null);
+          setUsingFallback(false);
         }
       } else {
         console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);
@@ -278,6 +275,15 @@ export function useGuidance() {
     return { players, stacks };
   }, [guidanceData]);
 
+  const clearTokenCache = () => {
+    console.log('🗑️ Clearing cached DraftCaster token');
+    localStorage.removeItem('draftcaster_auth_token');
+    localStorage.removeItem('draftcaster_guided_draft');
+    setGuidanceData(null);
+    setGuidanceError('Token cleared. Please provide a fresh token via URL: ?token=YOUR_TOKEN&guided=true');
+    setIsGuidedDraft(false);
+  };
+
   return {
     guidanceData,
     isGuidedDraft,
@@ -288,6 +294,7 @@ export function useGuidance() {
     getPositionRecommendations,
     analyzeCurrentBuild,
     getContrarianTargets,
-    reinitialize: () => setCheckCounter(prev => prev + 1)
+    reinitialize: () => setCheckCounter(prev => prev + 1),
+    clearTokenCache
   };
 }
