@@ -757,14 +757,14 @@ export default function GuidancePanel({
                       <p className="font-medium text-green-400">High-Value Matchups:</p>
                       <div className="space-y-0.5 text-muted-foreground">
                         <div>MIN vs DET</div>
-                        <div>TB vs MIA</div>
-                        <div>WAS vs DAL</div>
+                        <div>TB vs CAR</div>
+                        <div>PHI vs DAL</div>
                       </div>
                     </div>
                     <div className="space-y-1">
                       <p className="font-medium text-red-400">Avoid Matchups:</p>
                       <div className="space-y-0.5 text-muted-foreground">
-                        <div>GB vs BAL</div>
+                        <div>BAL vs HOU</div>
                         <div>DEN vs KC</div>
                         <div>PIT vs CLE</div>
                       </div>

@@ -293,17 +293,15 @@ export default function MockDraftPage() {
     localStorage.removeItem('draftcaster_last_activity');
     // Don't clear token data if we're about to set it
     if (!hasToken) {
-      localStorage.removeItem('draftcaster_auth_token');
-      localStorage.removeItem('draftcaster_guided_draft');
+      localStorage.removeItem('draftcaster_token');
+      localStorage.removeItem('draftcaster_guided');
     }
     
     // Store token in localStorage immediately if provided
     if (hasToken) {
-      localStorage.setItem('draftcaster_auth_token', draftcasterToken.trim());
-      localStorage.setItem('draftcaster_guided_draft', 'true');
+      localStorage.setItem('draftcaster_token', draftcasterToken.trim());
+      localStorage.setItem('draftcaster_guided', 'true');
       console.log('💾 Stored token and guided mode in localStorage immediately');
-      console.log('💾 Token stored:', draftcasterToken.trim());
-      console.log('💾 Guided mode:', 'true');
     }
     
     try {
@@ -1486,8 +1484,9 @@ export default function MockDraftPage() {
     // 3. WEEK 17 PLAYOFF MATCHUP DETECTION (2024 NFL Schedule)
     const week17Matchups = [
       ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
-      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['GB', 'BAL'],
-      ['HOU', 'LAC'], ['ATL', 'LAR']
+      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['TEN', 'NO'],
+      ['BUF', 'PHI'], ['SF', 'CHI'], ['ATL', 'LAR'], ['CAR', 'SEA'],
+      ['CIN', 'ARI'], ['GB', 'BAL'], ['HOU', 'LAC'], ['LV', 'NYG']
     ];
 
     week17Matchups.forEach(([team1, team2]) => {

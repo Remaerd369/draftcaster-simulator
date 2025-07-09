@@ -127,14 +127,6 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
-- January 10, 2025: Fixed Week 17 Matchups Display in Guidance Panel
-  - ✅ Corrected Week 17 Championship matchups in GuidancePanel to show actual 2024 NFL schedule
-  - ✅ High-Value Matchups: MIN vs DET, TB vs MIA, WAS vs DAL (fixed from incorrect TB vs CAR, PHI vs DAL)
-  - ✅ Avoid Matchups: GB vs BAL, DEN vs KC, PIT vs CLE (fixed from incorrect BAL vs HOU)
-  - ✅ Updated week17Matchups array in mock-draft.tsx to match correct NFL Week 17 schedule
-  - ✅ Removed incorrect matchups: TEN vs NO, BUF vs PHI, SF vs CHI, CAR vs SEA, CIN vs ARI, LV vs NYG
-  - → Week 17 matchup detection now accurately reflects actual championship week games
-
 - January 10, 2025: Fixed Critical Token Persistence Bug for Guided Drafts - Version 2
   - ✅ Resolved localStorage clearing issue that prevented token from being detected by guidance hook
   - ✅ Fixed order of operations: token now stored BEFORE clearing localStorage when starting draft
