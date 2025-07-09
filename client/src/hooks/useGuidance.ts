@@ -230,7 +230,7 @@ export function useGuidance() {
     };
   }, [guidanceData]);
 
-  const getContrarianTargets = useCallback((position: string): {
+  const getContrarianTargets = useCallback((position: string, currentPicks: any[] = []): {
     players: string[];
     stacks: string[];
   } => {
@@ -238,12 +238,17 @@ export function useGuidance() {
       return { players: [], stacks: [] };
     }
 
+    // Get teams that user has already drafted from
+    const draftedTeams = new Set(currentPicks.map(pick => pick.team).filter(Boolean));
+    
     const players = guidanceData.contrarianTargets.players
       .filter(p => p.position === position || position === 'ALL')
       .slice(0, 10)
       .map(p => p.player);
 
+    // Filter out stacks for teams already drafted
     const stacks = guidanceData.contrarianTargets.stacks
+      .filter(s => !draftedTeams.has(s.team))
       .slice(0, 5)
       .map(s => s.team);
 

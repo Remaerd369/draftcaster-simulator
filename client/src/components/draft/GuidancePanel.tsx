@@ -44,7 +44,7 @@ export default function GuidancePanel({
 
   const buildAnalysis = analyzeCurrentBuild(currentPicks);
   const positionHistory = guidanceData.draftPositionHistory[draftPosition];
-  const contrarianTargets = getContrarianTargets('ALL');
+  const contrarianTargets = getContrarianTargets('ALL', currentPicks);
   
   // Calculate current round and pick for dynamic recommendations
   const currentRound = Math.ceil((currentPicks.length + 1) / 12);
