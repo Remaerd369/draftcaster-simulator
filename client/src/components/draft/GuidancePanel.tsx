@@ -23,6 +23,7 @@ interface GuidancePanelProps {
   };
   availablePlayers?: any[];
   allPicks?: any[];
+  guidanceError?: string | null;
 }
 
 export default function GuidancePanel({
@@ -32,7 +33,8 @@ export default function GuidancePanel({
   analyzeCurrentBuild,
   getContrarianTargets,
   availablePlayers = [],
-  allPicks = []
+  allPicks = [],
+  guidanceError = null
 }: GuidancePanelProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
@@ -40,8 +42,69 @@ export default function GuidancePanel({
   console.log('🎯 GuidancePanel - guidanceData:', guidanceData);
   console.log('🎯 GuidancePanel - currentPicks:', currentPicks);
   console.log('🎯 GuidancePanel - isClosed:', isClosed);
+  console.log('🎯 GuidancePanel - guidanceError:', guidanceError);
   
-  if (!guidanceData || isClosed) return null;
+  if (isClosed) return null;
+
+  // Show error state if no guidance data is available
+  if (!guidanceData) {
+    return (
+      <div className={cn(
+        "fixed z-30 transition-all duration-300 pointer-events-none",
+        "top-16 right-1 sm:top-20 sm:right-4",
+        isMinimized ? "w-10 sm:w-12" : "w-[280px] sm:w-96 md:w-[420px]"
+      )}>
+        <Card className={cn(
+          "bg-gradient-to-br from-slate-900/98 to-slate-800/98 border-slate-600 shadow-2xl backdrop-blur-md",
+          "pointer-events-auto transition-all duration-300 guidance-panel",
+          isMinimized && "border-yellow-400/50"
+        )}>
+          <CardHeader className={cn(
+            "pb-2 sm:pb-4 sticky top-0 bg-gradient-to-br from-slate-900/98 to-slate-800/98 z-10",
+            isMinimized && "p-1 sm:p-2"
+          )}>
+            {!isMinimized ? (
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-1 sm:gap-2 text-sm sm:text-base">
+                  <AlertTriangle className="h-4 w-4 text-yellow-400" />
+                  <span className="hidden sm:inline">Guidance Unavailable</span>
+                  <span className="sm:hidden">Offline</span>
+                </CardTitle>
+                <button
+                  onClick={() => setIsMinimized(true)}
+                  className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
+                  aria-label="Minimize"
+                >
+                  <Minimize2 className="h-4 w-4 text-slate-400" />
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => setIsMinimized(false)}
+                className="w-full flex justify-center p-2 touch-target"
+                aria-label="Expand"
+              >
+                <AlertTriangle className="h-4 w-4 text-yellow-400" />
+              </button>
+            )}
+          </CardHeader>
+          {!isMinimized && (
+            <CardContent className="space-y-3 sm:space-y-4 p-3 sm:p-6">
+              <Alert className="border-yellow-400/50 bg-yellow-400/10">
+                <AlertTriangle className="h-4 w-4 text-yellow-400" />
+                <AlertDescription className="text-sm text-yellow-200">
+                  {guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue."}
+                </AlertDescription>
+              </Alert>
+              <div className="text-xs text-muted-foreground">
+                The draft simulator will continue to work normally. Guidance features will be restored when a valid token is provided.
+              </div>
+            </CardContent>
+          )}
+        </Card>
+      </div>
+    );
+  }
 
   const buildAnalysis = analyzeCurrentBuild(currentPicks);
   const positionHistory = guidanceData.draftPositionHistory[draftPosition];

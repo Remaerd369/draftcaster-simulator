@@ -3649,6 +3649,7 @@ export default function MockDraftPage() {
               getContrarianTargets={getContrarianTargets}
               availablePlayers={filteredPlayers}
               allPicks={draftState.allPicks || []}
+              guidanceError={guidanceError}
             />
           )}
 
