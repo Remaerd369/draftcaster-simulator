@@ -284,21 +284,51 @@ export default function GuidancePanel({
       positionCounts[pick.position] = (positionCounts[pick.position] || 0) + 1;
     });
     
-    // Field averages for first 100 picks
-    const fieldAvgBy100: Record<string, number> = {
-      QB: 1.2, RB: 3.5, WR: 4.8, TE: 1.5
+    // Field position draft patterns by draft position and round
+    const getFieldAveragesByPick = (draftPos: number, totalPicks: number) => {
+      // Position-specific patterns for draft position 1
+      if (draftPos === 1) {
+        if (totalPicks === 1) {
+          // Round 1 from position 1: Heavy WR preference
+          return { QB: 0.0, RB: 0.15, WR: 0.85, TE: 0.0 };
+        } else if (totalPicks === 2) {
+          // After round 2 (picks 1, 24)
+          return { QB: 0.0, RB: 0.35, WR: 1.65, TE: 0.0 };
+        } else if (totalPicks === 3) {
+          // After round 3 (picks 1, 24, 25)
+          return { QB: 0.0, RB: 0.6, WR: 2.3, TE: 0.1 };
+        } else if (totalPicks >= 4) {
+          // Rounds 4+ - normalize to typical construction
+          const rounds = Math.ceil(totalPicks / 12);
+          return {
+            QB: Math.min(rounds * 0.08, 2.0),
+            RB: Math.min(rounds * 0.35, 6.0),
+            WR: Math.min(rounds * 0.48, 8.0),
+            TE: Math.min(rounds * 0.09, 2.0)
+          };
+        }
+      }
+      
+      // Default pattern for other positions (generic)
+      const rounds = Math.ceil(totalPicks / 12);
+      return {
+        QB: rounds * 0.1,
+        RB: rounds * 0.35,
+        WR: rounds * 0.45,
+        TE: rounds * 0.1
+      };
     };
     
-    const pickRatio = Math.min(currentPicks.length / 100, 1);
-    const comparisons = Object.entries(fieldAvgBy100).map(([pos, fieldAvg]) => {
-      const expectedCount = fieldAvg * pickRatio;
+    const fieldExpected = getFieldAveragesByPick(draftPosition, currentPicks.length);
+    
+    const comparisons = Object.entries(fieldExpected).map(([pos, fieldAvg]) => {
       const actualCount = positionCounts[pos] || 0;
-      const diff = actualCount - expectedCount;
+      const diff = actualCount - fieldAvg;
       
       return {
         position: pos,
         count: actualCount,
-        fieldAvg: expectedCount.toFixed(1),
+        fieldAvg: fieldAvg.toFixed(1),
         diff: diff.toFixed(1),
         status: diff > 0.5 ? 'Above' : diff < -0.5 ? 'Below' : 'On Target'
       };
