@@ -15,6 +15,21 @@ export interface GuidanceData {
     };
   };
   
+  fieldStackTrends?: {
+    [team: string]: number;
+  };
+  
+  topRecommendations?: Array<{
+    player: string;
+    reason: string;
+    exposureDiff: number;
+  }>;
+  
+  stackOpportunities?: Array<{
+    team: string;
+    players: string[];
+  }>;
+  
   playerExposures: {
     user: {
       [playerName: string]: PlayerExposure;
