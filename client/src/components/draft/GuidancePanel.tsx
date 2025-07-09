@@ -24,6 +24,8 @@ interface GuidancePanelProps {
   availablePlayers?: any[];
   allPicks?: any[];
   guidanceError?: string | null;
+  usingFallback?: boolean;
+  onReinitialize?: () => void;
 }
 
 export default function GuidancePanel({
@@ -34,7 +36,9 @@ export default function GuidancePanel({
   getContrarianTargets,
   availablePlayers = [],
   allPicks = [],
-  guidanceError = null
+  guidanceError = null,
+  usingFallback = false,
+  onReinitialize
 }: GuidancePanelProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   const [isClosed, setIsClosed] = useState(false);
@@ -92,11 +96,21 @@ export default function GuidancePanel({
             <CardContent className="space-y-3 sm:space-y-4 p-3 sm:p-6">
               <Alert className="border-yellow-400/50 bg-yellow-400/10">
                 <AlertTriangle className="h-4 w-4 text-yellow-400" />
-                <AlertDescription className="text-sm text-yellow-200">
-                  {guidanceError?.includes('expired') || guidanceError?.includes('not found') ? 
-                    'Your DraftCaster token has expired or is invalid. Please get a new token from DraftCaster.com' : 
-                    (guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue.")
-                  }
+                <AlertDescription className="text-sm text-yellow-200 space-y-3">
+                  <div>
+                    {guidanceError?.includes('expired') || guidanceError?.includes('not found') ? 
+                      'Your DraftCaster token has expired or is invalid. Please get a new token from DraftCaster.com' : 
+                      (guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue.")
+                    }
+                  </div>
+                  {onReinitialize && (
+                    <button
+                      onClick={onReinitialize}
+                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
+                    >
+                      Use Demo Guidance
+                    </button>
+                  )}
                 </AlertDescription>
               </Alert>
               <div className="text-xs text-slate-400 space-y-2">

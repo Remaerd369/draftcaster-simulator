@@ -99,9 +99,11 @@ export function useGuidance() {
             setGuidanceError(errorMessage);
             console.error('Guidance API error:', errorMessage);
             
-            // Clear guidance data so user knows API failed
-            setGuidanceData(null);
-            setUsingFallback(false);
+            // Use fallback guidance when API fails
+            console.log('🔄 API failed, using fallback guidance data');
+            const fallbackData = generateFallbackGuidance(1); // Default to position 1, will be updated when draft starts
+            setGuidanceData(fallbackData);
+            setUsingFallback(true);
           }
         } catch (error) {
           console.error('❌ Failed to connect to guidance API:', error);
@@ -280,10 +282,12 @@ export function useGuidance() {
     guidanceData,
     isGuidedDraft,
     guidanceError,
+    usingFallback,
     getPlayerHighlight,
     evaluateStack,
     getPositionRecommendations,
     analyzeCurrentBuild,
-    getContrarianTargets
+    getContrarianTargets,
+    reinitialize: () => setCheckCounter(prev => prev + 1)
   };
 }
