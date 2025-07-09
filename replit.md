@@ -127,6 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Fixed Critical Token Persistence Bug for Guided Drafts
+  - ✅ Resolved draft initialization failure when entering DraftCaster token - no more blank screens
+  - ✅ Changed from URL redirect approach to localStorage token storage for seamless experience
+  - ✅ Updated useGuidance hook to check localStorage when token not in URL parameters
+  - ✅ Added proper cleanup of localStorage data when exiting drafts or starting new ones
+  - ✅ Ensured guidance overlay appears immediately after token entry without page reload
+  - → Token-based guided drafts now work reliably with persistent guidance panel throughout draft
+  - → All premium metrics calculate locally using existing DraftCaster API data - no API changes needed
+
 - January 10, 2025: Enhanced Premium Draft Guidance Panel with Advanced Analytics
   - ✅ Added position-specific strategy trends with real data (e.g., Position 7: WR Avalanche 31%, Hero RB 24%)
   - ✅ Implemented animated bar charts with gradient colors for strategy frequency visualization

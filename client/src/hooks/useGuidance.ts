@@ -14,8 +14,15 @@ export function useGuidance() {
       console.log('🔍 URL Search params:', window.location.search);
       
       const urlParams = new URLSearchParams(window.location.search);
-      const token = urlParams.get('token');
-      const guided = urlParams.get('guided');
+      let token = urlParams.get('token');
+      let guided = urlParams.get('guided');
+      
+      // If not in URL, check localStorage
+      if (!token) {
+        token = localStorage.getItem('draftcaster_token');
+        guided = localStorage.getItem('draftcaster_guided');
+        console.log('📱 Checking localStorage - token:', token ? `${token.substring(0, 20)}...` : 'null', 'guided:', guided);
+      }
       
       console.log('🔍 Parsed params - token:', token ? `${token.substring(0, 20)}...` : 'null');
       console.log('🔍 Parsed params - guided:', guided);
