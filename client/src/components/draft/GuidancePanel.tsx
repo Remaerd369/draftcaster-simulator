@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Info, TrendingUp, AlertTriangle, Sparkles, Target, Minimize2, BarChart3, Trophy, Users } from "lucide-react";
+import { Info, TrendingUp, AlertTriangle, Sparkles, Target, Minimize2, BarChart3, Trophy, Users, X } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { GuidanceData } from "@/types/guidance";
@@ -427,40 +427,50 @@ export default function GuidancePanel({
 
   return (
     <div className={cn(
-      "fixed z-40 transition-all duration-300 pointer-events-none",
-      "top-20 right-2 sm:right-4",
-      isMinimized ? "w-12" : "w-[calc(100vw-1rem)] sm:w-96 md:w-[420px]"
+      "fixed z-30 transition-all duration-300 pointer-events-none",
+      "top-16 right-1 sm:top-20 sm:right-4",
+      isMinimized ? "w-10 sm:w-12" : "w-[280px] sm:w-96 md:w-[420px]"
     )}>
       <Card className={cn(
         "bg-gradient-to-br from-slate-900/98 to-slate-800/98 border-slate-600 shadow-2xl backdrop-blur-md",
-        "pointer-events-auto transition-all duration-300",
+        "pointer-events-auto transition-all duration-300 guidance-panel",
         isMinimized && "border-yellow-400/50"
       )}>
         <CardHeader className={cn(
           "pb-2 sm:pb-4 sticky top-0 bg-gradient-to-br from-slate-900/98 to-slate-800/98 z-10",
-          isMinimized && "p-2"
+          isMinimized && "p-1 sm:p-2"
         )}>
           {!isMinimized ? (
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-                <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-yellow-400 animate-pulse" />
-                Premium Draft Guidance
+              <CardTitle className="flex items-center gap-1 sm:gap-2 text-sm sm:text-base">
+                <Sparkles className="h-4 w-4 text-yellow-400 animate-pulse" />
+                <span className="hidden sm:inline">Premium Draft Guidance</span>
+                <span className="sm:hidden">Guidance</span>
               </CardTitle>
-              <button
-                onClick={() => setIsMinimized(true)}
-                className="p-1 hover:bg-slate-700/50 rounded transition-colors"
-                aria-label="Minimize"
-              >
-                <Minimize2 className="h-4 w-4 text-slate-400" />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => setIsClosed(true)}
+                  className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target bg-red-500/20 border border-red-500/50"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4 text-red-400" />
+                </button>
+                <button
+                  onClick={() => setIsMinimized(true)}
+                  className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
+                  aria-label="Minimize"
+                >
+                  <Minimize2 className="h-4 w-4 text-slate-400" />
+                </button>
+              </div>
             </div>
           ) : (
             <button
               onClick={() => setIsMinimized(false)}
-              className="w-full flex justify-center"
+              className="w-full flex justify-center p-2 touch-target"
               aria-label="Expand"
             >
-              <Sparkles className="h-5 w-5 text-yellow-400 animate-pulse" />
+              <Sparkles className="h-4 w-4 text-yellow-400 animate-pulse" />
             </button>
           )}
         </CardHeader>
