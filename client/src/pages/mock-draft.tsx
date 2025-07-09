@@ -1484,9 +1484,8 @@ export default function MockDraftPage() {
     // 3. WEEK 17 PLAYOFF MATCHUP DETECTION (2024 NFL Schedule)
     const week17Matchups = [
       ['WAS', 'DAL'], ['MIN', 'DET'], ['KC', 'DEN'], ['CLE', 'PIT'],
-      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['TEN', 'NO'],
-      ['BUF', 'PHI'], ['SF', 'CHI'], ['ATL', 'LAR'], ['CAR', 'SEA'],
-      ['CIN', 'ARI'], ['GB', 'BAL'], ['HOU', 'LAC'], ['LV', 'NYG']
+      ['IND', 'JAX'], ['MIA', 'TB'], ['NYJ', 'NE'], ['GB', 'BAL'],
+      ['HOU', 'LAC'], ['ATL', 'LAR']
     ];
 
     week17Matchups.forEach(([team1, team2]) => {
