@@ -47,6 +47,7 @@ export default function MockDraftPage() {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [hasNavigatedToSummary, setHasNavigatedToSummary] = useState(false);
   const [draftcasterToken, setDraftcasterToken] = useState("");
+  const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
 
   // Guidance hook - only active when guided=true in URL
   const {
@@ -104,6 +105,16 @@ export default function MockDraftPage() {
       }
     }
   }, []);
+
+  // Cleanup polling interval on unmount or session change
+  useEffect(() => {
+    return () => {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        setPollInterval(null);
+      }
+    };
+  }, [pollInterval]);
 
   // Also scroll to top when draft state changes (e.g., when starting a new draft)
   useEffect(() => {
@@ -398,7 +409,12 @@ export default function MockDraftPage() {
 
   function startPolling(sessionId: string) {
     console.log('🔄 Starting polling for session:', sessionId);
-    const pollInterval = setInterval(async () => {
+    // Clear any existing polling interval
+    if (pollInterval) {
+      clearInterval(pollInterval);
+    }
+    
+    const newPollInterval = setInterval(async () => {
       try {
         // Fetch both room data and player pool
         const [roomRes, playersRes] = await Promise.all([
@@ -469,7 +485,10 @@ export default function MockDraftPage() {
           // Clear localStorage session when draft completes
           localStorage.removeItem('draftcaster_current_session');
           console.log('🏁 Draft completed - cleared localStorage session');
-          clearInterval(pollInterval);
+          if (newPollInterval) {
+            clearInterval(newPollInterval);
+            setPollInterval(null);
+          }
           setHasNavigatedToSummary(true);
           
           // Auto-navigate to draft summary after a brief delay
@@ -481,7 +500,9 @@ export default function MockDraftPage() {
         console.error('MockDraft polling error:', error);
       }
     }, 1000);
-    return () => clearInterval(pollInterval);
+    
+    // Set the new interval in state
+    setPollInterval(newPollInterval);
   }
 
   async function handleExport() {

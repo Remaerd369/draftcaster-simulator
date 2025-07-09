@@ -127,6 +127,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 9, 2025: Fixed Critical pollInterval Reference Error in Mock Draft
+  - ✅ Added missing useState for pollInterval state management
+  - ✅ Fixed startPolling function to properly manage interval state
+  - ✅ Added cleanup useEffect to prevent memory leaks on component unmount
+  - ✅ Updated all pollInterval references to use state variable instead of local scope
+  - ✅ Resolved ReferenceError that occurred when DraftCaster tokens expired or sessions cleaned up
+  - → Draft guidance now works smoothly without JavaScript errors during session management
+
 - July 9, 2025: Fixed Mobile Guidance Panel Interaction Issues  
   - ✅ Reduced guidance panel width from full-width to 280px on mobile to prevent blocking draft interface
   - ✅ Removed close button functionality (user preference: minimize only)
