@@ -129,14 +129,14 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 - July 9, 2025: Fixed Mobile Guidance Panel Interaction Issues  
   - ✅ Reduced guidance panel width from full-width to 280px on mobile to prevent blocking draft interface
-  - ✅ Added close button (X) alongside minimize button for better mobile UX
+  - ✅ Removed close button functionality (user preference: minimize only)
   - ✅ Implemented 44px minimum touch targets for easier mobile tapping
   - ✅ Improved positioning: moved panel higher (top-16) and closer to edge (right-1) on mobile
   - ✅ Shortened title to "Guidance" instead of "Premium Draft Guidance" on mobile to save space
   - ✅ Lowered z-index from z-40 to z-30 to reduce interference with draft interactions
   - ✅ Added mobile-specific CSS for smaller text, better spacing, and responsive design
   - → Mobile users can now draft normally without guidance panel blocking interface
-  - → Touch-friendly minimize/close buttons work properly on mobile devices
+  - → Touch-friendly minimize button works properly on mobile devices
 
 - July 9, 2025: Implemented Advanced Player Card UX Features for Guided Drafts
   - ✅ Enlarged ADP display - now shows prominently on right side of player cards (large font)
@@ -481,3 +481,4 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 Preferred communication style: Simple, everyday language.
 Draft Setup: User prefers detailed setup page with strategy options, team stacks, and Week 17 matchup selections for comprehensive draft preparation.
+Guidance Panel: User prefers minimize-only functionality without close button. Keep guidance panel accessible but not intrusive.

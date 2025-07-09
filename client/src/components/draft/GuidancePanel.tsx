@@ -447,22 +447,13 @@ export default function GuidancePanel({
                 <span className="hidden sm:inline">Premium Draft Guidance</span>
                 <span className="sm:hidden">Guidance</span>
               </CardTitle>
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={() => setIsClosed(true)}
-                  className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target bg-red-500/20 border border-red-500/50"
-                  aria-label="Close"
-                >
-                  <X className="h-4 w-4 text-red-400" />
-                </button>
-                <button
-                  onClick={() => setIsMinimized(true)}
-                  className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
-                  aria-label="Minimize"
-                >
-                  <Minimize2 className="h-4 w-4 text-slate-400" />
-                </button>
-              </div>
+              <button
+                onClick={() => setIsMinimized(true)}
+                className="p-2 hover:bg-slate-700/50 rounded transition-colors touch-target"
+                aria-label="Minimize"
+              >
+                <Minimize2 className="h-4 w-4 text-slate-400" />
+              </button>
             </div>
           ) : (
             <button
