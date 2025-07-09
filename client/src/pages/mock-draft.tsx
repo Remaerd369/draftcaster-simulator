@@ -3398,7 +3398,7 @@ export default function MockDraftPage() {
                           {player.adp && (
                             <div className="text-right">
                               <div className="text-xs text-gray-400">ADP</div>
-                              <div className="text-lg font-bold text-primary">{player.adp}</div>
+                              <div className="text-lg font-bold text-primary">{Number(player.adp).toFixed(2)}</div>
                             </div>
                           )}
                         </div>
