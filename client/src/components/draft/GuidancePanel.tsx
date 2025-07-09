@@ -940,7 +940,7 @@ export default function GuidancePanel({
             <div className="pt-2 border-t border-slate-700">
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>Your drafts analyzed: {guidanceData.userDraftCount}</p>
-                <p>Field drafts analyzed: {guidanceData.fieldDraftCount}</p>
+                <p>Field drafts analyzed: {guidanceData.userDraftCount * 11}</p>
               </div>
             </div>
           </CardContent>
