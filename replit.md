@@ -127,6 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- January 10, 2025: Fixed Predictable AI Drafting - Now Uses Strategic Variance
+  - ✅ Replaced deterministic ADP-only sorting with strategic AI draft logic in initial auto-draft
+  - ✅ Integrated makeStrategicPick function for all AI picks instead of simple best-available approach
+  - ✅ Added proper strategy assignment (Zero RB, Hero RB, etc.) to all AI teams on draft creation
+  - ✅ Implemented weighted random selection from top 15 players with variance factors
+  - ✅ Fixed issue where Christian McCaffrey was always picked 8th due to predictable ADP sorting
+  - → AI teams now draft with realistic fantasy football strategies and unpredictable picks
+  - → Each draft produces unique results with varied team compositions
+
 - January 10, 2025: Updated Player Database with New DraftKings ADP Rankings & Easy Update System
   - ✅ Implemented automatic CSV file detection system - finds latest DraftKings file in attached_assets
   - ✅ System now uses ONLY CSV data (369 players) - no API merging for complete data integrity  

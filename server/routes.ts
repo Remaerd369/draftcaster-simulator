@@ -819,7 +819,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: i + 1,
         name: i === draftPosition - 1 ? username : `Team ${i + 1}`,
         picks: [],
-        isUser: i === draftPosition - 1
+        isUser: i === draftPosition - 1,
+        strategy: i === draftPosition - 1 ? undefined : assignTeamStrategy(i + 1, i + 1)
       }));
       const roomData = {
         roomCode: sessionId,
@@ -856,15 +857,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const availablePlayers = playerPool.filter((p: any) => !draftedIds.has(p.id));
         if (!availablePlayers.length) break;
         
-        // Best available by ADP
-        availablePlayers.sort((a, b) => {
-          if (a.adp === 0 && b.adp > 0) return 1;
-          if (a.adp > 0 && b.adp === 0) return -1;
-          return a.adp - b.adp;
-        });
+        // Get current team's roster and use strategic AI pick
+        const currentTeam = teams[currentTeamNumber - 1];
+        const currentRoster = currentRoom?.picks
+          .filter((p: any) => p.team === currentTeamNumber)
+          .map((p: any) => playerPool.find((player: any) => player.id === p.playerId))
+          .filter(Boolean) || [];
         
-        console.log(`🤖 Auto-drafting pick ${pickNumber} for Team ${currentTeamNumber}: ${availablePlayers[0].name}`);
-        await handleDraftPick(sessionId, availablePlayers[0].id, 'ai');
+        const round = Math.ceil(pickNumber / 12);
+        
+        // Use makeStrategicPick from aiDraftStrategies
+        const strategicPick = makeStrategicPick(
+          currentTeamNumber,
+          currentTeamNumber, // draft position
+          pickNumber,
+          round,
+          currentRoster,
+          availablePlayers,
+          currentTeam.strategy
+        );
+        
+        console.log(`🤖 Auto-drafting pick ${pickNumber} for Team ${currentTeamNumber}: ${strategicPick.name} (${currentTeam.strategy || 'BALANCED'})`);
+        await handleDraftPick(sessionId, strategicPick.id, 'ai');
         pickNumber++;
       }
       const updatedRoom = await storage.getDraftRoomByCode(sessionId);
