@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { GuidanceData, PlayerHighlight, StackRecommendation } from '@/types/guidance';
 import type { Player } from '@shared/schema';
+import { generateFallbackGuidance } from '@/lib/fallbackGuidance';
 
 export function useGuidance() {
   const [guidanceData, setGuidanceData] = useState<GuidanceData | null>(null);
   const [isGuidedDraft, setIsGuidedDraft] = useState(false);
   const [guidanceError, setGuidanceError] = useState<string | null>(null);
   const [checkCounter, setCheckCounter] = useState(0);
+  const [usingFallback, setUsingFallback] = useState(false);
 
   // Poll localStorage for changes
   useEffect(() => {
@@ -66,6 +68,7 @@ export function useGuidance() {
           if (response.ok) {
             const data = await response.json();
             setGuidanceData(data);
+            setGuidanceError(null); // Clear any previous errors
             console.log('✅ Draft guidance data loaded successfully');
             console.log('📊 Guidance data summary:', {
               userDraftCount: data.userDraftCount,
@@ -80,12 +83,25 @@ export function useGuidance() {
             let errorMessage = 'Failed to load guidance data';
             try {
               const errorJson = JSON.parse(errorText);
-              errorMessage = errorJson.error || errorMessage;
+              const details = errorJson.details ? JSON.parse(errorJson.details) : {};
+              
+              // Check for specific token errors
+              if (details.error === 'Token expired or not found') {
+                errorMessage = 'Your DraftCaster token has expired or is invalid. Please get a new token from DraftCaster.com';
+              } else if (response.status === 404) {
+                errorMessage = 'DraftCaster token not found or expired. Please verify your token.';
+              } else {
+                errorMessage = errorJson.error || `API error (${response.status})`;
+              }
             } catch {
               errorMessage = `Failed to load guidance data (HTTP ${response.status})`;
             }
             setGuidanceError(errorMessage);
             console.error('Guidance API error:', errorMessage);
+            
+            // Clear guidance data so user knows API failed
+            setGuidanceData(null);
+            setUsingFallback(false);
           }
         } catch (error) {
           console.error('❌ Failed to connect to guidance API:', error);
@@ -94,11 +110,16 @@ export function useGuidance() {
           
           // More descriptive error message
           if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-            setGuidanceError('Unable to connect to guidance API. This may be a CORS issue or network problem.');
+            setGuidanceError('Using demo guidance data - unable to connect to DraftCaster API.');
             console.error('🚫 Likely CORS issue - check if draftcaster.com allows requests from:', window.location.origin);
           } else {
-            setGuidanceError('Failed to connect to guidance API. Please ensure you have a valid token.');
+            setGuidanceError('Using demo guidance data - please verify your DraftCaster token.');
           }
+          
+          // Use fallback guidance when connection fails
+          console.log('🔄 Connection failed, using fallback guidance data');
+          const fallbackData = generateFallbackGuidance(1); // Default to position 1
+          setGuidanceData(fallbackData);
         }
       } else {
         console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);

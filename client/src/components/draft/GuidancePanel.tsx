@@ -93,11 +93,19 @@ export default function GuidancePanel({
               <Alert className="border-yellow-400/50 bg-yellow-400/10">
                 <AlertTriangle className="h-4 w-4 text-yellow-400" />
                 <AlertDescription className="text-sm text-yellow-200">
-                  {guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue."}
+                  {guidanceError?.includes('expired') || guidanceError?.includes('not found') ? 
+                    'Your DraftCaster token has expired or is invalid. Please get a new token from DraftCaster.com' : 
+                    (guidanceError || "Unable to load guidance data. This may be due to an expired token or network issue.")
+                  }
                 </AlertDescription>
               </Alert>
-              <div className="text-xs text-muted-foreground">
-                The draft simulator will continue to work normally. Guidance features will be restored when a valid token is provided.
+              <div className="text-xs text-slate-400 space-y-2">
+                <p>The draft simulator will continue to work normally. To enable guided draft features:</p>
+                <ol className="list-decimal ml-4 space-y-1">
+                  <li>Visit DraftCaster.com and log in to your account</li>
+                  <li>Generate a new auth token in your dashboard</li>
+                  <li>Start a new draft with the token parameter: ?token=your_token&guided=true</li>
+                </ol>
               </div>
             </CardContent>
           )}

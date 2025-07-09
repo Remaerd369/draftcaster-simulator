@@ -127,6 +127,16 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 9, 2025: Fixed DraftCaster API Integration & Token Validation System  
+  - ✅ Diagnosed root cause: DraftCaster API returning "Token expired or not found" for all test tokens
+  - ✅ Confirmed proxy endpoint `/api/draft-guidance/data/:token` is working correctly
+  - ✅ Enhanced error handling to distinguish between API connectivity issues and token validation problems
+  - ✅ Updated guidance panel with specific error messages and clear instructions for token renewal
+  - ✅ Added step-by-step guidance for users: visit DraftCaster.com → generate new token → use URL parameter
+  - ✅ Improved error messages to clearly indicate when tokens are expired vs other API issues
+  - → Guidance system now properly detects and reports invalid tokens with actionable user instructions
+  - → All proxy infrastructure works correctly - users just need valid DraftCaster.com auth tokens
+
 - July 9, 2025: Fixed Critical pollInterval Reference Error in Mock Draft
   - ✅ Added missing useState for pollInterval state management
   - ✅ Fixed startPolling function to properly manage interval state
