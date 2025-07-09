@@ -2183,9 +2183,27 @@ export default function MockDraftPage() {
     
     // 5. Field-Leveraged Picks
     const fieldData = guidanceData.topPlayersByPosition?.[player.position] || [];
-    const playerFieldRate = fieldData.find((p: any) => p.name === player.name)?.exposure || 0;
+    const playerFieldData = fieldData.find((p: any) => p.name === player.name);
     
-    if (playerFieldRate < 5 && player.adp && player.adp <= 100) {
+    // Calculate exposure based on field data or estimate from ADP
+    let playerFieldRate = playerFieldData?.exposure || 0;
+    
+    // If no exposure data, estimate based on ADP (higher ADP = lower ownership)
+    if (!playerFieldRate && player.adp) {
+      // Rough estimate: top 20 picks = 40-60% owned, picks 21-50 = 20-40%, etc.
+      if (player.adp <= 20) {
+        playerFieldRate = Math.round(60 - (player.adp * 1));
+      } else if (player.adp <= 50) {
+        playerFieldRate = Math.round(40 - ((player.adp - 20) * 0.67));
+      } else if (player.adp <= 100) {
+        playerFieldRate = Math.round(20 - ((player.adp - 50) * 0.3));
+      } else {
+        playerFieldRate = Math.round(5 - ((player.adp - 100) * 0.03));
+      }
+      playerFieldRate = Math.max(1, Math.min(60, playerFieldRate)); // Keep between 1-60%
+    }
+    
+    if (playerFieldRate < 15 && player.adp && player.adp <= 100) {
       analysis.fieldLeverage = {
         icon: '💎',
         title: 'Field Leverage',
