@@ -6,6 +6,23 @@ export function useGuidance() {
   const [guidanceData, setGuidanceData] = useState<GuidanceData | null>(null);
   const [isGuidedDraft, setIsGuidedDraft] = useState(false);
   const [guidanceError, setGuidanceError] = useState<string | null>(null);
+  const [checkCounter, setCheckCounter] = useState(0);
+
+  // Poll localStorage for changes
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const token = localStorage.getItem('draftcaster_token');
+      const guided = localStorage.getItem('draftcaster_guided');
+      console.log('🔍 Polling localStorage - token:', token ? 'exists' : 'null', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
+      
+      if (token && guided === 'true' && !isGuidedDraft) {
+        console.log('🎯 Detected token in localStorage, triggering guidance initialization');
+        setCheckCounter(prev => prev + 1);
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isGuidedDraft]);
 
   useEffect(() => {
     async function initializeGuidance() {
@@ -89,7 +106,7 @@ export function useGuidance() {
     }
 
     initializeGuidance();
-  }, []);
+  }, [checkCounter]); // Re-run when checkCounter changes
 
   const getPlayerHighlight = useCallback((playerName: string): PlayerHighlight | null => {
     if (!guidanceData) return null;

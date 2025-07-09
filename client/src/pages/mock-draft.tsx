@@ -285,11 +285,24 @@ export default function MockDraftPage() {
   async function handleStartDraft() {
     setIsLoading(true);
     
+    // Store token BEFORE clearing localStorage if provided
+    const hasToken = !!draftcasterToken.trim();
+    
     // Clear any existing draft data from localStorage
     localStorage.removeItem('draftcaster_current_session');
     localStorage.removeItem('draftcaster_last_activity');
-    localStorage.removeItem('draftcaster_token');
-    localStorage.removeItem('draftcaster_guided');
+    // Don't clear token data if we're about to set it
+    if (!hasToken) {
+      localStorage.removeItem('draftcaster_token');
+      localStorage.removeItem('draftcaster_guided');
+    }
+    
+    // Store token in localStorage immediately if provided
+    if (hasToken) {
+      localStorage.setItem('draftcaster_token', draftcasterToken.trim());
+      localStorage.setItem('draftcaster_guided', 'true');
+      console.log('💾 Stored token and guided mode in localStorage immediately');
+    }
     
     try {
       // Save DraftCaster token if provided
@@ -329,13 +342,6 @@ export default function MockDraftPage() {
       // Store session in localStorage for persistence on refresh
       localStorage.setItem('draftcaster_current_session', state.sessionId);
       localStorage.setItem('draftcaster_last_activity', Date.now().toString());
-      
-      // Store token in localStorage if provided
-      if (draftcasterToken) {
-        localStorage.setItem('draftcaster_token', draftcasterToken);
-        localStorage.setItem('draftcaster_guided', 'true');
-        console.log('💾 Stored token and guided mode in localStorage');
-      }
       
       console.log('💾 Stored session in localStorage:', state.sessionId);
       
