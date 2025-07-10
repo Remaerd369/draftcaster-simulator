@@ -139,7 +139,7 @@ export default function MockDraftPage() {
           sessionId: room.roomCode,
           teams: room.teams,
           playerPool: players, // Load player pool immediately
-          currentPick: room.picks.length + 1,
+          currentPick: (room.picks || []).length + 1,
           userTeamIndex: room.teams.findIndex((t: any) => t.isUser),
           status: room.status,
           currentTeam: 1,
@@ -208,7 +208,7 @@ export default function MockDraftPage() {
   const totalPicks = draftState?.allPicks?.length || 0;
   const nextPickNumber = totalPicks + 1; // 1-based pick number
   const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
-  const userTeamNumber = draftState ? draftState.userTeamIndex + 1 : 0;
+  const userTeamNumber = draftState && draftState.userTeamIndex !== undefined ? draftState.userTeamIndex + 1 : null;
   const isUserTurn = !!draftState && 
     teamPickingNow === userTeamNumber && 
     draftState.status === "active" &&
@@ -378,7 +378,9 @@ export default function MockDraftPage() {
       console.log('💾 Stored session in localStorage:', state.sessionId);
       
       // Start polling immediately
-      setTimeout(() => startPolling(state.sessionId), 100);
+      if (state.sessionId) {
+        setTimeout(() => startPolling(state.sessionId), 100);
+      }
     } catch (error) {
       console.error(error);
     } finally {

@@ -90,7 +90,15 @@ export function registerDraftRoutes(app: Express) {
       });
 
       console.log(`🎯 New draft created: ${roomCode} (Position ${draftPosition})`);
-      res.json({ roomCode, draftPosition, teams });
+      res.json({ 
+        sessionId: roomCode, // Frontend expects sessionId
+        roomCode, 
+        draftPosition, 
+        teams,
+        userTeamIndex: teams.findIndex(t => t.isUser),
+        status: 'active',
+        allPicks: []
+      });
     } catch (error) {
       console.error("Error starting draft:", error);
       res.status(500).json({ error: "Failed to start draft" });
