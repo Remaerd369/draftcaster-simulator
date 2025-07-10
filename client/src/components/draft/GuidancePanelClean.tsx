@@ -168,13 +168,15 @@ export default function GuidancePanelClean({
               </div>
             </div>
 
-            {/* Tabbed Interface */}
+            {/* Advanced Tabbed Interface */}
             <Tabs defaultValue="exposure" className="w-full">
-              <TabsList className="grid w-full grid-cols-4 bg-slate-800/50 h-8">
-                <TabsTrigger value="exposure" className="text-xs py-1">Exposure</TabsTrigger>
-                <TabsTrigger value="stacks" className="text-xs py-1">Stacks</TabsTrigger>
-                <TabsTrigger value="value" className="text-xs py-1">Value</TabsTrigger>
-                <TabsTrigger value="strategy" className="text-xs py-1">Strategy</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-6 bg-slate-800/50 h-8 text-[10px]">
+                <TabsTrigger value="exposure" className="text-[10px] py-1 px-1">Exposure</TabsTrigger>
+                <TabsTrigger value="build" className="text-[10px] py-1 px-1">Build</TabsTrigger>
+                <TabsTrigger value="week17" className="text-[10px] py-1 px-1">Week17</TabsTrigger>
+                <TabsTrigger value="value" className="text-[10px] py-1 px-1">Value</TabsTrigger>
+                <TabsTrigger value="contrarian" className="text-[10px] py-1 px-1">Field</TabsTrigger>
+                <TabsTrigger value="limits" className="text-[10px] py-1 px-1">Limits</TabsTrigger>
               </TabsList>
 
               <TabsContent value="exposure" className="space-y-2 mt-3">
@@ -224,44 +226,114 @@ export default function GuidancePanelClean({
                 )}
               </TabsContent>
 
-              <TabsContent value="stacks" className="space-y-2 mt-3">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-green-500/30 pb-1">Team Stack Intelligence</h4>
-                {guidanceData.teamStacks && Object.keys(guidanceData.teamStacks).length > 0 ? (
-                  <div className="space-y-1">
-                    {Object.entries(guidanceData.teamStacks)
-                      .sort(([,a], [,b]) => b.userRate - a.userRate)
-                      .slice(0, 5)
-                      .map(([team, stackData]) => (
-                        <div key={team} className="p-2 bg-green-900/20 rounded border border-green-500/20">
-                          <div className="flex justify-between items-center">
-                            <span className="text-green-300 font-medium text-xs">{team}</span>
-                            <span className="text-green-400 font-bold text-xs">{Math.round(stackData.userRate)}%</span>
-                          </div>
-                          <div className="text-xs text-green-200">
-                            Field: {Math.round(stackData.fieldRate)}% • {stackData.players?.join(', ')}
-                          </div>
-                        </div>
-                      ))}
-                    
-                    {contrarianTargets.stacks && contrarianTargets.stacks.length > 0 && (
-                      <>
-                        <h5 className="text-xs font-medium text-purple-200 mt-3 mb-1">Contrarian Opportunities</h5>
-                        {contrarianTargets.stacks.slice(0, 3).map((stack, idx) => (
-                          <div key={idx} className="p-2 bg-purple-900/20 rounded border border-purple-500/20">
-                            <div className="text-xs text-purple-300">{stack}</div>
-                            <div className="text-xs text-purple-200">Low field ownership</div>
-                          </div>
-                        ))}
-                      </>
+              <TabsContent value="build" className="space-y-2 mt-3">
+                <h4 className="text-sm font-medium text-blue-100 border-b border-green-500/30 pb-1">Build/Strategy Uniqueness</h4>
+                <div className="space-y-2">
+                  {/* Build Uniqueness Score */}
+                  <div className="p-2 bg-slate-800/30 rounded space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-blue-200 text-xs">Uniqueness Score</span>
+                      {guidanceData.buildUniqueness ? (
+                        <span className={`text-xs font-bold ${
+                          guidanceData.buildUniqueness.isChalk ? 'text-red-400' : 'text-green-400'
+                        }`}>
+                          {Math.round(guidanceData.buildUniqueness.uniquenessScore || 0)}%
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 text-xs">N/A</span>
+                      )}
+                    </div>
+                    {guidanceData.buildUniqueness && (
+                      <div className="text-xs text-gray-400">
+                        {guidanceData.buildUniqueness.isChalk ? 'Common build' : 'Unique from field'} • {Math.round(guidanceData.buildUniqueness.fieldPercentage)}% similarity
+                      </div>
                     )}
                   </div>
+
+                  {/* Strategy Type */}
+                  <div className="p-2 bg-slate-800/30 rounded">
+                    <div className="flex justify-between items-center">
+                      <Badge variant="outline" className="text-xs border-blue-400/50 text-blue-100 bg-blue-900/30">
+                        {buildAnalysis.strategy}
+                      </Badge>
+                      {buildAnalysis.isRepeating && (
+                        <span className="text-xs text-yellow-400">REPEAT</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Position Trends for Draft Slot */}
+                  {guidanceData.positionTrends && (
+                    <>
+                      <h5 className="text-xs font-medium text-green-200 mt-2 mb-1">Position {draftPosition} Trends</h5>
+                      <div className="space-y-1">
+                        {Object.entries(guidanceData.positionTrends)
+                          .sort(([,a], [,b]) => b.percentage - a.percentage)
+                          .slice(0, 3)
+                          .map(([strategy, data]) => (
+                            <div key={strategy} className="flex justify-between items-center p-1 bg-green-900/20 rounded">
+                              <span className="text-green-300 text-xs">{strategy}</span>
+                              <div className="flex items-center gap-2">
+                                <div className="w-8 bg-gray-700 rounded-full h-1.5">
+                                  <div className="bg-green-400 h-1.5 rounded-full" style={{width: `${Math.min(data.percentage, 100)}%`}}></div>
+                                </div>
+                                <span className="text-green-400 text-xs font-bold">{Math.round(data.percentage)}%</span>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="week17" className="space-y-2 mt-3">
+                <h4 className="text-sm font-medium text-blue-100 border-b border-orange-500/30 pb-1">Week 17/Playoff Correlations</h4>
+                {guidanceData.weekSeventeenCorrelations && guidanceData.weekSeventeenCorrelations.length > 0 ? (
+                  <div className="space-y-1">
+                    {guidanceData.weekSeventeenCorrelations.slice(0, 4).map((correlation, idx) => (
+                      <div key={idx} className="p-2 bg-orange-900/20 rounded border border-orange-500/20">
+                        <div className="flex justify-between items-center">
+                          <span className="text-orange-300 font-medium text-xs">{correlation.matchup}</span>
+                          <span className="text-orange-400 font-bold text-xs">{Math.round(correlation.fieldRate)}% field</span>
+                        </div>
+                        <div className="flex justify-between text-xs">
+                          <span className="text-orange-200">{correlation.players?.join(', ') || 'Game stack'}</span>
+                          <span className={`font-bold ${
+                            correlation.fieldRate < 5 ? 'text-green-400' : correlation.fieldRate > 20 ? 'text-red-400' : 'text-yellow-400'
+                          }`}>
+                            {correlation.fieldRate < 5 ? 'LEVERAGE' : correlation.fieldRate > 20 ? 'CHALKY' : 'POPULAR'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {/* Championship Week Analysis */}
+                    <div className="mt-2 p-2 bg-slate-800/30 rounded">
+                      <div className="text-xs text-orange-200">Championship Week Strategy</div>
+                      <div className="text-xs text-gray-400 mt-1">
+                        Week 17 game correlations with playoff implications. Low field ownership = leverage opportunity.
+                      </div>
+                    </div>
+                  </div>
                 ) : (
-                  <div className="text-gray-400 text-xs">No stack data available</div>
+                  <div className="space-y-2">
+                    <div className="text-gray-400 text-xs">No Week 17 correlations detected yet</div>
+                    <div className="p-2 bg-slate-800/30 rounded">
+                      <div className="text-xs text-orange-200">Key Matchups to Target</div>
+                      <div className="text-xs text-gray-400 mt-1 space-y-1">
+                        <div>• WAS vs DAL</div>
+                        <div>• MIN vs DET</div>
+                        <div>• KC vs DEN</div>
+                        <div>• Game stack correlations provide leverage</div>
+                      </div>
+                    </div>
+                  </div>
                 )}
               </TabsContent>
 
               <TabsContent value="value" className="space-y-2 mt-3">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-purple-500/30 pb-1">ADP Value Analysis</h4>
+                <h4 className="text-sm font-medium text-blue-100 border-b border-purple-500/30 pb-1">Value & ADP Leverage</h4>
                 {currentPicks && currentPicks.length > 0 ? (
                   <div className="space-y-1">
                     {currentPicks.slice(-5).map((pick, idx) => {
@@ -291,334 +363,181 @@ export default function GuidancePanelClean({
                         </div>
                       );
                     })}
-                    
-                    {/* Week 17 Correlations */}
-                    {guidanceData.weekSeventeenCorrelations && (
-                      <>
-                        <h5 className="text-xs font-medium text-orange-200 mt-3 mb-1">Championship Week</h5>
-                        {guidanceData.weekSeventeenCorrelations.slice(0, 3).map((correlation, idx) => (
-                          <div key={idx} className="p-2 bg-orange-900/20 rounded border border-orange-500/20">
-                            <div className="flex justify-between items-center">
-                              <span className="text-orange-300 font-medium text-xs">{correlation.matchup}</span>
-                              <span className="text-orange-400 font-bold text-xs">{Math.round(correlation.fieldRate)}% field</span>
-                            </div>
-                            <div className="text-xs text-orange-200">
-                              {correlation.players?.join(', ') || 'Game stack correlation'}
-                            </div>
+
+                    {/* ADP Leverage Summary */}
+                    <div className="mt-2 p-2 bg-purple-900/20 rounded border border-purple-500/20">
+                      <div className="text-xs text-purple-200 font-medium">Value Summary</div>
+                      <div className="grid grid-cols-3 gap-2 mt-1">
+                        <div className="text-center">
+                          <div className="text-green-400 text-xs font-bold">
+                            {currentPicks.filter(pick => pick.adp && (pick.pick - pick.adp) < -10).length}
                           </div>
-                        ))}
-                      </>
-                    )}
+                          <div className="text-green-300 text-[10px]">Values</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-gray-400 text-xs font-bold">
+                            {currentPicks.filter(pick => pick.adp && Math.abs(pick.pick - pick.adp) <= 15).length}
+                          </div>
+                          <div className="text-gray-300 text-[10px]">Fair</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-red-400 text-xs font-bold">
+                            {currentPicks.filter(pick => pick.adp && (pick.pick - pick.adp) > 15).length}
+                          </div>
+                          <div className="text-red-300 text-[10px]">Reaches</div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 ) : (
                   <div className="text-gray-400 text-xs">No picks to analyze yet</div>
                 )}
               </TabsContent>
 
-              <TabsContent value="strategy" className="space-y-2 mt-3">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-yellow-500/30 pb-1">Build Strategy Analysis</h4>
-                <div className="space-y-2">
-                  {/* Build Analysis */}
-                  <div className="p-2 bg-slate-800/30 rounded space-y-1">
-                    <div className="flex justify-between items-center">
-                      <Badge variant="outline" className="text-xs border-blue-400/50 text-blue-100 bg-blue-900/30">
-                        {buildAnalysis.strategy}
-                      </Badge>
-                      {guidanceData.buildUniqueness && (
-                        <span className={`text-xs font-bold ${
-                          guidanceData.buildUniqueness.isChalk ? 'text-red-400' : 'text-green-400'
-                        }`}>
-                          {guidanceData.buildUniqueness.isChalk ? 'CHALK' : 'UNIQUE'}
-                        </span>
-                      )}
+              <TabsContent value="contrarian" className="space-y-2 mt-3">
+                <h4 className="text-sm font-medium text-blue-100 border-b border-purple-500/30 pb-1">Contrarian/Field Opportunities</h4>
+                <div className="space-y-1">
+                  {/* Contrarian Players */}
+                  {contrarianTargets.players && contrarianTargets.players.length > 0 ? (
+                    <>
+                      <h5 className="text-xs font-medium text-purple-200 mt-1 mb-1">Low Ownership Targets</h5>
+                      {contrarianTargets.players.slice(0, 4).map((player, idx) => (
+                        <div key={idx} className="p-2 bg-purple-900/20 rounded border border-purple-500/20">
+                          <div className="flex justify-between items-center">
+                            <span className="text-purple-300 font-medium text-xs">{player}</span>
+                            <span className="text-purple-400 font-bold text-xs">CONTRARIAN</span>
+                          </div>
+                          <div className="text-xs text-purple-200">Low field ownership opportunity</div>
+                        </div>
+                      ))}
+                    </>
+                  ) : null}
+
+                  {/* Field Opportunity Analysis */}
+                  {guidanceData.fieldOpportunities && (
+                    <>
+                      <h5 className="text-xs font-medium text-green-200 mt-2 mb-1">Field Leverage</h5>
+                      {guidanceData.fieldOpportunities.slice(0, 3).map((opp, idx) => (
+                        <div key={idx} className="p-2 bg-green-900/20 rounded border border-green-500/20">
+                          <div className="flex justify-between items-center">
+                            <span className="text-green-300 font-medium text-xs">{opp.player}</span>
+                            <span className="text-green-400 font-bold text-xs">{Math.round(opp.fieldRate)}% field</span>
+                          </div>
+                          <div className="text-xs text-green-200">{opp.leverageType || 'Leverage opportunity'}</div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {/* Contrarian Stacks */}
+                  {contrarianTargets.stacks && contrarianTargets.stacks.length > 0 && (
+                    <>
+                      <h5 className="text-xs font-medium text-purple-200 mt-2 mb-1">Rare Stack Combos</h5>
+                      {contrarianTargets.stacks.slice(0, 3).map((stack, idx) => (
+                        <div key={idx} className="p-2 bg-purple-900/20 rounded border border-purple-500/20">
+                          <div className="text-xs text-purple-300">{stack}</div>
+                          <div className="text-xs text-purple-200">Unique stack correlation</div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+
+                  {(!contrarianTargets.players?.length && !guidanceData.fieldOpportunities?.length && !contrarianTargets.stacks?.length) && (
+                    <div className="p-2 bg-slate-800/30 rounded">
+                      <div className="text-xs text-gray-400">Building field analysis...</div>
+                      <div className="text-xs text-purple-200 mt-1">Contrarian opportunities will appear as data builds</div>
                     </div>
-                    {guidanceData.buildUniqueness && (
-                      <div className="text-xs text-gray-400">
-                        {Math.round(guidanceData.buildUniqueness.fieldPercentage)}% of field from position {draftPosition}
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="limits" className="space-y-2 mt-3">
+                <h4 className="text-sm font-medium text-blue-100 border-b border-red-500/30 pb-1">Exposure Limits</h4>
+                <div className="space-y-2">
+                  {/* Exposure Warnings */}
+                  {guidanceData.exposureLimits ? (
+                    <div className="space-y-1">
+                      {Object.entries(guidanceData.exposureLimits)
+                        .filter(([, data]) => data.currentExposure > 60)
+                        .map(([category, data]) => (
+                          <div key={category} className="p-2 bg-red-900/20 rounded border border-red-500/20">
+                            <div className="flex justify-between items-center">
+                              <span className="text-red-300 font-medium text-xs">{category}</span>
+                              <span className="text-red-400 font-bold text-xs">{Math.round(data.currentExposure)}%</span>
+                            </div>
+                            <div className="w-full bg-gray-700 rounded-full h-1.5 mt-1">
+                              <div 
+                                className={`h-1.5 rounded-full ${
+                                  data.currentExposure > 80 ? 'bg-red-500' : 
+                                  data.currentExposure > 60 ? 'bg-yellow-500' : 'bg-green-500'
+                                }`} 
+                                style={{width: `${Math.min(data.currentExposure, 100)}%`}}
+                              ></div>
+                            </div>
+                            <div className="text-xs text-red-200 mt-1">
+                              {data.currentExposure > 80 ? 'OVEREXPOSED' : 'HIGH EXPOSURE'} • Consider diversification
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
+                    <div className="p-2 bg-slate-800/30 rounded">
+                      <div className="text-xs text-gray-400">No exposure warnings yet</div>
+                    </div>
+                  )}
+
+                  {/* Position Distribution */}
+                  <div className="p-2 bg-slate-800/30 rounded">
+                    <div className="text-xs text-blue-200 font-medium mb-2">Position Distribution</div>
+                    {currentPicks && currentPicks.length > 0 ? (
+                      <div className="grid grid-cols-4 gap-2">
+                        {['QB', 'RB', 'WR', 'TE'].map(pos => {
+                          const count = currentPicks.filter(pick => pick.position === pos).length;
+                          const percentage = currentPicks.length > 0 ? (count / currentPicks.length) * 100 : 0;
+                          return (
+                            <div key={pos} className="text-center">
+                              <div className="text-blue-300 text-xs font-bold">{count}</div>
+                              <div className="text-blue-200 text-[10px]">{pos}</div>
+                              <div className="text-gray-400 text-[10px]">{Math.round(percentage)}%</div>
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
-                    {buildAnalysis.isRepeating && (
-                      <div className="text-xs text-yellow-400 font-medium">⚠️ Repeating previous build</div>
+                    ) : (
+                      <div className="text-xs text-gray-400">No picks yet</div>
                     )}
                   </div>
 
-                  {/* Position Trends */}
-                  {guidanceData.positionTrends && (
-                    <>
-                      <h5 className="text-xs font-medium text-yellow-200 mt-2 mb-1">Position {draftPosition} Trends</h5>
-                      <div className="space-y-1">
-                        {Object.entries(guidanceData.positionTrends)
-                          .sort(([,a], [,b]) => b.percentage - a.percentage)
-                          .slice(0, 4)
-                          .map(([strategy, data]) => (
-                            <div key={strategy} className="flex justify-between items-center p-1 bg-yellow-900/20 rounded">
-                              <span className="text-yellow-300 text-xs">{strategy}</span>
-                              <span className="text-yellow-400 text-xs font-bold">{Math.round(data.percentage)}%</span>
-                            </div>
-                          ))}
+                  {/* Draft Pace Warning */}
+                  {currentPicks && currentPicks.length > 0 && (
+                    <div className="p-2 bg-slate-800/30 rounded">
+                      <div className="text-xs text-blue-200 font-medium">Draft Progress</div>
+                      <div className="flex justify-between text-xs mt-1">
+                        <span className="text-gray-400">Picks: {currentPicks.length}/15</span>
+                        <span className={`font-bold ${
+                          currentPicks.length < 5 ? 'text-green-400' : 
+                          currentPicks.length < 10 ? 'text-yellow-400' : 'text-red-400'
+                        }`}>
+                          {currentPicks.length < 5 ? 'EARLY' : 
+                           currentPicks.length < 10 ? 'MID' : 'LATE'}
+                        </span>
                       </div>
-                    </>
-                  )}
-
-                  {/* Draft Analytics */}
-                  {guidanceData.dataInsights && (
-                    <>
-                      <h5 className="text-xs font-medium text-blue-200 mt-2 mb-1">Draft Analytics</h5>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="p-2 bg-slate-800/30 rounded text-center">
-                          <div className="text-blue-200 text-xs">Avg Pick:</div>
-                          <div className="text-blue-300 font-semibold">{guidanceData.dataInsights.avgDraftPosition || draftPosition}</div>
-                        </div>
-                        <div className="p-2 bg-slate-800/30 rounded text-center">
-                          <div className="text-blue-200 text-xs">Game Stacks:</div>
-                          <div className="text-blue-300 font-semibold">{guidanceData.dataInsights.gameStacksUsed || 0}</div>
-                        </div>
+                      <div className="w-full bg-gray-700 rounded-full h-1.5 mt-1">
+                        <div className="bg-blue-400 h-1.5 rounded-full" style={{width: `${(currentPicks.length / 15) * 100}%`}}></div>
                       </div>
-                    </>
+                    </div>
                   )}
                 </div>
-
-                {buildAnalysis.warning && (
-                  <Alert className="bg-amber-900/30 border-amber-600/50 mt-2">
-                    <AlertDescription className="text-xs text-amber-200">
-                      {buildAnalysis.warning}
-                    </AlertDescription>
-                  </Alert>
-                )}
               </TabsContent>
             </Tabs>
-            
-            {/* Build Strategy & Uniqueness */}
-            <div className="space-y-2">
-              <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Build Analysis</h4>
-              <div className="p-2 bg-slate-800/30 rounded space-y-1">
-                <div className="flex justify-between items-center">
-                  <Badge variant="outline" className="text-xs border-blue-400/50 text-blue-100 bg-blue-900/30">
-                    {buildAnalysis.strategy}
-                  </Badge>
-                  {guidanceData.buildUniqueness && (
-                    <span className={`text-xs font-bold ${
-                      guidanceData.buildUniqueness.isChalk ? 'text-red-400' : 'text-green-400'
-                    }`}>
-                      {guidanceData.buildUniqueness.isChalk ? 'CHALK' : 'UNIQUE'}
-                    </span>
-                  )}
-                </div>
-                {guidanceData.buildUniqueness && (
-                  <div className="text-xs text-gray-400">
-                    {Math.round(guidanceData.buildUniqueness.fieldPercentage)}% of field from position {draftPosition}
-                  </div>
-                )}
-                {buildAnalysis.isRepeating && (
-                  <div className="text-xs text-yellow-400 font-medium">⚠️ Repeating previous build</div>
-                )}
-              </div>
-              {buildAnalysis.warning && (
-                <Alert className="bg-amber-900/30 border-amber-600/50">
-                  <AlertDescription className="text-xs text-amber-200">
-                    {buildAnalysis.warning}
-                  </AlertDescription>
-                </Alert>
-              )}
-            </div>
 
-            {/* Player Exposures with Field Comparison */}
-            {guidanceData.playerExposures && Object.keys(guidanceData.playerExposures.user).length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Exposure Analysis</h4>
-                <div className="space-y-1.5">
-                  {Object.entries(guidanceData.playerExposures.user)
-                    .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
-                    .slice(0, 4)
-                    .map(([player, userExp]) => {
-                      const userRate = userExp.exposureRate > 1 ? Math.round(userExp.exposureRate) : Math.round(userExp.exposureRate * 100);
-                      const fieldExp = guidanceData.playerExposures.field?.[player];
-                      const fieldRate = fieldExp ? (fieldExp.exposureRate > 1 ? Math.round(fieldExp.exposureRate) : Math.round(fieldExp.exposureRate * 100)) : 0;
-                      
-                      // Determine exposure type
-                      let badge = "";
-                      let badgeColor = "text-blue-300";
-                      if (userRate > fieldRate * 2) {
-                        badge = "OVEREXPOSED";
-                        badgeColor = "text-red-400";
-                      } else if (userRate > 0 && fieldRate === 0) {
-                        badge = "UNIQUE";
-                        badgeColor = "text-green-400";
-                      } else if (userRate === 0 && fieldRate > 20) {
-                        badge = "CONTRARIAN";
-                        badgeColor = "text-purple-400";
-                      } else if (userRate < fieldRate * 0.5) {
-                        badge = "UNDEREXPOSED";
-                        badgeColor = "text-yellow-400";
-                      }
-
-                      return (
-                        <div key={player} className="p-2 bg-slate-800/30 rounded space-y-1">
-                          <div className="flex justify-between items-center">
-                            <span className="text-blue-200 truncate font-medium text-xs">{player}</span>
-                            {badge && <span className={`text-xs font-bold ${badgeColor}`}>{badge}</span>}
-                          </div>
-                          <div className="flex justify-between text-xs">
-                            <span className="text-blue-300">You: {userRate}%</span>
-                            <span className="text-gray-400">Field: {fieldRate}%</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            )}
-
-            {/* Stack Exposures */}
-            {guidanceData.stackExposures && Object.keys(guidanceData.stackExposures.user).length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Team Stacks</h4>
-                <div className="space-y-1.5">
-                  {Object.entries(guidanceData.stackExposures.user)
-                    .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
-                    .slice(0, 3)
-                    .map(([team, stack]) => {
-                      const displayRate = stack.exposureRate > 1 
-                        ? Math.round(stack.exposureRate) 
-                        : Math.round(stack.exposureRate * 100);
-                      return (
-                        <div key={team} className="flex justify-between items-center p-2 bg-slate-800/30 rounded">
-                          <span className="text-blue-200 font-bold">{team}</span>
-                          <span className="text-blue-300 font-semibold">{displayRate}%</span>
-                        </div>
-                      );
-                    })}
-                </div>
-              </div>
-            )}
-
-            {/* Contrarian Targets */}
-            {guidanceData.contrarianTargets && guidanceData.contrarianTargets.players.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-green-500/30 pb-1">Contrarian Targets</h4>
-                <div className="text-xs text-green-300 mb-2 italic">Low field ownership opportunities</div>
-                <div className="space-y-1.5">
-                  {guidanceData.contrarianTargets.players.slice(0, 4).map((player, idx) => {
-                    const fieldRate = player.fieldRate > 1 
-                      ? Math.round(player.fieldRate) 
-                      : Math.round(player.fieldRate * 100);
-                    return (
-                      <div key={idx} className="flex justify-between items-center p-2 bg-green-900/20 rounded border border-green-500/20">
-                        <span className="text-green-300 font-medium">{player.player}</span>
-                        <span className="text-green-400 font-semibold">{fieldRate}% field</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Contrarian Stacks */}
-            {guidanceData.contrarianTargets && guidanceData.contrarianTargets.stacks.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-green-500/30 pb-1">Rare Stacks</h4>
-                <div className="space-y-1.5">
-                  {guidanceData.contrarianTargets.stacks.slice(0, 3).map((stack, idx) => {
-                    const fieldRate = stack.fieldRate > 1 
-                      ? Math.round(stack.fieldRate) 
-                      : Math.round(stack.fieldRate * 100);
-                    return (
-                      <div key={idx} className="flex justify-between items-center p-2 bg-green-900/20 rounded border border-green-500/20">
-                        <span className="text-green-300 font-bold">{stack.team}</span>
-                        <span className="text-green-400 font-semibold">{fieldRate}% field</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* ADP Value Analysis */}
-            {currentPicks && currentPicks.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-purple-500/30 pb-1">Value Analysis</h4>
-                <div className="space-y-1.5">
-                  {currentPicks.slice(-3).map((pick, idx) => {
-                    const adpDelta = pick.adp ? (pick.pick - pick.adp) : 0;
-                    const isValue = adpDelta < -10;
-                    const isReach = adpDelta > 15;
-                    
-                    return (
-                      <div key={idx} className="p-2 bg-slate-800/30 rounded">
-                        <div className="flex justify-between items-center">
-                          <span className="text-blue-200 text-xs font-medium">{pick.playerName}</span>
-                          <span className={`text-xs font-bold ${
-                            isValue ? 'text-green-400' : isReach ? 'text-red-400' : 'text-gray-400'
-                          }`}>
-                            {isValue ? 'VALUE' : isReach ? 'REACH' : 'FAIR'}
-                          </span>
-                        </div>
-                        <div className="flex justify-between text-xs">
-                          <span className="text-gray-400">Pick {pick.pick}</span>
-                          <span className="text-gray-400">ADP {pick.adp?.toFixed(1) || 'N/A'}</span>
-                          {adpDelta !== 0 && (
-                            <span className={adpDelta > 0 ? 'text-red-300' : 'text-green-300'}>
-                              {adpDelta > 0 ? '+' : ''}{adpDelta.toFixed(1)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Week 17 & Correlations */}
-            {guidanceData.weekSeventeenCorrelations && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-orange-500/30 pb-1">Championship Week</h4>
-                <div className="space-y-1.5">
-                  {guidanceData.weekSeventeenCorrelations.slice(0, 2).map((correlation, idx) => (
-                    <div key={idx} className="p-2 bg-orange-900/20 rounded border border-orange-500/20">
-                      <div className="flex justify-between items-center">
-                        <span className="text-orange-300 font-medium text-xs">{correlation.matchup}</span>
-                        <span className="text-orange-400 font-bold text-xs">{Math.round(correlation.fieldRate)}% field</span>
-                      </div>
-                      <div className="text-xs text-orange-200">
-                        {correlation.players?.join(', ') || 'Game stack'}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Data Insights */}
-            {guidanceData.dataInsights && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Draft Analytics</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="p-2 bg-slate-800/30 rounded text-center">
-                    <div className="text-blue-200 text-xs">Most Common Pos:</div>
-                    <div className="text-blue-300 font-semibold">Pick {guidanceData.dataInsights.mostCommonPosition}</div>
-                  </div>
-                  <div className="p-2 bg-slate-800/30 rounded text-center">
-                    <div className="text-blue-200 text-xs">Game Stacks:</div>
-                    <div className="text-blue-300 font-semibold">{guidanceData.dataInsights.gameStacksUsed || 0}</div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Fallback when no detailed data */}
-            {(!guidanceData.contrarianTargets || guidanceData.contrarianTargets.players.length === 0) && 
-             contrarianTargets.players.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-sm font-medium text-blue-100">Contrarian Targets</h4>
-                <div className="flex flex-wrap gap-1">
-                  {contrarianTargets.players.slice(0, 3).map((player, idx) => (
-                    <Badge key={idx} variant="secondary" className="text-xs">
-                      {player}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
+            {/* Error State */}
+            {guidanceError && (
+              <Alert className="bg-red-900/30 border-red-600/50">
+                <AlertDescription className="text-xs text-red-200">
+                  {guidanceError}
+                </AlertDescription>
+              </Alert>
             )}
           </CardContent>
         )}
