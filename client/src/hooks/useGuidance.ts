@@ -54,10 +54,9 @@ export function useGuidance() {
         console.log('🎯 Guided draft mode activated with token');
         setIsGuidedDraft(true);
         
-        // Use local proxy endpoint to bypass CORS (or test endpoint for demo)
-        const apiUrl = token.includes('test-') ? '/api/guidance-test' : `/api/draft-guidance/data/${token}`;
-        console.log('🔗 Fetching guidance data from:', apiUrl);
-        console.log('🔍 Token check - is test token?', token.includes('test-'));
+        // Use local proxy endpoint to bypass CORS
+        const apiUrl = `/api/draft-guidance/data/${token}`;
+        console.log('🔗 Fetching guidance data from proxy:', apiUrl);
         
         try {
           const response = await fetch(apiUrl, {

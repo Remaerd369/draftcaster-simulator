@@ -751,161 +751,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Serve test guidance demo
-  app.get("/test-guidance", (req, res) => {
-    res.send(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-          <title>Test DraftCaster Guidance</title>
-          <style>
-            body { font-family: Arial, sans-serif; text-align: center; margin: 50px; }
-            .loading { color: #666; }
-          </style>
-      </head>
-      <body>
-          <h1>Testing DraftCaster Guidance Integration</h1>
-          <p class="loading">Setting up test token and redirecting...</p>
-          
-          <script>
-              // Clear any existing tokens first
-              localStorage.removeItem('draftcaster_auth_token');
-              localStorage.removeItem('draftcaster_guided_draft');
-              
-              // Set test token in localStorage
-              localStorage.setItem('draftcaster_auth_token', 'test-token-demo-12345');
-              localStorage.setItem('draftcaster_guided_draft', 'true');
-              
-              console.log('🔧 Test setup - token set:', localStorage.getItem('draftcaster_auth_token'));
-              console.log('🔧 Test setup - guided set:', localStorage.getItem('draftcaster_guided_draft'));
-              
-              // Redirect to main app
-              setTimeout(() => {
-                  window.location.href = '/?test=true';
-              }, 1500);
-          </script>
-      </body>
-      </html>
-    `);
-  });
-
-  // Generate test token endpoint with sample data
-  app.get("/api/guidance-test", async (req, res) => {
+  // Token validation endpoint for debugging
+  app.get("/api/token-test/:token", async (req, res) => {
     try {
-      // Return test data that matches the new API structure
-      const testGuidanceData = {
-        userId: "2",
-        userDraftCount: 19,
-        fieldDraftCount: 311,
-        playerExposures: {
-          user: {
-            "Patrick Mahomes": {
-              count: 6,
-              exposureRate: 31.6,
-              avgPick: 48.5,
-              avgRound: 4,
-              position: "QB",
-              team: "KC"
-            },
-            "Ja'Marr Chase": {
-              count: 8,
-              exposureRate: 42.1,
-              avgPick: 3.2,
-              avgRound: 1,
-              position: "WR",
-              team: "CIN"
-            }
-          },
-          field: {
-            "Patrick Mahomes": {
-              count: 38,
-              exposureRate: 12.2,
-              avgPick: 51.3,
-              avgRound: 5
-            },
-            "Ja'Marr Chase": {
-              count: 94,
-              exposureRate: 30.2,
-              avgPick: 3.8,
-              avgRound: 1
-            }
-          }
-        },
-        stackExposures: {
-          user: {
-            "KC": {
-              count: 6,
-              exposureRate: 31.6
-            },
-            "CIN": {
-              count: 8,
-              exposureRate: 42.1
-            }
-          },
-          field: {
-            "KC": {
-              count: 38,
-              exposureRate: 12.2
-            },
-            "CIN": {
-              count: 94,
-              exposureRate: 30.2
-            }
-          }
-        },
-        contrarianTargets: {
-          players: [
-            {
-              player: "Jalen Hurts",
-              userRate: 0,
-              fieldRate: 25.2,
-              differential: -25.2,
-              score: 37.8,
-              recommendation: "consider_more"
-            },
-            {
-              player: "Christian McCaffrey",
-              userRate: 5.3,
-              fieldRate: 45.8,
-              differential: -40.5,
-              score: 42.1,
-              recommendation: "strong_contrarian"
-            }
-          ],
-          stacks: [
-            {
-              team: "NYJ",
-              userCount: 0,
-              fieldCount: 8,
-              userRate: 0,
-              fieldRate: 3.8,
-              differential: -3.8,
-              score: 3.8
-            },
-            {
-              team: "LAR",
-              userCount: 1,
-              fieldCount: 45,
-              userRate: 5.3,
-              fieldRate: 14.5,
-              differential: -9.2,
-              score: 12.7
-            }
-          ]
-        },
-        dataInsights: {
-          uniqueBuildsUsed: ["Balanced", "Zero-RB", "RB-Anchor"],
-          mostCommonPosition: 6.4,
-          totalDrafts: 19,
-          avgDraftPosition: 6.4,
-          gameStacksUsed: 12
-        }
-      };
+      const { token } = req.params;
       
-      console.log('✅ Returning test guidance data with enhanced structure');
-      res.json(testGuidanceData);
+      // Decode token to check structure and expiration
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
+      const now = Date.now();
+      const isExpired = decoded.expires < now;
+      
+      // Test direct API call
+      const apiResponse = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'DraftCaster-Simulator/1.0'
+        }
+      });
+      
+      const apiText = await apiResponse.text();
+      let apiData = null;
+      try {
+        apiData = JSON.parse(apiText);
+      } catch (e) {
+        apiData = apiText;
+      }
+      
+      res.json({
+        tokenInfo: {
+          userId: decoded.userId,
+          timestamp: decoded.timestamp,
+          expires: decoded.expires,
+          dataHash: decoded.dataHash?.substring(0, 20) + '...',
+          isExpired,
+          timeRemaining: Math.max(0, Math.round((decoded.expires - now) / 1000 / 60)) + ' minutes'
+        },
+        validation: {
+          structureValid: !!(decoded.userId && decoded.timestamp && decoded.expires && decoded.dataHash),
+          tokenAge: Math.round((now - decoded.timestamp) / 1000 / 60) + ' minutes',
+          status: isExpired ? 'EXPIRED' : 'VALID'
+        },
+        apiTest: {
+          status: apiResponse.status,
+          response: apiData
+        }
+      });
     } catch (error) {
-      res.status(500).json({ error: 'Test failed', details: error.message });
+      res.status(400).json({ error: 'Test failed', details: error.message });
     }
   });
 

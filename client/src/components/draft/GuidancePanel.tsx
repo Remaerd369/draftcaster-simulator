@@ -57,10 +57,6 @@ export default function GuidancePanel({
   if (!hasToken && !guidanceData) {
     return null;
   }
-  
-  // Check if this is a test token scenario
-  const isTestToken = hasToken && hasToken.includes('test-');
-  console.log('🔍 GuidancePanel - hasToken:', !!hasToken, 'isTestToken:', isTestToken);
 
   // Show error state if token exists but no guidance data is available
   if (!guidanceData) {
@@ -123,15 +119,6 @@ export default function GuidancePanel({
                           className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
                         >
                           Retry Connection
-                        </button>
-                        <button
-                          onClick={() => {
-                            localStorage.setItem('draftcaster_auth_token', 'test-token-demo-12345');
-                            window.location.reload();
-                          }}
-                          className="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded transition-colors touch-target"
-                        >
-                          Demo Mode
                         </button>
                         <a 
                           href="https://draftcaster.com/dashboard" 
