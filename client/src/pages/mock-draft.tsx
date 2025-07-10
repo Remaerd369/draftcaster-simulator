@@ -248,11 +248,15 @@ export default function MockDraftPage() {
         return matchesSearch && matchesPosition;
       })
       .sort((a, b) => {
-        // Sort by ADP: lower is better, 0 goes to end
-        if (a.adp === 0 && b.adp > 0) return 1;
-        if (a.adp > 0 && b.adp === 0) return -1;
-        if (a.adp === 0 && b.adp === 0) return a.name.localeCompare(b.name);
-        return a.adp - b.adp;
+        // Sort by ADP: lower numeric values are better, "ND" players go to end
+        const aNumeric = a.adp === 'ND' ? Infinity : parseFloat(a.adp) || Infinity;
+        const bNumeric = b.adp === 'ND' ? Infinity : parseFloat(b.adp) || Infinity;
+        
+        if (aNumeric === Infinity && bNumeric === Infinity) {
+          return a.name.localeCompare(b.name); // Sort ND players alphabetically
+        }
+        
+        return aNumeric - bNumeric;
       })
       .slice(0, 75); // Show 75 players at a time for better scrolling
   }, [draftState?.playerPool, draftState?.allPicks, searchTerm, selectedPosition]);
