@@ -247,9 +247,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraft(draft: InsertDraft): Promise<Draft> {
+    // Ensure all arrays are properly formatted for Drizzle insertion
+    const draftData = {
+      ...draft,
+      picks: Array.isArray(draft.picks) ? JSON.parse(JSON.stringify(draft.picks)) : [],
+      teams: Array.isArray(draft.teams) ? JSON.parse(JSON.stringify(draft.teams)) : [],
+      strategies: Array.isArray(draft.strategies) ? JSON.parse(JSON.stringify(draft.strategies)) : [],
+      teamStacks: Array.isArray(draft.teamStacks) ? JSON.parse(JSON.stringify(draft.teamStacks)) : [],
+      matchupStacks: Array.isArray(draft.matchupStacks) ? JSON.parse(JSON.stringify(draft.matchupStacks)) : []
+    };
+    
     const [newDraft] = await db
       .insert(drafts)
-      .values([draft])
+      .values([draftData])
       .returning();
     return newDraft;
   }
@@ -303,7 +313,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom> {
-    const [newRoom] = await db.insert(draftRooms).values([room]).returning();
+    // Ensure all arrays are properly formatted for Drizzle insertion
+    const roomData = {
+      ...room,
+      picks: Array.isArray(room.picks) ? JSON.parse(JSON.stringify(room.picks)) : [],
+      teams: Array.isArray(room.teams) ? JSON.parse(JSON.stringify(room.teams)) : []
+    };
+    
+    const [newRoom] = await db.insert(draftRooms).values([roomData]).returning();
     return newRoom;
   }
 
