@@ -1056,6 +1056,39 @@ export default function GuidancePanel({
                     </div>
                   </div>
                 )}
+
+                {/* Enhanced Team Stack Combinations */}
+                {guidanceData?.contrarianTargets?.teamStacks && guidanceData.contrarianTargets.teamStacks.length > 0 && (
+                  <div className="space-y-2 mt-3 border-t border-slate-700 pt-2">
+                    <p className="text-xs text-amber-300 font-medium">🎯 Specific Contrarian Combinations:</p>
+                    <div className="space-y-2">
+                      {guidanceData.contrarianTargets.teamStacks
+                        .filter(ts => ts.differential < 0) // User under-exposed vs field
+                        .sort((a, b) => b.score - a.score) // Highest score = best opportunity
+                        .slice(0, 3)
+                        .map((teamStack, idx) => (
+                          <div key={idx} className="bg-slate-900/60 rounded p-2 border border-green-500/20">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs font-medium text-green-400">{teamStack.team} Stack</span>
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-amber-400">Score: {teamStack.score.toFixed(0)}</span>
+                                <Badge variant="outline" className="text-xs h-4 border-green-500/50 text-green-300">
+                                  {teamStack.differential.toFixed(1)}%
+                                </Badge>
+                              </div>
+                            </div>
+                            <div className="text-xs text-slate-300 mb-1">
+                              {teamStack.players.join(' + ')}
+                            </div>
+                            <div className="flex justify-between text-xs text-slate-400">
+                              <span>You: {teamStack.userRate.toFixed(1)}%</span>
+                              <span>Field: {teamStack.fieldRate.toFixed(1)}%</span>
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

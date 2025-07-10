@@ -32,11 +32,48 @@ export function generateFallbackGuidance(draftPosition: number): GuidanceData {
 
   // Sample contrarian stacks (rare team combinations)
   const contrarianStacks = [
-    { team: 'NYG', fieldRate: 2.1, userRate: 0 },
-    { team: 'CHI', fieldRate: 3.8, userRate: 0 },
-    { team: 'CAR', fieldRate: 2.5, userRate: 0 },
-    { team: 'LV', fieldRate: 4.2, userRate: 0 },
-    { team: 'NYJ', fieldRate: 5.1, userRate: 0 }
+    { team: 'NYG', fieldRate: 2.1, userRate: 0, userCount: 0, fieldCount: 3, differential: -2.1, score: 68.5 },
+    { team: 'CHI', fieldRate: 3.8, userRate: 0, userCount: 0, fieldCount: 6, differential: -3.8, score: 72.3 },
+    { team: 'CAR', fieldRate: 2.5, userRate: 0, userCount: 0, fieldCount: 4, differential: -2.5, score: 65.8 },
+    { team: 'LV', fieldRate: 4.2, userRate: 0, userCount: 0, fieldCount: 7, differential: -4.2, score: 75.1 },
+    { team: 'NYJ', fieldRate: 5.1, userRate: 0, userCount: 0, fieldCount: 8, differential: -5.1, score: 78.4 }
+  ];
+
+  // Enhanced team stack combinations with specific player recommendations
+  const contrarianTeamStacks = [
+    {
+      combination: "KC: Patrick Mahomes + Travis Kelce + Xavier Worthy",
+      team: "KC",
+      players: ["Patrick Mahomes", "Travis Kelce", "Xavier Worthy"],
+      userCount: 2,
+      fieldCount: 15,
+      userRate: 10.5,
+      fieldRate: 8.2,
+      differential: 2.3,
+      score: 73.8
+    },
+    {
+      combination: "LAR: Matthew Stafford + Cooper Kupp + Puka Nacua",
+      team: "LAR", 
+      players: ["Matthew Stafford", "Cooper Kupp", "Puka Nacua"],
+      userCount: 1,
+      fieldCount: 12,
+      userRate: 5.3,
+      fieldRate: 7.8,
+      differential: -2.5,
+      score: 81.2
+    },
+    {
+      combination: "NYG: Daniel Jones + Malik Nabers + Wan'Dale Robinson",
+      team: "NYG",
+      players: ["Daniel Jones", "Malik Nabers", "Wan'Dale Robinson"], 
+      userCount: 0,
+      fieldCount: 3,
+      userRate: 0.0,
+      fieldRate: 1.9,
+      differential: -1.9,
+      score: 89.4
+    }
   ];
 
   // High-leverage players for the position
@@ -95,7 +132,8 @@ export function generateFallbackGuidance(draftPosition: number): GuidanceData {
 
     contrarianTargets: {
       players: contrarianPlayers,
-      stacks: contrarianStacks
+      stacks: contrarianStacks,
+      teamStacks: contrarianTeamStacks
     },
 
     dataInsights: {
@@ -114,5 +152,39 @@ export function generateFallbackGuidance(draftPosition: number): GuidanceData {
       { matchup: 'MIN vs DET', recommendation: 'Avoid - outdoor cold weather game' },
       { matchup: 'KC vs DEN', recommendation: 'KC at home is strong play' }
     ]
+  };
+}
+
+// Enhanced contrarian targets function that supports the new teamStacks data structure
+export function getContrarianTargets(position: string, currentPicks: any[] = []) {
+  const fallbackData = generateFallbackGuidance(1); // Use position 1 as default
+  
+  // Filter contrarian players by position if specified
+  let contrarianPlayers = fallbackData.contrarianTargets.players || [];
+  if (position !== 'ALL') {
+    contrarianPlayers = contrarianPlayers.filter(p => p.position === position);
+  }
+  
+  // Filter players by differential (user underexposed = negative differential)
+  const players = contrarianPlayers
+    .filter(p => (p.userRate - p.fieldRate) < -5) // User significantly underexposed
+    .sort((a, b) => (a.userRate - a.fieldRate) - (b.userRate - b.fieldRate)) // Most underexposed first
+    .slice(0, 10)
+    .map(p => p.player);
+
+  // Get contrarian team stacks
+  const stacks = (fallbackData.contrarianTargets.stacks || [])
+    .filter(s => s.differential < -3) // User underexposed to this team
+    .sort((a, b) => b.score - a.score) // Highest score = best opportunity
+    .slice(0, 5)
+    .map(s => s.team);
+    
+  // NEW: Return enhanced team stack combinations
+  const teamStacks = fallbackData.contrarianTargets.teamStacks || [];
+
+  return {
+    players,
+    stacks,
+    teamStacks
   };
 }

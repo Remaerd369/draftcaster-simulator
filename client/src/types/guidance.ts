@@ -51,6 +51,7 @@ export interface GuidanceData {
   contrarianTargets: {
     players: ContrarianPlayer[];
     stacks: ContrarianStack[];
+    teamStacks: TeamStackCombination[];
   };
   
   dataInsights: {
@@ -88,6 +89,18 @@ export interface ContrarianPlayer {
 
 export interface ContrarianStack {
   team: string;
+  userCount: number;
+  fieldCount: number;
+  userRate: number;
+  fieldRate: number;
+  differential: number;
+  score: number;
+}
+
+export interface TeamStackCombination {
+  combination: string;
+  team: string;
+  players: string[];
   userCount: number;
   fieldCount: number;
   userRate: number;
