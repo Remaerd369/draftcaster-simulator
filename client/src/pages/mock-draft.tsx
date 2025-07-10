@@ -18,12 +18,12 @@ import {
 import { MobileTooltip } from "@/components/ui/mobile-tooltip";
 import CompletedDrafts from "@/components/CompletedDrafts";
 import StackAnalysis from "@/components/StackAnalysis";
-import GuidancePanel from "@/components/draft/GuidancePanel";
+import GuidancePanelClean from "@/components/draft/GuidancePanelClean";
 import type { Player } from "@shared/schema";
 import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
-import { useGuidance } from "@/hooks/useGuidance";
+import { useGuidanceClean } from "@/hooks/useGuidanceClean";
 import { WEEK17_MATCHUPS, getWeek17Games } from "@/lib/week17-matchups";
 // Logo import removed - using text-based branding
 
@@ -54,15 +54,10 @@ export default function MockDraftPage() {
     guidanceData,
     isGuidedDraft,
     guidanceError,
-    usingFallback,
-    getPlayerHighlight,
-    evaluateStack,
-    getPositionRecommendations,
     analyzeCurrentBuild,
     getContrarianTargets,
-    reinitialize,
-    clearTokenCache
-  } = useGuidance();
+    evaluateStack
+  } = useGuidanceClean();
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
@@ -3665,7 +3660,7 @@ export default function MockDraftPage() {
 
           {/* Guidance Panel - Only in Guided Mode */}
           {isGuidedDraft && draftState && (
-            <GuidancePanel
+            <GuidancePanelClean
               guidanceData={guidanceData}
               currentPicks={draftState.teams[draftState.userTeamIndex]?.picks || []}
               draftPosition={setupOptions.draftPosition}
@@ -3674,9 +3669,6 @@ export default function MockDraftPage() {
               availablePlayers={filteredPlayers}
               allPicks={draftState.allPicks || []}
               guidanceError={guidanceError}
-              usingFallback={usingFallback}
-              onReinitialize={reinitialize}
-              onClearTokenCache={clearTokenCache}
             />
           )}
 

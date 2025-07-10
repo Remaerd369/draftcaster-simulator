@@ -1,6 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import cors from "cors";
-import { registerRoutes } from "./routes";
+import { registerAllRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { startADPUpdateChecker } from "./lib/adpUpdater";
 import { registerADPRoutes } from "./routes/adp";
@@ -56,10 +56,9 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Register ADP routes before general routes
-  registerADPRoutes(app);
+  // All routes are now registered through the modular route system
   
-  const server = await registerRoutes(app);
+  const server = await registerAllRoutes(app);
   
   // Start the ADP update checker
   // DISABLED: Using only CSV data, no API merging

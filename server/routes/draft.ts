@@ -1,139 +1,161 @@
-import { Express, Request, Response } from "express";
+import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
-import { generateRoomCode } from "../lib/utils";
+import { insertDraftSchema, type DraftPick, type DraftTeam } from "@shared/schema";
 import { assignTeamStrategy } from "../lib/aiDraftStrategies";
-import { nanoid } from "nanoid";
+import { getSnakeTeamIndex, generateRoomCode, TOTAL_PICKS } from "../lib/draftUtils";
+import { z } from "zod";
 
 export function registerDraftRoutes(app: Express) {
-  // Get completed drafts
+  // Get completed drafts for user
   app.get("/api/drafts/completed", async (req: Request, res: Response) => {
     try {
-      const userId = req.query.userId as string || "user";
-      const drafts = await storage.getDraftsByUserId(userId);
+      const userId = req.query.userId as string || 'user';
+      const userDrafts = await storage.getDraftsByUserId(userId);
       
-      const completedDrafts = drafts
-        .filter(draft => draft.status === 'completed' && draft.userPicks && draft.userPicks.length >= 10)
-        .sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime())
-        .map(draft => ({
+      // Filter for actual completed drafts with substantial picks
+      const completedDrafts = userDrafts.filter(draft => 
+        draft.status === 'completed' && 
+        Array.isArray(draft.picks) && 
+        draft.picks.length >= 10 // Minimum 10 picks to be considered valid
+      );
+      
+      const draftsWithDetails = completedDrafts.map(draft => {
+        const allPicks = draft.picks || [];
+        const userTeam = (draft.teams as any[])?.find(t => t.isUser);
+        const userPicks = userTeam ? allPicks.filter((p: any) => p.team === userTeam.id) : [];
+        
+        return {
           id: draft.id,
           sessionId: draft.sessionId,
-          grade: draft.grade || "N/A",
-          completedAt: draft.completedAt,
+          grade: draft.grade || 'N/A',
+          completedAt: draft.completedAt || draft.createdAt,
           draftPosition: draft.draftPosition,
-          totalPicks: draft.userPicks?.length || 0,
-          userPicks: draft.userPicks || []
-        }));
+          totalPicks: allPicks.length,
+          isGuided: draft.isGuided,
+          userPicks: userPicks.map((pick: any) => ({
+            playerName: pick.playerName,
+            position: pick.position,
+            team: pick.playerTeam,
+            round: pick.round,
+            pick: pick.pick,
+            adp: 0 // Would need to join with players table for actual ADP
+          }))
+        };
+      });
       
-      res.json(completedDrafts);
+      res.json(draftsWithDetails);
     } catch (error) {
-      console.error('Error fetching completed drafts:', error);
-      res.status(500).json({ error: 'Failed to fetch completed drafts' });
+      console.error("Error fetching completed drafts:", error);
+      res.status(500).json({ error: "Failed to fetch completed drafts" });
     }
   });
 
   // Start a new draft
   app.post("/api/draft/start", async (req: Request, res: Response) => {
     try {
-      const { username = "DraftMaster", draftPosition = 1, setupOptions = {} } = req.body;
-      const roomCode = generateRoomCode();
-      const userId = req.query.userId as string || nanoid(8);
+      const { draftPosition, userId = 'user', strategies = [], teamStacks = [], w17Matchups = [], draftcasterToken } = req.body;
       
-      // Create teams with strategic AI
-      const teams = Array.from({ length: 12 }, (_, i) => {
-        const teamNumber = i + 1;
-        const isUserTeam = i === draftPosition - 1;
-        
-        return {
-          id: teamNumber,
-          name: isUserTeam ? username : `Team ${teamNumber}`,
-          isUser: isUserTeam,
-          userId: isUserTeam ? userId : undefined,
-          picks: [],
-          draftPosition: teamNumber,
-          strategy: isUserTeam ? undefined : assignTeamStrategy(teamNumber, teamNumber)
-        };
-      });
+      if (!draftPosition || draftPosition < 1 || draftPosition > 12) {
+        return res.status(400).json({ error: "Invalid draft position. Must be 1-12." });
+      }
 
-      // Create draft room
-      const room = await storage.createDraftRoom({
+      const roomCode = generateRoomCode();
+      
+      // Create teams with AI strategies
+      const teams: DraftTeam[] = [];
+      for (let i = 1; i <= 12; i++) {
+        const isUser = i === draftPosition;
+        teams.push({
+          id: i,
+          name: isUser ? "Your Team" : `Team ${i}`,
+          isUser,
+          userId: isUser ? userId : undefined,
+          picks: [],
+          strategy: isUser ? 'User' : assignTeamStrategy(i, draftPosition),
+          draftPosition: i
+        });
+      }
+
+      const draftRoom = await storage.createDraftRoom({
         roomCode,
         userId,
-        username,
         draftPosition,
         teams,
-        currentPick: 1,
-        currentTeam: 1,
-        status: 'active',
         picks: [],
-        timeRemaining: 30,
-        setupOptions
-      });
-
-      const players = await storage.getAllPlayers();
-
-      res.json({
-        sessionId: room.roomCode,
-        teams,
-        playerPool: players,
-        currentPick: 1,
-        userTeamIndex: draftPosition - 1,
         status: 'active',
-        currentTeam: 1,
-        timeRemaining: 30
+        strategies: strategies || [],
+        teamStacks: teamStacks || [],
+        w17Matchups: w17Matchups || [],
+        draftcasterToken: draftcasterToken || undefined
       });
+
+      console.log(`🎯 New draft created: ${roomCode} (Position ${draftPosition})`);
+      res.json({ roomCode, draftPosition, teams });
     } catch (error) {
-      console.error('Start draft error:', error);
-      res.status(500).json({ error: 'Failed to start draft' });
+      console.error("Error starting draft:", error);
+      res.status(500).json({ error: "Failed to start draft" });
     }
   });
 
-  // Get draft room
+  // Get draft room details
   app.get("/api/draft/rooms/:roomCode", async (req: Request, res: Response) => {
     try {
-      const room = await storage.getDraftRoomByCode(req.params.roomCode);
+      const { roomCode } = req.params;
+      const room = await storage.getDraftRoomByCode(roomCode);
+      
       if (!room) {
-        return res.status(404).json({ error: 'Draft room not found' });
+        return res.status(404).json({ error: "Draft room not found" });
       }
-      res.json(room);
+
+      // Calculate current pick information
+      const totalPicks = room.picks?.length || 0;
+      const currentPickNumber = totalPicks + 1;
+      const isComplete = totalPicks >= TOTAL_PICKS;
+      
+      let currentTeam = null;
+      if (!isComplete) {
+        const currentTeamId = getSnakeTeamIndex(currentPickNumber, 12);
+        currentTeam = currentTeamId;
+      }
+
+      res.json({
+        ...room,
+        currentPick: currentPickNumber,
+        currentTeam,
+        isComplete,
+        totalPicks: TOTAL_PICKS
+      });
     } catch (error) {
-      console.error('Get room error:', error);
-      res.status(500).json({ error: 'Failed to get draft room' });
+      console.error("Error fetching draft room:", error);
+      res.status(500).json({ error: "Failed to fetch draft room" });
     }
   });
 
-  // Exit draft
+  // Exit/delete draft
   app.post("/api/draft/exit", async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.body;
       
       if (!sessionId) {
-        return res.status(400).json({ error: 'Session ID required' });
+        return res.status(400).json({ error: "Session ID required" });
       }
 
+      // Find and delete the draft room
       const room = await storage.getDraftRoomByCode(sessionId);
-      if (!room) {
-        return res.status(404).json({ error: 'Draft room not found' });
+      if (room) {
+        await storage.deleteDraftRoom(room.id);
+        console.log(`🗑️ Draft room deleted: ${sessionId}`);
       }
 
-      const deleted = await storage.deleteDraftRoom(room.id);
-      
-      if (deleted) {
-        res.json({ success: true, message: 'Draft deleted successfully' });
-      } else {
-        res.status(500).json({ error: 'Failed to delete draft' });
-      }
+      res.json({ success: true, message: "Draft exited successfully" });
     } catch (error) {
-      console.error('Exit draft error:', error);
-      res.status(500).json({ error: 'Failed to exit draft' });
+      console.error("Error exiting draft:", error);
+      res.status(500).json({ error: "Failed to exit draft" });
     }
   });
 }
 
 function generateRoomCode(): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return code;
+  return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
