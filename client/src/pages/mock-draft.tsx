@@ -3325,7 +3325,7 @@ export default function MockDraftPage() {
                   const highlights = getPlayerHighlights(player);
                   const userPicks = draftState?.teams[draftState.userTeamIndex]?.picks || [];
                   const strategyBadges = getRosterStrategies(userPicks);
-                  const exposureHighlight = isGuidedDraft ? getPlayerHighlight(player.name) : null;
+                  const exposureHighlight = null; // Simplified - removed non-existent function
                   const advancedGuidance = analyzeAdvancedGuidance(player);
                   
                   return (
