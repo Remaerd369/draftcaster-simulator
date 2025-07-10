@@ -3,33 +3,6 @@ export interface GuidanceData {
   userDraftCount: number;
   fieldDraftCount: number;
   
-  draftPositionHistory: {
-    [position: string]: {
-      draftCount: number;
-      uniqueBuilds: string[];
-      usedStacks: string[];
-      recommendations: {
-        avoidBuilds: string[];
-        avoidStacks: string[];
-      };
-    };
-  };
-  
-  fieldStackTrends?: {
-    [team: string]: number;
-  };
-  
-  topRecommendations?: Array<{
-    player: string;
-    reason: string;
-    exposureDiff: number;
-  }>;
-  
-  stackOpportunities?: Array<{
-    team: string;
-    players: string[];
-  }>;
-  
   playerExposures: {
     user: {
       [playerName: string]: PlayerExposure;
@@ -51,13 +24,14 @@ export interface GuidanceData {
   contrarianTargets: {
     players: ContrarianPlayer[];
     stacks: ContrarianStack[];
-    teamStacks: TeamStackCombination[];
   };
   
   dataInsights: {
     uniqueBuildsUsed: string[];
     mostCommonPosition: number;
-    leastCommonPosition: number;
+    totalDrafts: number;
+    avgDraftPosition: number;
+    gameStacksUsed: number;
   };
 }
 
@@ -82,9 +56,8 @@ export interface ContrarianPlayer {
   userRate: number;
   fieldRate: number;
   differential: number;
-  avgPick: number;
-  position: string;
-  team: string;
+  score: number;
+  recommendation: string;
 }
 
 export interface ContrarianStack {

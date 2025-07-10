@@ -758,26 +758,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('🔗 Proxying guidance request for token:', token?.substring(0, 20) + '...');
       
-      // Use the working /api/draft-guidance/analyze endpoint with POST method
-      const response = await fetch('https://draftcaster.com/api/draft-guidance/analyze', {
-        method: 'POST',
+      // Use the updated API specification - GET request with token in URL path
+      const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+        method: 'GET',
         headers: {
           'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
           'User-Agent': 'DraftCaster-Simulator/1.0',
           'Origin': 'https://simulator.draftcaster.com'
-        },
-        body: JSON.stringify({
-          picks: [],
-          position: 1,
-          currentRound: 1
-        })
+        }
       });
       
       if (!response.ok) {
         const errorText = await response.text();
         console.error('❌ DraftCaster API error:', response.status, errorText);
+        
+        if (response.status === 404) {
+          return res.status(404).json({ 
+            error: 'Token expired or not found',
+            details: 'Please generate a new token from DraftCaster.com dashboard'
+          });
+        }
+        
         return res.status(response.status).json({ 
           error: `DraftCaster API error: ${response.status}`,
           details: errorText 
@@ -785,7 +786,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const data = await response.json();
-      console.log('✅ Successfully proxied guidance data from /analyze endpoint');
+      console.log('✅ Successfully proxied enhanced guidance data with exposure analysis');
+      console.log('📊 Data includes:', Object.keys(data).join(', '));
       
       // Forward the response with proper CORS headers
       res.setHeader('Cache-Control', 'public, max-age=300'); // Cache for 5 minutes
