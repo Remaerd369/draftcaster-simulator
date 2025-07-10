@@ -445,43 +445,82 @@ export function analyzeTeamStacks(userPicks: any[], playerMap: Map<string, any>)
 }
 
 export function calculateDraftGrade(userPicks: any[], playerPool: any[]) {
+  if (!userPicks || userPicks.length === 0) {
+    return {
+      overallGrade: 'F',
+      overallScore: 0,
+      categories: {
+        valueEfficiency: 0,
+        strategyAdherence: 0,
+        positionBalance: 0,
+        stackBuilding: 0
+      },
+      breakdown: 'No picks to analyze'
+    };
+  }
+
+  // Create player map for ADP lookups
   const playerMap = new Map(playerPool.map(p => [p.name, p]));
   
-  // Grading assumptions:
-  // - Value = how much below ADP players were drafted
-  // - Strategy = consistency with draft approach
-  // - Balance = positional distribution quality
+  // Calculate category scores (0-25 each, total 100)
+  const valueScore = calculateValueEfficiency(userPicks, playerMap);
+  const strategyScore = calculateStrategyAdherence(userPicks);
+  const balanceScore = calculatePositionBalance(userPicks);
+  const stackScore = calculateStackBuilding(userPicks, playerMap);
   
+  const totalScore = valueScore + strategyScore + balanceScore + stackScore;
+  const letterGrade = getLetterGrade(totalScore);
+  
+  return {
+    overallGrade: letterGrade,
+    overallScore: Math.round(totalScore),
+    categories: {
+      valueEfficiency: Math.round(valueScore),
+      strategyAdherence: Math.round(strategyScore),
+      positionBalance: Math.round(balanceScore),
+      stackBuilding: Math.round(stackScore)
+    },
+    breakdown: `Value: ${Math.round(valueScore)}/25, Strategy: ${Math.round(strategyScore)}/25, Balance: ${Math.round(balanceScore)}/25, Stacks: ${Math.round(stackScore)}/25`
+  };
+}
+
+function calculateValueEfficiency(userPicks: any[], playerMap: Map<string, any>): number {
   let totalValue = 0;
   let validPicks = 0;
   
   userPicks.forEach(pick => {
     const player = playerMap.get(pick.playerName);
-    if (player?.adp) {
-      const value = player.adp - pick.pick;
-      totalValue += value;
+    if (player && player.adp && typeof player.adp === 'number') {
+      const pickValue = player.adp - pick.pick; // Positive = value pick, negative = reach
+      const normalizedValue = Math.max(-20, Math.min(20, pickValue)); // Cap at +/-20
+      totalValue += normalizedValue;
       validPicks++;
     }
   });
   
-  const avgValue = validPicks > 0 ? totalValue / validPicks : 0;
-  const valueScore = Math.max(0, Math.min(100, 50 + (avgValue * 2)));
+  if (validPicks === 0) return 12.5; // Neutral score if no ADP data
   
-  const strategyScore = calculateStrategyAdherence(userPicks);
-  const balanceScore = calculatePositionBalance(userPicks);
+  const averageValue = totalValue / validPicks;
+  // Convert -20 to +20 range into 0-25 scale, where 0 = 12.5 (neutral)
+  return Math.max(0, Math.min(25, 12.5 + (averageValue * 0.625)));
+}
+
+function calculateStackBuilding(userPicks: any[], playerMap: Map<string, any>): number {
+  const badges = detectAllBadges(userPicks, playerMap);
+  const stackBadges = badges.filter(b => !b.type.includes('Strategy'));
   
-  const overallScore = (valueScore + strategyScore + balanceScore) / 3;
-  
-  return {
-    overall: getLetterGrade(overallScore),
-    score: Math.round(overallScore),
-    breakdown: {
-      strategyAdherence: Math.round(strategyScore),
-      valueGrabbed: Math.round(valueScore),
-      positionBalance: Math.round(balanceScore),
-      adpAccuracy: Math.round(valueScore)
+  // Score based on stack count and strength
+  let stackScore = 0;
+  stackBadges.forEach(badge => {
+    switch (badge.strength) {
+      case 'Elite': stackScore += 8; break;
+      case 'Strong': stackScore += 5; break;
+      case 'Decent': stackScore += 3; break;
+      default: stackScore += 1; break;
     }
-  };
+  });
+  
+  return Math.min(25, stackScore);
 }
 
 function calculateStrategyAdherence(userPicks: any[]): number {
@@ -493,7 +532,7 @@ function calculateStrategyAdherence(userPicks: any[]): number {
   const earlyPositions = new Set(positions.slice(0, earlyRounds)).size;
   
   // Good strategy shows positional diversity early
-  return Math.min(100, (earlyPositions / Math.min(earlyRounds, 4)) * 80 + 20);
+  return Math.min(25, (earlyPositions / Math.min(earlyRounds, 4)) * 20 + 5);
 }
 
 function calculatePositionBalance(userPicks: any[]): number {
@@ -537,14 +576,14 @@ export function findBestPicks(userPicks: any[], playerMap: Map<string, any>) {
       const value = player?.adp ? player.adp - pick.pick : 0;
       return { ...pick, value, player: pick.playerName };
     })
-    .filter(pick => pick.value > 5)
-    .sort((a, b) => b.value - a.value)
+    .filter(pick => pick.value > 5) // Positive value = draft below ADP (good value)
+    .sort((a, b) => b.value - a.value) // Sort by highest value first
     .slice(0, 3)
     .map(pick => ({
       player: pick.player,
       position: pick.position,
       round: Math.ceil(pick.pick / 12),
-      value: `${pick.value > 10 ? 'Excellent' : 'Good'} value`
+      reasoning: `Drafted ${pick.value.toFixed(1)} spots below ADP - excellent value`
     }));
 }
 

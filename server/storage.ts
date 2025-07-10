@@ -11,7 +11,12 @@ export interface IStorage {
   updatePlayer(id: number, data: Partial<InsertPlayer>): Promise<Player | undefined>;
   bulkUpdatePlayers(players: InsertPlayer[]): Promise<void>;
   
-
+  // Drafts
+  createDraft(draft: InsertDraft): Promise<Draft>;
+  getDraftById(id: number): Promise<Draft | undefined>;
+  getDraftsByUserId(userId: string): Promise<Draft[]>;
+  updateDraft(id: number, data: Partial<InsertDraft>): Promise<Draft | undefined>;
+  deleteDraft(id: number): Promise<boolean>;
   
   // Draft Rooms
   createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom>;
@@ -93,8 +98,8 @@ export class DatabaseStorage implements IStorage {
           name: cleanName,
           position,
           team: validatedTeam,
-          adp: parseFloat(adp) || 999,
-          tier: this.calculateTier(parseFloat(adp) || 999)
+          adp: adp,
+          tier: this.calculateTier(adp)
         };
         
         playersData.push(playerData);
@@ -117,34 +122,37 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  private calculateTier(adp: number): number {
-    // Undrafted players (ADP 0) get tier 0
-    if (adp === 0) return 0;      // Waiver wire/undrafted
+  private calculateTier(adp: string): number {
+    // Handle "ND" (Not Drafted) players
+    if (adp === "ND" || adp === "" || adp === "0") return 0;
     
-    if (adp <= 24) return 1;      // Top 2 rounds
-    if (adp <= 48) return 2;      // Rounds 3-4
-    if (adp <= 72) return 3;      // Rounds 5-6
-    if (adp <= 96) return 4;      // Rounds 7-8
-    if (adp <= 120) return 5;     // Rounds 9-10
-    if (adp <= 144) return 6;     // Rounds 11-12
-    if (adp <= 168) return 7;     // Rounds 13-14
-    if (adp <= 192) return 8;     // Rounds 15-16
-    if (adp <= 216) return 9;     // Rounds 17-18
-    return 10;                    // Rounds 19-20+
+    const numericADP = parseFloat(adp);
+    if (isNaN(numericADP)) return 0;
+    
+    if (numericADP <= 24) return 1;      // Top 2 rounds
+    if (numericADP <= 48) return 2;      // Rounds 3-4
+    if (numericADP <= 72) return 3;      // Rounds 5-6
+    if (numericADP <= 96) return 4;      // Rounds 7-8
+    if (numericADP <= 120) return 5;     // Rounds 9-10
+    if (numericADP <= 144) return 6;     // Rounds 11-12
+    if (numericADP <= 168) return 7;     // Rounds 13-14
+    if (numericADP <= 192) return 8;     // Rounds 15-16
+    if (numericADP <= 216) return 9;     // Rounds 17-18
+    return 10;                          // Rounds 19-20+
   }
 
   private async loadFallbackPlayers() {
     const fallbackPlayers: InsertPlayer[] = [
-      { name: "Ja'Marr Chase", position: "WR", team: "CIN", adp: 1.1, tier: 1 },
-      { name: "Saquon Barkley", position: "RB", team: "PHI", adp: 2.7, tier: 1 },
-      { name: "Justin Jefferson", position: "WR", team: "MIN", adp: 3.2, tier: 1 },
-      { name: "Bijan Robinson", position: "RB", team: "ATL", adp: 3.9, tier: 1 },
-      { name: "Jahmyr Gibbs", position: "RB", team: "DET", adp: 5.4, tier: 1 },
-      { name: "CeeDee Lamb", position: "WR", team: "DAL", adp: 5.6, tier: 1 },
-      { name: "Malik Nabers", position: "WR", team: "NYG", adp: 11.1, tier: 2 },
-      { name: "Amon-Ra St. Brown", position: "WR", team: "DET", adp: 10.6, tier: 2 },
-      { name: "Josh Allen", position: "QB", team: "BUF", adp: 27.1, tier: 3 },
-      { name: "Lamar Jackson", position: "QB", team: "BAL", adp: 29.9, tier: 3 }
+      { name: "Ja'Marr Chase", position: "WR", team: "CIN", adp: "1.1", tier: 1 },
+      { name: "Saquon Barkley", position: "RB", team: "PHI", adp: "2.7", tier: 1 },
+      { name: "Justin Jefferson", position: "WR", team: "MIN", adp: "3.2", tier: 1 },
+      { name: "Bijan Robinson", position: "RB", team: "ATL", adp: "3.9", tier: 1 },
+      { name: "Jahmyr Gibbs", position: "RB", team: "DET", adp: "5.4", tier: 1 },
+      { name: "CeeDee Lamb", position: "WR", team: "DAL", adp: "5.6", tier: 1 },
+      { name: "Malik Nabers", position: "WR", team: "NYG", adp: "11.1", tier: 2 },
+      { name: "Amon-Ra St. Brown", position: "WR", team: "DET", adp: "10.6", tier: 2 },
+      { name: "Josh Allen", position: "QB", team: "BUF", adp: "27.1", tier: 3 },
+      { name: "Lamar Jackson", position: "QB", team: "BAL", adp: "29.9", tier: 3 }
     ];
     
     await db.insert(players).values(fallbackPlayers);
@@ -173,18 +181,24 @@ export class DatabaseStorage implements IStorage {
       const key = `${normalizedName}-${player.position}-${player.team}`;
       const existing = uniquePlayers.get(key);
       
-      // Keep the player with the better ADP (non-zero and lower)
-      if (!existing || (player.adp > 0 && (existing.adp === 0 || player.adp < existing.adp))) {
+      // Keep the player with the better ADP (non-ND and lower)
+      const playerADP = player.adp === "ND" ? 999 : parseFloat(player.adp);
+      const existingADP = existing?.adp === "ND" ? 999 : parseFloat(existing?.adp || "999");
+      
+      if (!existing || (playerADP < 999 && (existingADP === 999 || playerADP < existingADP))) {
         uniquePlayers.set(key, player);
       }
     }
     
     const dedupedResult = Array.from(uniquePlayers.values()).sort((a, b) => {
-      // Sort by ADP, with 0 ADP players at the end
-      if (a.adp === 0 && b.adp === 0) return 0;
-      if (a.adp === 0) return 1;
-      if (b.adp === 0) return -1;
-      return a.adp - b.adp;
+      // Sort by ADP, with "ND" ADP players at the end
+      const aADP = a.adp === "ND" ? 999 : parseFloat(a.adp);
+      const bADP = b.adp === "ND" ? 999 : parseFloat(b.adp);
+      
+      if (aADP === 999 && bADP === 999) return 0;
+      if (aADP === 999) return 1;
+      if (bADP === 999) return -1;
+      return aADP - bADP;
     });
     
     console.log(`📊 Retrieved ${dedupedResult.length} unique players (from ${result.length} total), top 5:`, dedupedResult.slice(0, 5).map(p => `${p.name} (ADP: ${p.adp})`));
@@ -235,23 +249,7 @@ export class DatabaseStorage implements IStorage {
   async createDraft(draft: InsertDraft): Promise<Draft> {
     const [newDraft] = await db
       .insert(drafts)
-      .values({
-        sessionId: draft.sessionId,
-        userId: draft.userId,
-        draftPosition: draft.draftPosition,
-        status: draft.status || "active",
-        picks: draft.picks || [],
-        teams: draft.teams || [],
-        strategies: draft.strategies || [],
-        teamStacks: draft.teamStacks || [],
-        matchupStacks: draft.matchupStacks || [],
-        currentPick: draft.currentPick || 1,
-        currentRound: draft.currentRound || 1,
-        currentTeam: draft.currentTeam || 1,
-        timeRemaining: draft.timeRemaining || 30,
-        grade: draft.grade,
-        completedAt: draft.completedAt
-      })
+      .values(draft)
       .returning();
     return newDraft;
   }
@@ -274,11 +272,19 @@ export class DatabaseStorage implements IStorage {
   async updateDraft(id: number, data: Partial<InsertDraft>): Promise<Draft | undefined> {
     const updateData: any = { ...data, updatedAt: new Date() };
     
-    // Ensure arrays are properly formatted
-    if (data.strategies) updateData.strategies = Array.isArray(data.strategies) ? data.strategies : [];
-    if (data.matchupStacks) updateData.matchupStacks = Array.isArray(data.matchupStacks) ? data.matchupStacks : [];
-    if (data.teamStacks) updateData.teamStacks = Array.isArray(data.teamStacks) ? data.teamStacks : [];
-    if (data.picks) updateData.picks = Array.isArray(data.picks) ? data.picks : [];
+    // Ensure arrays are properly formatted as actual arrays
+    if (data.strategies) {
+      updateData.strategies = Array.isArray(data.strategies) ? [...data.strategies] : [];
+    }
+    if (data.matchupStacks) {
+      updateData.matchupStacks = Array.isArray(data.matchupStacks) ? [...data.matchupStacks] : [];
+    }
+    if (data.teamStacks) {
+      updateData.teamStacks = Array.isArray(data.teamStacks) ? [...data.teamStacks] : [];
+    }
+    if (data.picks) {
+      updateData.picks = Array.isArray(data.picks) ? [...data.picks] : [];
+    }
     
     const [updatedDraft] = await db
       .update(drafts)
@@ -315,9 +321,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined> {
+    const updateData: any = { ...data, updatedAt: new Date() };
+    
+    // Ensure picks array is properly formatted
+    if (data.picks) {
+      updateData.picks = Array.isArray(data.picks) ? [...data.picks] : [];
+    }
+    
     const [updatedRoom] = await db
       .update(draftRooms)
-      .set({ ...data, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(draftRooms.id, id))
       .returning();
     return updatedRoom || undefined;

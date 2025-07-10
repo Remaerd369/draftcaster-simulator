@@ -235,6 +235,45 @@ export function registerDraftRoutes(app: Express) {
     }
   });
 
+  // Save completed draft
+  app.post("/api/draft/save", async (req: Request, res: Response) => {
+    try {
+      const { sessionId, userId, draftData, grade, isGuided, draftcasterToken } = req.body;
+      
+      if (!sessionId || !userId || !draftData) {
+        return res.status(400).json({ error: "Missing required fields: sessionId, userId, draftData" });
+      }
+
+      const draft = {
+        sessionId,
+        userId,
+        draftPosition: draftData.draftPosition || 1,
+        picks: draftData.picks || [],
+        teams: draftData.teams || [],
+        strategies: draftData.strategies || [],
+        teamStacks: draftData.teamStacks || [],
+        matchupStacks: draftData.matchupStacks || [],
+        grade: grade || null,
+        status: "completed",
+        isGuided: isGuided || false,
+        draftcasterToken: draftcasterToken || null,
+        currentRound: draftData.currentRound || 20,
+        currentPick: draftData.currentPick || 240,
+        currentTeam: draftData.currentTeam || 12,
+        timeRemaining: 0,
+        completedAt: new Date()
+      };
+
+      const savedDraft = await storage.createDraft(draft);
+      console.log(`💾 Draft saved: ${sessionId} with grade ${grade}`);
+
+      res.json({ success: true, draftId: savedDraft.id, message: "Draft saved successfully" });
+    } catch (error) {
+      console.error("Error saving draft:", error);
+      res.status(500).json({ error: "Failed to save draft" });
+    }
+  });
+
   // Exit/delete draft
   app.post("/api/draft/exit", async (req: Request, res: Response) => {
     try {
