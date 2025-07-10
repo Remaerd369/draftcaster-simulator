@@ -25,7 +25,7 @@ import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITI
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 import { useGuidance } from "@/hooks/useGuidance";
 import { WEEK17_MATCHUPS, getWeek17Games } from "@/lib/week17-matchups";
-import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
+// Logo import removed - using text-based branding
 
 export default function MockDraftPage() {
   const [, setLocation] = useLocation();
@@ -2295,11 +2295,9 @@ export default function MockDraftPage() {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
-              <img 
-                src={draftCasterLogo} 
-                alt="DraftCaster Simulator" 
-                className="h-20 sm:h-24 w-auto object-contain"
-              />
+              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+                DraftCaster Simulator
+              </h1>
             </div>
             <p className="text-xl text-muted-foreground">Professional Fantasy Football Draft Experience</p>
           </div>
@@ -2901,11 +2899,9 @@ export default function MockDraftPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex-1">
               <div className="flex items-center gap-3">
-                <img 
-                  src={draftCasterLogo} 
-                  alt="DraftCaster Simulator" 
-                  className="h-8 sm:h-10 w-auto object-contain"
-                />
+                <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+                  DraftCaster Simulator
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
                 </p>

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
+// Logo import removed - using text-based branding
 
 interface DraftHeaderProps {
   currentRound: number;
@@ -26,11 +26,9 @@ export default function DraftHeader({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex-1">
               <div className="flex items-center gap-3">
-                <img 
-                  src={draftCasterLogo} 
-                  alt="DraftCaster Simulator" 
-                  className="h-8 sm:h-10 w-auto object-contain"
-                />
+                <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
+                  DraftCaster Simulator
+                </h2>
                 <p className="text-sm text-muted-foreground">
                   Round {currentRound} • Pick {currentPick}/{totalPicks}
                 </p>

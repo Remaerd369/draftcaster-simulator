@@ -7,7 +7,7 @@ export const players = pgTable("players", {
   name: text("name").notNull(),
   position: text("position").notNull(),
   team: text("team").notNull(),
-  adp: real("adp").notNull(),
+  adp: text("adp").notNull(), // Can be numeric value or "ND" for Not Drafted
   tier: integer("tier").notNull().default(1),
   lastUpdated: timestamp("last_updated").notNull().defaultNow(),
 });
