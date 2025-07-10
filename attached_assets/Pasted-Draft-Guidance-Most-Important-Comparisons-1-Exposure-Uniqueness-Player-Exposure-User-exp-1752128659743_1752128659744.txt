@@ -1,0 +1,60 @@
+Draft Guidance: Most Important Comparisons
+
+1. Exposure & Uniqueness
+	•	Player Exposure:
+	•	User exposure vs field (percent of drafts with a player; e.g., “You: 12%, Field: 24%”)
+	•	Highlight:
+	•	Overexposed (you have more than 2x field)
+	•	Underexposed (you never draft, but field does)
+	•	Contrarian (field heavy, you zero)
+	•	Unique picks (you are only owner or in bottom/top percentile)
+	•	Stack Exposure:
+	•	User’s team stacks vs field (which teams, how many, and in what combo)
+	•	User stack frequency (e.g., “You have SF/LAR stack in 30% of drafts”)
+	•	Highlight: Rare/contrarian stacks, overused stacks
+
+2. Build/Strategy Uniqueness
+	•	Roster Construction
+	•	Your build type (Zero RB, Hero RB, Balanced, etc.) vs field distribution
+	•	What percentage of field from your draft position has used same build
+	•	Is your build unique or “chalk” for that slot?
+	•	Repeat Detection
+	•	Are you repeating the same build or stack from that draft slot?
+	•	Overlay warning if “building same as before” (promote diversification)
+	•	Draft Position Patterns
+	•	What the field does from your current position (most common stacks/builds, what wins)
+
+3. Week 17 and Playoff Correlations
+	•	Championship Week Matchups
+	•	Do you have both sides of a high-upside Week 17 (or playoff) game?
+	•	How many others in your field have the same game stack?
+	•	Stack/Bring-back Uniqueness
+	•	Are you the only one with a particular game stack?
+
+4. Value & ADP Leverage
+	•	Player Value
+	•	Did you get a player later than their ADP? (value picks)
+	•	Did you reach? (drafted player >15 picks before ADP)
+	•	Best Pick / Questionable Pick
+	•	Highlights best value vs worst reach for your overlay
+
+5. Contrarian/Field Opportunities
+	•	Field Loves/Ignores
+	•	Show players/stacks field is overexposed to, but you are not drafting (possible “blind spot”)
+	•	Show players/stacks only you are drafting (contrarian advantage or risk)
+
+6. Exposure Limits
+	•	Cap Breach
+	•	Are you over a safe cap on any player/stack for best ball tournaments?
+	•	Recommend reducing exposure if above X%
+
+⸻
+
+Overlay Presentation Priorities
+	1.	Exposure bars & field/user comparison
+	2.	Unique stacks/builds, with badges/alerts
+	3.	ADP value/reach flagging (with pick number delta)
+	4.	Strategy badge(s) for current build vs field
+	5.	Draft slot “chalk”/uniqueness score
+	6.	Contrarian/unique player alerts
+	7.	Week 17 correlation badge and field overlap
