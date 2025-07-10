@@ -10,16 +10,20 @@ export function useGuidance() {
   const [checkCounter, setCheckCounter] = useState(0);
   const [usingFallback, setUsingFallback] = useState(false);
 
-  // Poll localStorage for changes
+  // Poll localStorage for changes - but only activate if explicitly set
   useEffect(() => {
     const interval = setInterval(() => {
       const token = localStorage.getItem('draftcaster_auth_token');
       const guided = localStorage.getItem('draftcaster_guided_draft');
-      console.log('🔍 Polling localStorage - token:', token ? 'exists' : 'null', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
       
-      if (token && guided === 'true' && !isGuidedDraft) {
-        console.log('🎯 Detected token in localStorage, triggering guidance initialization');
-        setCheckCounter(prev => prev + 1);
+      // Only activate and log when both token and guided flag exist
+      if (token && guided === 'true') {
+        console.log('🔍 Polling localStorage - token:', 'exists', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
+        
+        if (!isGuidedDraft) {
+          console.log('🎯 Detected token in localStorage, triggering guidance initialization');
+          setCheckCounter(prev => prev + 1);
+        }
       }
     }, 1000);
 
@@ -121,7 +125,13 @@ export function useGuidance() {
           setUsingFallback(false);
         }
       } else {
-        console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);
+        // Only log when we actually expect guidance but don't have proper token
+        if (token || guided) {
+          console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);
+        }
+        setIsGuidedDraft(false);
+        setGuidanceData(null);
+        setGuidanceError(null);
       }
     }
 

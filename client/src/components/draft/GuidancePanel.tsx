@@ -52,7 +52,13 @@ export default function GuidancePanel({
   
   if (isClosed) return null;
 
-  // Show error state if no guidance data is available
+  // Don't show anything if there's no token at all (user hasn't provided one)
+  const hasToken = localStorage.getItem('draftcaster_auth_token');
+  if (!hasToken && !guidanceData) {
+    return null;
+  }
+
+  // Show error state if token exists but no guidance data is available
   if (!guidanceData) {
     return (
       <div className={cn(
