@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { storage } from "../storage";
 import { insertDraftSchema, type DraftPick, type DraftTeam } from "@shared/schema";
-import { assignTeamStrategy } from "../lib/aiDraftStrategies";
+import { assignTeamStrategy, makeStrategicPick } from "../lib/aiDraftStrategies";
 import { getSnakeTeamIndex, generateRoomCode, TOTAL_PICKS } from "../lib/draftUtils";
 import { z } from "zod";
 
@@ -195,10 +195,43 @@ export function registerDraftRoutes(app: Express) {
       });
 
       console.log(`🎯 Pick ${pick.pick}: ${player.name} → Team ${pick.team}`);
+      
+      // Trigger AI auto-picks if it's not the user's turn next
+      if (status === 'active') {
+        const nextPickNumber = updatedPicks.length + 1;
+        const nextTeamNumber = getSnakeTeamIndex(nextPickNumber, 12);
+        const nextTeam = room.teams.find((t: any) => t.id === nextTeamNumber);
+        
+        console.log(`🔍 Next pick ${nextPickNumber}: Team ${nextTeamNumber}, isUser: ${nextTeam?.isUser}`);
+        
+        if (nextTeam && !nextTeam.isUser) {
+          // Start AI auto-picking chain
+          console.log(`🤖 Starting AI auto-pick chain for room ${roomCode}`);
+          setTimeout(() => triggerAIAutoPick(roomCode), 500);
+        }
+      }
+      
       res.json({ success: true, pick });
     } catch (error) {
       console.error("Error making draft pick:", error);
       res.status(500).json({ error: "Failed to make draft pick" });
+    }
+  });
+
+  // Test endpoint to manually trigger AI auto-pick
+  app.post("/api/draft/trigger-ai", async (req: Request, res: Response) => {
+    try {
+      const { roomCode } = req.body;
+      if (!roomCode) {
+        return res.status(400).json({ error: "Room code required" });
+      }
+      
+      console.log(`🔧 Manually triggering AI auto-pick for room: ${roomCode}`);
+      triggerAIAutoPick(roomCode);
+      res.json({ success: true, message: "AI auto-pick triggered" });
+    } catch (error) {
+      console.error("Error triggering AI:", error);
+      res.status(500).json({ error: "Failed to trigger AI" });
     }
   });
 
@@ -224,6 +257,83 @@ export function registerDraftRoutes(app: Express) {
       res.status(500).json({ error: "Failed to exit draft" });
     }
   });
+}
+
+// AI auto-pick function for REST API
+async function triggerAIAutoPick(roomCode: string) {
+  try {
+    const room = await storage.getDraftRoomByCode(roomCode);
+    if (!room || room.picks.length >= TOTAL_PICKS) return;
+
+    const pickNumber = room.picks.length + 1;
+    const currentTeamNumber = getSnakeTeamIndex(pickNumber, 12);
+    const currentTeam = room.teams.find((t: any) => t.id === currentTeamNumber);
+    
+    if (!currentTeam || currentTeam.isUser) return;
+
+    // Get available players
+    const allPlayers = await storage.getAllPlayers();
+    const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
+    const availablePlayers = allPlayers.filter(p => !draftedIds.has(p.id));
+
+    if (availablePlayers.length === 0) return;
+
+    // Get current roster for this team
+    const currentRoster = room.picks
+      .filter((p: any) => p.team === currentTeamNumber)
+      .map((p: any) => {
+        const player = allPlayers.find(pl => pl.id === p.playerId);
+        return player || { id: p.playerId, name: p.playerName, position: p.position };
+      });
+
+    // Make strategic pick
+    const selectedPlayer = makeStrategicPick(
+      currentTeamNumber,
+      1, // draftPosition (not used in current logic)
+      pickNumber,
+      Math.ceil(pickNumber / 12),
+      currentRoster,
+      availablePlayers,
+      currentTeam.strategy || 'Balanced'
+    );
+
+    if (selectedPlayer) {
+      // Create AI pick
+      const aiPick = {
+        round: Math.ceil(pickNumber / 12),
+        pick: pickNumber,
+        team: currentTeamNumber,
+        playerId: selectedPlayer.id,
+        playerName: selectedPlayer.name,
+        position: selectedPlayer.position,
+        playerTeam: selectedPlayer.team,
+        timestamp: new Date().toISOString()
+      };
+      
+      const updatedPicks = [...room.picks, aiPick];
+      const status = updatedPicks.length >= TOTAL_PICKS ? 'completed' : 'active';
+
+      await storage.updateDraftRoom(room.id, {
+        picks: updatedPicks,
+        status,
+      });
+
+      console.log(`🤖 AI Pick ${aiPick.pick}: ${selectedPlayer.name} → Team ${aiPick.team} (${currentTeam.strategy})`);
+      
+      // Continue AI chain if needed
+      if (status === 'active') {
+        const nextPickNumber = updatedPicks.length + 1;
+        const nextTeamNumber = getSnakeTeamIndex(nextPickNumber, 12);
+        const nextTeam = room.teams.find((t: any) => t.id === nextTeamNumber);
+        
+        if (nextTeam && !nextTeam.isUser) {
+          setTimeout(() => triggerAIAutoPick(roomCode), 1000);
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error in AI auto-pick:', error);
+  }
 }
 
 function generateRoomCode(): string {

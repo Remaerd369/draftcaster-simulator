@@ -2918,9 +2918,32 @@ export default function MockDraftPage() {
                 <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
                   DraftCaster Simulator
                 </h2>
-                <p className="text-sm text-muted-foreground">
-                  Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
-                </p>
+                <div className="flex items-center gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    Round {Math.ceil((totalPicks + 1) / 12)} • Pick {totalPicks + 1}/240
+                  </p>
+                  {!isUserTurn && (
+                    <button 
+                      onClick={async () => {
+                        try {
+                          console.log('🔧 Manual AI trigger clicked for room:', draftState.sessionId);
+                          const res = await fetch('/api/draft/trigger-ai', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ roomCode: draftState.sessionId })
+                          });
+                          const result = await res.json();
+                          console.log('🔧 Manual AI trigger result:', result);
+                        } catch (error) {
+                          console.error('🔧 Manual AI trigger failed:', error);
+                        }
+                      }}
+                      className="ml-2 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600"
+                    >
+                      🤖 AI
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
             
