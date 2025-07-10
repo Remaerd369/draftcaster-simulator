@@ -139,6 +139,69 @@ export function registerDraftRoutes(app: Express) {
     }
   });
 
+  // Make a draft pick
+  app.post("/api/draft/pick", async (req: Request, res: Response) => {
+    try {
+      const { roomCode, playerId, userId } = req.body;
+      
+      if (!roomCode || !playerId || !userId) {
+        return res.status(400).json({ error: "Missing required fields: roomCode, playerId, userId" });
+      }
+
+      const room = await storage.getDraftRoomByCode(roomCode);
+      const player = await storage.getPlayerById(playerId);
+      
+      if (!room) {
+        return res.status(404).json({ error: "Draft room not found" });
+      }
+      
+      if (!player) {
+        return res.status(404).json({ error: "Player not found" });
+      }
+
+      // Prevent duplicate player picks
+      const draftedIds = new Set(room.picks.map((p: any) => p.playerId));
+      if (draftedIds.has(player.id)) {
+        return res.status(400).json({ error: "Player already drafted" });
+      }
+
+      // Enforce correct team (snake logic)
+      const pickNumber = room.picks.length + 1;
+      const currentTeamNumber = getSnakeTeamIndex(pickNumber, 12);
+      
+      // Verify it's actually this user's turn
+      const userTeam = room.teams.find((t: any) => t.isUser && t.userId === userId);
+      if (!userTeam || currentTeamNumber !== userTeam.id) {
+        return res.status(400).json({ error: "Not your turn to pick" });
+      }
+      
+      const pick = {
+        round: Math.ceil(pickNumber / 12),
+        pick: pickNumber,
+        team: currentTeamNumber,
+        playerId: player.id,
+        playerName: player.name,
+        position: player.position,
+        playerTeam: player.team,
+        timestamp: new Date().toISOString()
+      };
+      
+      const updatedPicks = [...room.picks, pick];
+      const status = updatedPicks.length >= TOTAL_PICKS ? 'completed' : 'active';
+
+      await storage.updateDraftRoom(room.id, {
+        picks: updatedPicks,
+        status,
+      });
+
+      console.log(`🎯 Pick ${pick.pick}: ${player.name} → Team ${pick.team}`);
+      res.json({ success: true, pick });
+    } catch (error) {
+      console.error("Error making draft pick:", error);
+      res.status(500).json({ error: "Failed to make draft pick" });
+    }
+  });
+
   // Exit/delete draft
   app.post("/api/draft/exit", async (req: Request, res: Response) => {
     try {
