@@ -751,6 +751,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Token validation endpoint for debugging
+  app.get("/api/token-test/:token", async (req, res) => {
+    try {
+      const { token } = req.params;
+      
+      // Decode token to check structure and expiration
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
+      const now = Date.now();
+      const isExpired = decoded.expires < now;
+      
+      // Test direct API call
+      const apiResponse = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'DraftCaster-Simulator/1.0'
+        }
+      });
+      
+      const apiText = await apiResponse.text();
+      let apiData = null;
+      try {
+        apiData = JSON.parse(apiText);
+      } catch (e) {
+        apiData = apiText;
+      }
+      
+      res.json({
+        tokenInfo: {
+          userId: decoded.userId,
+          timestamp: decoded.timestamp,
+          expires: decoded.expires,
+          dataHash: decoded.dataHash?.substring(0, 20) + '...',
+          isExpired,
+          timeRemaining: Math.max(0, Math.round((decoded.expires - now) / 1000 / 60)) + ' minutes'
+        },
+        validation: {
+          structureValid: !!(decoded.userId && decoded.timestamp && decoded.expires && decoded.dataHash),
+          tokenAge: Math.round((now - decoded.timestamp) / 1000 / 60) + ' minutes',
+          status: isExpired ? 'EXPIRED' : 'VALID'
+        },
+        apiTest: {
+          status: apiResponse.status,
+          response: apiData
+        }
+      });
+    } catch (error) {
+      res.status(400).json({ error: 'Test failed', details: error.message });
+    }
+  });
+
   // Proxy endpoint for DraftCaster guidance API to bypass CORS
   app.get("/api/draft-guidance/data/:token", async (req, res) => {
     try {
