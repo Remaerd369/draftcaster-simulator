@@ -433,6 +433,9 @@ export default function MockDraftPage() {
       clearInterval(pollInterval);
     }
     
+    let lastPickCount = 0;
+    let timeRemaining = 30;
+    
     const newPollInterval = setInterval(async () => {
       try {
         // Fetch both room data and player pool
@@ -447,6 +450,36 @@ export default function MockDraftPage() {
         console.log('📊 Poll - picks:', roomData.picks?.length || 0, 'currentPick:', roomData.currentPick);
         if (roomData.picks?.length > 0) {
           console.log('📊 Latest picks:', roomData.picks.slice(-3).map((p: any) => `${p.playerName} (${p.position})`));
+        }
+        
+        // Check if a new pick was made - reset timer
+        const currentPickCount = roomData.picks?.length || 0;
+        if (currentPickCount > lastPickCount) {
+          lastPickCount = currentPickCount;
+          timeRemaining = 30; // Reset timer when new pick made
+        } else {
+          timeRemaining--; // Countdown timer
+        }
+        
+        // Auto-trigger AI if timer expires and it's not user's turn
+        if (timeRemaining <= 0 && roomData.status === 'active') {
+          const nextPickNumber = currentPickCount + 1;
+          const teamPickingNow = getSnakeTeamIndex(nextPickNumber, 12);
+          const userTeam = roomData.teams?.find((t: any) => t.isUser);
+          
+          if (userTeam && teamPickingNow !== userTeam.id) {
+            console.log('⏰ Timer expired - triggering AI auto-pick for pick', nextPickNumber);
+            try {
+              await fetch('/api/draft/trigger-ai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roomCode: sessionId })
+              });
+              timeRemaining = 30; // Reset timer after triggering AI
+            } catch (error) {
+              console.error('❌ Failed to trigger AI auto-pick:', error);
+            }
+          }
         }
         
         // Handle player pool loading if needed
