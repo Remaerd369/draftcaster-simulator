@@ -763,6 +763,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
+          'User-Agent': 'DraftCaster-Simulator/1.0',
+          'Origin': 'https://simulator.draftcaster.com'
         }
       });
       
