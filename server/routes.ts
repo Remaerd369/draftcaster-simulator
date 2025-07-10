@@ -758,31 +758,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log('🔗 Proxying guidance request for token:', token?.substring(0, 20) + '...');
       
-      // Make server-side request to DraftCaster API
-      const response = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-          'User-Agent': 'DraftCaster-Simulator/1.0',
-          'Origin': 'https://simulator.draftcaster.com'
-        }
-      });
+      // Try multiple potential DraftCaster API endpoints
+      const endpoints = [
+        `https://draftcaster.com/api/draft-guidance/data/${token}`,
+        `https://draftcaster.com/api/guidance/${token}`,
+        `https://draftcaster.com/api/simulator/guidance/${token}`,
+        `https://draftcaster.com/api/auth/guidance/${token}`
+      ];
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ DraftCaster API error:', errorText);
-        return res.status(response.status).json({ 
-          error: `DraftCaster API error: ${response.status}`,
-          details: errorText 
-        });
+      let lastError = null;
+      
+      for (const endpoint of endpoints) {
+        try {
+          console.log(`🔍 Trying endpoint: ${endpoint.replace(token, 'TOKEN')}`);
+          
+          const response = await fetch(endpoint, {
+            headers: {
+              'Accept': 'application/json',
+              'Content-Type': 'application/json',
+              'User-Agent': 'DraftCaster-Simulator/1.0',
+              'Origin': 'https://simulator.draftcaster.com',
+              'Authorization': `Bearer ${token}`,
+              'X-Auth-Token': token
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            console.log('✅ Successfully found working endpoint:', endpoint.replace(token, 'TOKEN'));
+            
+            // Forward the response with proper CORS headers
+            res.setHeader('Cache-Control', 'public, max-age=300'); // Cache for 5 minutes
+            return res.json(data);
+          } else {
+            const errorText = await response.text();
+            lastError = `${response.status}: ${errorText}`;
+            console.log(`❌ Endpoint failed (${response.status}):`, endpoint.replace(token, 'TOKEN'));
+          }
+        } catch (endpointError) {
+          lastError = endpointError.message;
+          console.log(`❌ Endpoint error:`, endpoint.replace(token, 'TOKEN'), endpointError.message);
+        }
       }
       
-      const data = await response.json();
-      console.log('✅ Successfully proxied guidance data');
-      
-      // Forward the response with proper CORS headers
-      res.setHeader('Cache-Control', 'public, max-age=300'); // Cache for 5 minutes
-      res.json(data);
+      // If all endpoints failed, return the last error
+      console.error('❌ All DraftCaster API endpoints failed. Last error:', lastError);
+      return res.status(404).json({ 
+        error: 'DraftCaster API not accessible',
+        details: `Tried ${endpoints.length} endpoints. Last error: ${lastError}`,
+        suggestion: 'Please verify your token is valid and try generating a new one from DraftCaster.com'
+      });
       
     } catch (error) {
       console.error('❌ Proxy error:', error);
