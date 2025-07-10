@@ -126,8 +126,11 @@ export function setupWebSocket(httpServer: Server): WebSocketServer {
         sessionId: roomCode,
         draftPosition: userDraftPosition,
         userId: actualUserId,
-        teams: room.teams,
-        picks: updatedPicks,
+        teams: Array.isArray(room.teams) ? room.teams : [],
+        picks: Array.isArray(updatedPicks) ? updatedPicks : [],
+        strategies: [],
+        teamStacks: [],
+        matchupStacks: [],
         status: 'completed',
         grade: gradeData.overall,
         isGuided: false, // Will be set based on token presence

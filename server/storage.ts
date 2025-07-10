@@ -238,10 +238,10 @@ export class DatabaseStorage implements IStorage {
           .where(eq(players.id, existingPlayer.id));
       } else {
         // Insert new player
-        await db.insert(players).values({
+        await db.insert(players).values([{
           ...playerData,
           lastUpdated: new Date()
-        });
+        }]);
       }
     }
   }
@@ -249,7 +249,7 @@ export class DatabaseStorage implements IStorage {
   async createDraft(draft: InsertDraft): Promise<Draft> {
     const [newDraft] = await db
       .insert(drafts)
-      .values(draft)
+      .values([draft])
       .returning();
     return newDraft;
   }
@@ -273,17 +273,20 @@ export class DatabaseStorage implements IStorage {
     const updateData: any = { ...data, updatedAt: new Date() };
     
     // Ensure arrays are properly formatted as actual arrays
-    if (data.strategies) {
+    if (data.strategies !== undefined) {
       updateData.strategies = Array.isArray(data.strategies) ? [...data.strategies] : [];
     }
-    if (data.matchupStacks) {
+    if (data.matchupStacks !== undefined) {
       updateData.matchupStacks = Array.isArray(data.matchupStacks) ? [...data.matchupStacks] : [];
     }
-    if (data.teamStacks) {
+    if (data.teamStacks !== undefined) {
       updateData.teamStacks = Array.isArray(data.teamStacks) ? [...data.teamStacks] : [];
     }
-    if (data.picks) {
+    if (data.picks !== undefined) {
       updateData.picks = Array.isArray(data.picks) ? [...data.picks] : [];
+    }
+    if (data.teams !== undefined) {
+      updateData.teams = Array.isArray(data.teams) ? [...data.teams] : [];
     }
     
     const [updatedDraft] = await db
@@ -300,7 +303,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createDraftRoom(room: InsertDraftRoom): Promise<DraftRoom> {
-    const [newRoom] = await db.insert(draftRooms).values(room).returning();
+    const [newRoom] = await db.insert(draftRooms).values([room]).returning();
     return newRoom;
   }
 
@@ -323,9 +326,12 @@ export class DatabaseStorage implements IStorage {
   async updateDraftRoom(id: number, data: Partial<InsertDraftRoom>): Promise<DraftRoom | undefined> {
     const updateData: any = { ...data, updatedAt: new Date() };
     
-    // Ensure picks array is properly formatted
-    if (data.picks) {
+    // Ensure arrays are properly formatted
+    if (data.picks !== undefined) {
       updateData.picks = Array.isArray(data.picks) ? [...data.picks] : [];
+    }
+    if (data.teams !== undefined) {
+      updateData.teams = Array.isArray(data.teams) ? [...data.teams] : [];
     }
     
     const [updatedRoom] = await db

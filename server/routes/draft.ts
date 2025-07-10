@@ -80,13 +80,9 @@ export function registerDraftRoutes(app: Express) {
         roomCode,
         userId,
         draftPosition,
-        teams,
+        teams: [...teams],
         picks: [],
-        status: 'active',
-        strategies: strategies || [],
-        teamStacks: teamStacks || [],
-        w17Matchups: w17Matchups || [],
-        draftcasterToken: draftcasterToken || undefined
+        status: 'active'
       });
 
       console.log(`🎯 New draft created: ${roomCode} (Position ${draftPosition})`);
@@ -248,11 +244,11 @@ export function registerDraftRoutes(app: Express) {
         sessionId,
         userId,
         draftPosition: draftData.draftPosition || 1,
-        picks: draftData.picks || [],
-        teams: draftData.teams || [],
-        strategies: draftData.strategies || [],
-        teamStacks: draftData.teamStacks || [],
-        matchupStacks: draftData.matchupStacks || [],
+        picks: Array.isArray(draftData.picks) ? [...draftData.picks] : [],
+        teams: Array.isArray(draftData.teams) ? [...draftData.teams] : [],
+        strategies: Array.isArray(draftData.strategies) ? [...draftData.strategies] : [],
+        teamStacks: Array.isArray(draftData.teamStacks) ? [...draftData.teamStacks] : [],
+        matchupStacks: Array.isArray(draftData.matchupStacks) ? [...draftData.matchupStacks] : [],
         grade: grade || null,
         status: "completed",
         isGuided: isGuided || false,
