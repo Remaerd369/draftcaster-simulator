@@ -758,20 +758,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       <html>
       <head>
           <title>Test DraftCaster Guidance</title>
+          <style>
+            body { font-family: Arial, sans-serif; text-align: center; margin: 50px; }
+            .loading { color: #666; }
+          </style>
       </head>
       <body>
           <h1>Testing DraftCaster Guidance Integration</h1>
-          <p>Setting up test token...</p>
+          <p class="loading">Setting up test token and redirecting...</p>
           
           <script>
+              // Clear any existing tokens first
+              localStorage.removeItem('draftcaster_auth_token');
+              localStorage.removeItem('draftcaster_guided_draft');
+              
               // Set test token in localStorage
-              localStorage.setItem('draftcaster_auth_token', 'test-token-demo');
+              localStorage.setItem('draftcaster_auth_token', 'test-token-demo-12345');
               localStorage.setItem('draftcaster_guided_draft', 'true');
+              
+              console.log('🔧 Test setup - token set:', localStorage.getItem('draftcaster_auth_token'));
+              console.log('🔧 Test setup - guided set:', localStorage.getItem('draftcaster_guided_draft'));
               
               // Redirect to main app
               setTimeout(() => {
-                  window.location.href = '/';
-              }, 1000);
+                  window.location.href = '/?test=true';
+              }, 1500);
           </script>
       </body>
       </html>

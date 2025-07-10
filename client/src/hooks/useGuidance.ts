@@ -55,8 +55,9 @@ export function useGuidance() {
         setIsGuidedDraft(true);
         
         // Use local proxy endpoint to bypass CORS (or test endpoint for demo)
-        const apiUrl = token.startsWith('test-') ? '/api/guidance-test' : `/api/draft-guidance/data/${token}`;
+        const apiUrl = token.includes('test-') ? '/api/guidance-test' : `/api/draft-guidance/data/${token}`;
         console.log('🔗 Fetching guidance data from:', apiUrl);
+        console.log('🔍 Token check - is test token?', token.includes('test-'));
         
         try {
           const response = await fetch(apiUrl, {
