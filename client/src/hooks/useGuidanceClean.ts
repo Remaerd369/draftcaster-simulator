@@ -62,6 +62,7 @@ export function useGuidanceClean() {
           setGuidanceData(null);
         }
       } else {
+        // No token provided - this is a regular user, not a paid premium user
         setIsGuidedDraft(false);
         setGuidanceData(null);
         setGuidanceError(null);
@@ -116,6 +117,12 @@ export function useGuidanceClean() {
   }, [pollInterval]);
 
   const analyzeCurrentBuild = useCallback((picks: any[]) => {
+    // Only analyze for users with tokens (paid feature)
+    const hasToken = localStorage.getItem('draftcaster_auth_token');
+    if (!hasToken) {
+      return { strategy: 'Standard', isRepeating: false };
+    }
+    
     if (!picks.length) {
       return { strategy: 'Waiting for first pick', isRepeating: false };
     }
@@ -139,7 +146,9 @@ export function useGuidanceClean() {
   }, []);
 
   const getContrarianTargets = useCallback((position: string) => {
-    if (!guidanceData?.contrarianTargets) {
+    // Only provide contrarian targets for users with tokens (paid feature)
+    const hasToken = localStorage.getItem('draftcaster_auth_token');
+    if (!hasToken || !guidanceData?.contrarianTargets) {
       return { players: [], stacks: [] };
     }
 

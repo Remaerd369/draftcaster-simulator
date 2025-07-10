@@ -36,10 +36,10 @@ export default function GuidancePanelClean({
 }: GuidancePanelProps) {
   const [isMinimized, setIsMinimized] = useState(false);
   
-  // Don't show anything if there's no token at all
+  // Only show if user has explicitly provided a token - this is a paid feature
   const hasToken = localStorage.getItem('draftcaster_auth_token');
-  if (!hasToken && !guidanceData) {
-    return null;
+  if (!hasToken) {
+    return null; // No token = no guidance panel at all
   }
   
   // Safety check: return null if guidanceData exists but is not in expected format

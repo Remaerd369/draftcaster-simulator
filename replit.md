@@ -127,6 +127,16 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 10, 2025: Complete Guidance System Conversion to Token-Only Premium Feature ✅
+  - ✅ Successfully converted guidance panel from startup activation to token-only premium feature
+  - ✅ GuidancePanelClean now returns null immediately if no DraftCaster token is provided
+  - ✅ Fixed "Error in guidance analysis" warnings appearing for regular users without tokens
+  - ✅ Updated useGuidanceClean hook to only initialize guidance for paying customers with tokens
+  - ✅ Added token validation checks to all guidance functions (analyzeCurrentBuild, getContrarianTargets)
+  - ✅ Eliminated all guidance-related console warnings and errors for regular users
+  - ✅ Regular users now see clean standard draft interface with no premium feature interference
+  - → Guidance system now operates exclusively as paid premium feature requiring explicit token provision
+
 - July 10, 2025: Complete Codebase Cleanup & Modular Architecture Implementation ✅
   - ✅ Successfully replaced bloated 1,000+ line routes.ts with clean modular server structure
   - ✅ Created organized server architecture: routes/index.ts, routes/guidance.ts, routes/core.ts, routes/draft.ts, routes/websocket.ts

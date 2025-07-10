@@ -340,20 +340,35 @@ export default function MockDraftPage() {
         }
       }
 
-      const res = await fetch("/api/draft/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          draftPosition: setupOptions.draftPosition,
-          setupOptions
+      // Start draft and load player pool simultaneously
+      const [draftRes, playersRes] = await Promise.all([
+        fetch("/api/draft/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            draftPosition: setupOptions.draftPosition,
+            setupOptions
+          }),
         }),
-      });
-      if (!res.ok) throw new Error("Failed to start draft");
-      const state = await res.json();
+        fetch('/api/players')
+      ]);
+      
+      if (!draftRes.ok) throw new Error("Failed to start draft");
+      if (!playersRes.ok) throw new Error("Failed to load players");
+      
+      const state = await draftRes.json();
+      const players = await playersRes.json();
+      
       console.log('🚀 Draft start response:', state);
       console.log('🚀 Initial teams:', state.teams?.map((t: any) => ({ id: t.id, name: t.name, picks: t.picks?.length || 0 })));
-      setDraftState({ ...state, setupOptions });
+      console.log('🎯 Loaded player pool with', players.length, 'players');
+      
+      setDraftState({ 
+        ...state, 
+        setupOptions,
+        playerPool: players // Include player pool in draft state
+      });
       setShowSetup(false);
       
       // Store session in localStorage for persistence on refresh
