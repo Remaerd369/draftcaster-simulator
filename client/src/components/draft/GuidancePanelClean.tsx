@@ -41,6 +41,11 @@ export default function GuidancePanelClean({
   if (!hasToken && !guidanceData) {
     return null;
   }
+  
+  // Safety check: return null if guidanceData exists but is not in expected format
+  if (guidanceData && typeof guidanceData !== 'object') {
+    return null;
+  }
 
   // Show error state if token exists but no guidance data is available
   if (!guidanceData) {
@@ -96,8 +101,24 @@ export default function GuidancePanelClean({
     return null;
   }
 
-  const buildAnalysis = analyzeCurrentBuild(currentPicks);
-  const contrarianTargets = getContrarianTargets('ALL');
+  // Try to get build analysis and contrarian targets safely
+  let buildAnalysis;
+  let contrarianTargets;
+  
+  try {
+    buildAnalysis = analyzeCurrentBuild(currentPicks);
+    contrarianTargets = getContrarianTargets('ALL');
+    
+    // Safety check for contrarianTargets structure
+    if (!contrarianTargets || typeof contrarianTargets !== 'object' || !Array.isArray(contrarianTargets.players)) {
+      console.warn('Invalid contrarianTargets structure:', contrarianTargets);
+      contrarianTargets = { players: [], stacks: [] };
+    }
+  } catch (error) {
+    console.warn('Error in guidance analysis:', error);
+    buildAnalysis = { strategy: 'Standard', isRepeating: false };
+    contrarianTargets = { players: [], stacks: [] };
+  }
 
   return (
     <div className={cn(
