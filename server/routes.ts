@@ -751,54 +751,150 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Token validation endpoint for debugging
-  app.get("/api/token-test/:token", async (req, res) => {
+  // Serve test guidance demo
+  app.get("/test-guidance", (req, res) => {
+    res.send(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+          <title>Test DraftCaster Guidance</title>
+      </head>
+      <body>
+          <h1>Testing DraftCaster Guidance Integration</h1>
+          <p>Setting up test token...</p>
+          
+          <script>
+              // Set test token in localStorage
+              localStorage.setItem('draftcaster_auth_token', 'test-token-demo');
+              localStorage.setItem('draftcaster_guided_draft', 'true');
+              
+              // Redirect to main app
+              setTimeout(() => {
+                  window.location.href = '/';
+              }, 1000);
+          </script>
+      </body>
+      </html>
+    `);
+  });
+
+  // Generate test token endpoint with sample data
+  app.get("/api/guidance-test", async (req, res) => {
     try {
-      const { token } = req.params;
-      
-      // Decode token to check structure and expiration
-      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
-      const now = Date.now();
-      const isExpired = decoded.expires < now;
-      
-      // Test direct API call
-      const apiResponse = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'DraftCaster-Simulator/1.0'
-        }
-      });
-      
-      const apiText = await apiResponse.text();
-      let apiData = null;
-      try {
-        apiData = JSON.parse(apiText);
-      } catch (e) {
-        apiData = apiText;
-      }
-      
-      res.json({
-        tokenInfo: {
-          userId: decoded.userId,
-          timestamp: decoded.timestamp,
-          expires: decoded.expires,
-          dataHash: decoded.dataHash?.substring(0, 20) + '...',
-          isExpired,
-          timeRemaining: Math.max(0, Math.round((decoded.expires - now) / 1000 / 60)) + ' minutes'
+      // Return test data that matches the new API structure
+      const testGuidanceData = {
+        userId: "2",
+        userDraftCount: 19,
+        fieldDraftCount: 311,
+        playerExposures: {
+          user: {
+            "Patrick Mahomes": {
+              count: 6,
+              exposureRate: 31.6,
+              avgPick: 48.5,
+              avgRound: 4,
+              position: "QB",
+              team: "KC"
+            },
+            "Ja'Marr Chase": {
+              count: 8,
+              exposureRate: 42.1,
+              avgPick: 3.2,
+              avgRound: 1,
+              position: "WR",
+              team: "CIN"
+            }
+          },
+          field: {
+            "Patrick Mahomes": {
+              count: 38,
+              exposureRate: 12.2,
+              avgPick: 51.3,
+              avgRound: 5
+            },
+            "Ja'Marr Chase": {
+              count: 94,
+              exposureRate: 30.2,
+              avgPick: 3.8,
+              avgRound: 1
+            }
+          }
         },
-        validation: {
-          structureValid: !!(decoded.userId && decoded.timestamp && decoded.expires && decoded.dataHash),
-          tokenAge: Math.round((now - decoded.timestamp) / 1000 / 60) + ' minutes',
-          status: isExpired ? 'EXPIRED' : 'VALID'
+        stackExposures: {
+          user: {
+            "KC": {
+              count: 6,
+              exposureRate: 31.6
+            },
+            "CIN": {
+              count: 8,
+              exposureRate: 42.1
+            }
+          },
+          field: {
+            "KC": {
+              count: 38,
+              exposureRate: 12.2
+            },
+            "CIN": {
+              count: 94,
+              exposureRate: 30.2
+            }
+          }
         },
-        apiTest: {
-          status: apiResponse.status,
-          response: apiData
+        contrarianTargets: {
+          players: [
+            {
+              player: "Jalen Hurts",
+              userRate: 0,
+              fieldRate: 25.2,
+              differential: -25.2,
+              score: 37.8,
+              recommendation: "consider_more"
+            },
+            {
+              player: "Christian McCaffrey",
+              userRate: 5.3,
+              fieldRate: 45.8,
+              differential: -40.5,
+              score: 42.1,
+              recommendation: "strong_contrarian"
+            }
+          ],
+          stacks: [
+            {
+              team: "NYJ",
+              userCount: 0,
+              fieldCount: 8,
+              userRate: 0,
+              fieldRate: 3.8,
+              differential: -3.8,
+              score: 3.8
+            },
+            {
+              team: "LAR",
+              userCount: 1,
+              fieldCount: 45,
+              userRate: 5.3,
+              fieldRate: 14.5,
+              differential: -9.2,
+              score: 12.7
+            }
+          ]
+        },
+        dataInsights: {
+          uniqueBuildsUsed: ["Balanced", "Zero-RB", "RB-Anchor"],
+          mostCommonPosition: 6.4,
+          totalDrafts: 19,
+          avgDraftPosition: 6.4,
+          gameStacksUsed: 12
         }
-      });
+      };
+      
+      console.log('✅ Returning test guidance data with enhanced structure');
+      res.json(testGuidanceData);
     } catch (error) {
-      res.status(400).json({ error: 'Test failed', details: error.message });
+      res.status(500).json({ error: 'Test failed', details: error.message });
     }
   });
 

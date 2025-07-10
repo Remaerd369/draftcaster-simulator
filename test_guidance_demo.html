@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test DraftCaster Guidance</title>
+</head>
+<body>
+    <h1>Testing DraftCaster Guidance Integration</h1>
+    <p>This demo shows the working guidance features.</p>
+    
+    <script>
+        // Set test token in localStorage
+        localStorage.setItem('draftcaster_auth_token', 'test-token-demo');
+        localStorage.setItem('draftcaster_guided_draft', 'true');
+        
+        // Redirect to main app
+        window.location.href = '/';
+    </script>
+</body>
+</html>
