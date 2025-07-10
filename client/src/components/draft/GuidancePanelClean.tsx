@@ -154,22 +154,123 @@ export default function GuidancePanelClean({
           )}
         </CardHeader>
         {!isMinimized && (
-          <CardContent className="space-y-3">
-            <div className="text-xs text-blue-200">
+          <CardContent className="space-y-3 max-h-80 overflow-y-auto">
+            {/* Data Overview */}
+            <div className="text-xs text-blue-200 space-y-1">
               <div className="flex justify-between">
                 <span>Your Drafts: {guidanceData.userDraftCount}</span>
                 <span>Field: {guidanceData.fieldDraftCount}</span>
               </div>
+              {guidanceData.dataInsights && (
+                <div className="flex justify-between">
+                  <span>Avg Pick: {guidanceData.dataInsights.avgDraftPosition || draftPosition}</span>
+                  <span>Builds: {guidanceData.dataInsights.uniqueBuildsUsed?.length || 0}</span>
+                </div>
+              )}
             </div>
             
+            {/* Current Strategy */}
             <div className="space-y-2">
               <h4 className="text-sm font-medium text-blue-100">Current Strategy</h4>
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs border-blue-400/50 text-blue-100">
                 {buildAnalysis.strategy}
               </Badge>
+              {buildAnalysis.warning && (
+                <Alert className="bg-amber-900/30 border-amber-600/50">
+                  <AlertDescription className="text-xs text-amber-200">
+                    {buildAnalysis.warning}
+                  </AlertDescription>
+                </Alert>
+              )}
             </div>
 
-            {contrarianTargets.players.length > 0 && (
+            {/* Player Exposures */}
+            {guidanceData.playerExposures && Object.keys(guidanceData.playerExposures.user).length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-blue-100">Top Exposures</h4>
+                <div className="space-y-1">
+                  {Object.entries(guidanceData.playerExposures.user)
+                    .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
+                    .slice(0, 4)
+                    .map(([player, exposure]) => (
+                      <div key={player} className="flex justify-between text-xs">
+                        <span className="text-blue-200 truncate">{player}</span>
+                        <span className="text-blue-300">{Math.round(exposure.exposureRate * 100)}%</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* Stack Exposures */}
+            {guidanceData.stackExposures && Object.keys(guidanceData.stackExposures.user).length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-blue-100">Team Stacks</h4>
+                <div className="space-y-1">
+                  {Object.entries(guidanceData.stackExposures.user)
+                    .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
+                    .slice(0, 3)
+                    .map(([team, stack]) => (
+                      <div key={team} className="flex justify-between text-xs">
+                        <span className="text-blue-200">{team}</span>
+                        <span className="text-blue-300">{Math.round(stack.exposureRate * 100)}%</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+
+            {/* Contrarian Targets */}
+            {guidanceData.contrarianTargets && guidanceData.contrarianTargets.players.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-blue-100">True Contrarian Targets</h4>
+                <div className="text-xs text-blue-300 mb-1">Low field ownership stacks</div>
+                <div className="space-y-1">
+                  {guidanceData.contrarianTargets.players.slice(0, 4).map((player, idx) => (
+                    <div key={idx} className="flex justify-between text-xs">
+                      <span className="text-green-300">{player.player}</span>
+                      <span className="text-green-400">{Math.round(player.fieldRate * 100)}% field</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Contrarian Stacks */}
+            {guidanceData.contrarianTargets && guidanceData.contrarianTargets.stacks.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-blue-100">Rare Stacks</h4>
+                <div className="space-y-1">
+                  {guidanceData.contrarianTargets.stacks.slice(0, 3).map((stack, idx) => (
+                    <div key={idx} className="flex justify-between text-xs">
+                      <span className="text-green-300">{stack.team}</span>
+                      <span className="text-green-400">{Math.round(stack.fieldRate * 100)}% field</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Data Insights */}
+            {guidanceData.dataInsights && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-blue-100">Draft Analytics</h4>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="text-blue-200">
+                    <div>Most Common Pos:</div>
+                    <div className="text-blue-300">Pick {guidanceData.dataInsights.mostCommonPosition}</div>
+                  </div>
+                  <div className="text-blue-200">
+                    <div>Game Stacks:</div>
+                    <div className="text-blue-300">{guidanceData.dataInsights.gameStacksUsed || 0}</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Fallback when no detailed data */}
+            {(!guidanceData.contrarianTargets || guidanceData.contrarianTargets.players.length === 0) && 
+             contrarianTargets.players.length > 0 && (
               <div className="space-y-2">
                 <h4 className="text-sm font-medium text-blue-100">Contrarian Targets</h4>
                 <div className="flex flex-wrap gap-1">
