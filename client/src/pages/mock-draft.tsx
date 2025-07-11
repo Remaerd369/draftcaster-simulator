@@ -52,17 +52,6 @@ export default function MockDraftPage() {
 
   // Import and use the guidance hook
   const { guidanceData, isGuidedDraft, guidanceError } = useGuidance();
-  
-  // Debug logging
-  useEffect(() => {
-    console.log('🔍 Mock Draft Debug:', {
-      isGuidedDraft,
-      hasGuidanceData: !!guidanceData,
-      guidanceError,
-      tokenInLocalStorage: !!localStorage.getItem('draftcaster_auth_token'),
-      guidedFlagInLocalStorage: localStorage.getItem('draftcaster_guided_draft')
-    });
-  }, [isGuidedDraft, guidanceData, guidanceError]);
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
