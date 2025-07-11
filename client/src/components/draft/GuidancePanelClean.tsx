@@ -87,9 +87,17 @@ export default function GuidancePanelClean({
             <CardContent className="space-y-3">
               <Alert>
                 <AlertDescription className="text-sm">
-                  {guidanceError || "Token expired or invalid. Please get a new token from DraftCaster.com"}
+                  {guidanceError || "Your DraftCaster token has expired. Please get a new token from DraftCaster.com"}
                 </AlertDescription>
               </Alert>
+              <div className="text-xs text-slate-400 bg-slate-800/50 p-3 rounded-md">
+                <p className="font-medium mb-1">To get a new token:</p>
+                <ol className="list-decimal list-inside space-y-1 text-xs">
+                  <li>Visit DraftCaster.com dashboard</li>
+                  <li>Generate a new auth token</li>
+                  <li>Add ?token=YOUR_TOKEN&guided=true to the URL</li>
+                </ol>
+              </div>
             </CardContent>
           )}
         </Card>

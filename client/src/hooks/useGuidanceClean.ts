@@ -44,8 +44,17 @@ export function useGuidanceClean() {
             let errorMessage = 'Failed to load guidance data';
             try {
               const errorJson = JSON.parse(errorText);
-              if (errorJson.error?.includes('Token expired')) {
+              // Handle the enhanced error messages from the server
+              if (errorJson.error?.includes('token has expired') || 
+                  errorJson.error?.includes('Token expired') ||
+                  errorJson.statusCode === 401) {
                 errorMessage = 'Your DraftCaster token has expired. Please get a new token from DraftCaster.com';
+              } else if (errorJson.error?.includes('API endpoint not found')) {
+                errorMessage = 'DraftCaster API has been updated. Please get a new token from DraftCaster.com';
+              } else if (errorJson.error?.includes('Too many requests')) {
+                errorMessage = 'Too many requests. Please wait and try again.';
+              } else if (errorJson.statusCode >= 500) {
+                errorMessage = 'DraftCaster service is temporarily unavailable. Please try again later.';
               } else {
                 errorMessage = errorJson.error || `API error (${response.status})`;
               }

@@ -6,13 +6,47 @@ export function registerGuidanceRoutes(app: Express) {
     try {
       const { token } = req.params;
       
-      // Decode token to check structure and expiration
-      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
-      const now = Date.now();
-      const isExpired = decoded.expires < now;
+      // Try to decode token to check structure and expiration
+      let decoded = null;
+      let isExpired = false;
       
-      // Test direct API call
-      const apiResponse = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
+      try {
+        decoded = JSON.parse(Buffer.from(token, 'base64').toString());
+        const now = Date.now();
+        isExpired = decoded.expires < now;
+      } catch (decodeError) {
+        // Token might be in new format - skip local validation
+        console.log('Token decode failed, may be new format:', decodeError.message);
+      }
+      
+      // Test enhanced API endpoint
+      const enhancedResponse = await fetch(`https://draftcaster.com/api/draft-guidance/analyze`, {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+          'User-Agent': 'DraftCaster-Simulator/1.0'
+        },
+        body: JSON.stringify({
+          draft_data: {
+            picks: [],
+            position: 1,
+            current_round: 1
+          }
+        })
+      });
+      
+      const enhancedText = await enhancedResponse.text();
+      let enhancedData = null;
+      try {
+        enhancedData = JSON.parse(enhancedText);
+      } catch (e) {
+        enhancedData = enhancedText;
+      }
+      
+      // Test legacy API endpoint
+      const legacyResponse = await fetch(`https://draftcaster.com/api/draft-guidance/data/${token}`, {
         method: 'GET',
         headers: {
           'Accept': 'application/json',
@@ -20,31 +54,40 @@ export function registerGuidanceRoutes(app: Express) {
         }
       });
       
-      const apiText = await apiResponse.text();
-      let apiData = null;
+      const legacyText = await legacyResponse.text();
+      let legacyData = null;
       try {
-        apiData = JSON.parse(apiText);
+        legacyData = JSON.parse(legacyText);
       } catch (e) {
-        apiData = apiText;
+        legacyData = legacyText;
       }
       
       res.json({
-        tokenInfo: {
+        tokenInfo: decoded ? {
           userId: decoded.userId,
           timestamp: decoded.timestamp,
           expires: decoded.expires,
           dataHash: decoded.dataHash?.substring(0, 20) + '...',
           isExpired,
-          timeRemaining: Math.max(0, Math.round((decoded.expires - now) / 1000 / 60)) + ' minutes'
+          timeRemaining: Math.max(0, Math.round((decoded.expires - Date.now()) / 1000 / 60)) + ' minutes'
+        } : {
+          format: 'Unknown - may be new enhanced format',
+          length: token.length
         },
-        validation: {
+        validation: decoded ? {
           structureValid: !!(decoded.userId && decoded.timestamp && decoded.expires && decoded.dataHash),
-          tokenAge: Math.round((now - decoded.timestamp) / 1000 / 60) + ' minutes',
+          tokenAge: Math.round((Date.now() - decoded.timestamp) / 1000 / 60) + ' minutes',
           status: isExpired ? 'EXPIRED' : 'VALID'
+        } : {
+          status: 'UNKNOWN_FORMAT'
         },
-        apiTest: {
-          status: apiResponse.status,
-          response: apiData
+        enhancedApiTest: {
+          status: enhancedResponse.status,
+          response: enhancedData
+        },
+        legacyApiTest: {
+          status: legacyResponse.status,
+          response: legacyData
         }
       });
     } catch (error) {
@@ -82,7 +125,7 @@ export function registerGuidanceRoutes(app: Express) {
       } else {
         console.log('❌ DraftCaster API error:', response.status, responseText);
         res.status(response.status).json({ 
-          error: "Token expired or not found", 
+          error: "Your DraftCaster token has expired. Please get a new token from DraftCaster.com", 
           details: "Please generate a new token from DraftCaster.com dashboard"
         });
       }
