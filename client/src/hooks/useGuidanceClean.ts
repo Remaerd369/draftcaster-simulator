@@ -15,11 +15,16 @@ export function useGuidanceClean() {
       const token = localStorage.getItem('draftcaster_auth_token');
       const guided = localStorage.getItem('draftcaster_guided_draft');
       
-      // Only activate and log when both token and guided flag exist - no console spam
-      if (token && guided === 'true' && !isGuidedDraft) {
-        setCheckCounter(prev => prev + 1);
+      // Only activate and log when both token and guided flag exist
+      if (token && guided === 'true') {
+        console.log('🔍 Polling localStorage - token:', 'exists', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
+        
+        if (!isGuidedDraft) {
+          console.log('🎯 Detected token in localStorage, triggering guidance initialization');
+          setCheckCounter(prev => prev + 1);
+        }
       }
-    }, 2000); // Reduce polling frequency
+    }, 1000);
 
     return () => clearInterval(interval);
   }, [isGuidedDraft]);
