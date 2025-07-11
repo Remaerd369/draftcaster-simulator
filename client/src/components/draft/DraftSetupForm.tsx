@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { MobileTooltip } from "@/components/ui/mobile-tooltip";
 import { PlayCircle, Info } from "lucide-react";
-import CompletedDrafts from "@/components/CompletedDrafts";
+import CompletedDrafts from "@/components/draft/CompletedDrafts";
 import type { DraftSetupOptions } from "@/types/draft";
 
 interface DraftSetupFormProps {

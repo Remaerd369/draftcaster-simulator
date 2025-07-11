@@ -6,7 +6,7 @@ import ExitConfirmModal from "@/components/draft/ExitConfirmModal";
 import DraftBoard from "@/components/draft/DraftBoard";
 import PlayerList from "@/components/draft/PlayerList";
 import DraftSummary from "@/components/draft/DraftSummary";
-import NewGuidancePanel from "@/components/draft/NewGuidancePanel";
+import GuidancePanelClean from "@/components/draft/GuidancePanelClean";
 import { useDraftLogic } from "@/hooks/useDraftLogic";
 import { useToast } from "@/hooks/use-toast";
 import type { Player } from "@shared/schema";
@@ -377,7 +377,7 @@ export default function MockDraftPage() {
 
       {/* Guidance Panel - only show when token is provided */}
       {isGuidedDraft && draftState && (
-        <NewGuidancePanel
+        <GuidancePanelClean
           currentPicks={draftState.teams[draftState.userTeamIndex]?.picks || []}
           draftPosition={draftState.userTeamIndex + 1}
           token={draftcasterToken}

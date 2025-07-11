@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import CompletedDrafts from "@/components/CompletedDrafts";
+import CompletedDrafts from "@/components/draft/CompletedDrafts";
 import DraftSetupForm from "@/components/draft/DraftSetupForm";
 import DraftHeader from "@/components/draft/DraftHeader";
 import PlayerPool from "@/components/draft/PlayerPool";

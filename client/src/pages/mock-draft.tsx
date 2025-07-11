@@ -16,9 +16,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { MobileTooltip } from "@/components/ui/mobile-tooltip";
-import CompletedDrafts from "@/components/CompletedDrafts";
-import StackAnalysis from "@/components/StackAnalysis";
-import NewGuidancePanel from "@/components/draft/NewGuidancePanel";
+import CompletedDrafts from "@/components/draft/CompletedDrafts";
+import StackAnalysis from "@/components/draft/StackAnalysis";
+import GuidancePanelClean from "@/components/draft/GuidancePanelClean";
 import type { Player } from "@shared/schema";
 import type { DraftSetupOptions, DraftState } from "@/types/draft";
 import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITIONS } from "@/lib/draft-constants";
@@ -3743,7 +3743,7 @@ export default function MockDraftPage() {
 
           {/* New Guidance Panel - Only show when token is provided */}
           {isGuidedDraft && (
-            <NewGuidancePanel
+            <GuidancePanelClean
               currentPicks={draftState?.teams[draftState.userTeamIndex]?.picks || []}
               draftPosition={setupOptions.draftPosition}
               token={localStorage.getItem('draftcaster_auth_token') || ''}

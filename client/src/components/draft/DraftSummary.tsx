@@ -12,7 +12,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import StackAnalysis from "@/components/StackAnalysis";
+import StackAnalysis from "@/components/draft/StackAnalysis";
 import { getPositionColor, getGradeColor } from "@/lib/draft-utils";
 
 interface DraftSummaryProps {
