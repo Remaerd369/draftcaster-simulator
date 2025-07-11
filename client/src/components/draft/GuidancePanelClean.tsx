@@ -110,24 +110,9 @@ export default function GuidancePanelClean({
     return null;
   }
 
-  // Try to get build analysis and contrarian targets safely
-  let buildAnalysis;
-  let contrarianTargets;
-  
-  try {
-    buildAnalysis = analyzeCurrentBuild(currentPicks);
-    contrarianTargets = getContrarianTargets('ALL');
-    
-    // Safety check for contrarianTargets structure
-    if (!contrarianTargets || typeof contrarianTargets !== 'object' || !Array.isArray(contrarianTargets.players)) {
-      console.warn('Invalid contrarianTargets structure:', contrarianTargets);
-      contrarianTargets = { players: [], stacks: [] };
-    }
-  } catch (error) {
-    console.warn('Error in guidance analysis:', error);
-    buildAnalysis = { strategy: 'Standard', isRepeating: false };
-    contrarianTargets = { players: [], stacks: [] };
-  }
+  // Safely get build analysis and contrarian targets with fallbacks
+  const buildAnalysis = analyzeCurrentBuild ? analyzeCurrentBuild(currentPicks || []) : { strategy: 'Standard', isRepeating: false };
+  const contrarianTargets = getContrarianTargets ? getContrarianTargets('ALL') : { players: [], stacks: [] };
 
   return (
     <div className={cn(

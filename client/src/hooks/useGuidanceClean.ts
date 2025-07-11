@@ -6,11 +6,35 @@ export function useGuidanceClean() {
   const [guidanceData, setGuidanceData] = useState<GuidanceData | null>(null);
   const [isGuidedDraft, setIsGuidedDraft] = useState(false);
   const [guidanceError, setGuidanceError] = useState<string | null>(null);
-  const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
+  const [checkCounter, setCheckCounter] = useState(0);
+  const [usingFallback, setUsingFallback] = useState(false);
 
-  // Initialize guidance when component mounts or token changes
+  // Poll localStorage for changes - but only activate if explicitly set
   useEffect(() => {
-    const initializeGuidance = async () => {
+    const interval = setInterval(() => {
+      const token = localStorage.getItem('draftcaster_auth_token');
+      const guided = localStorage.getItem('draftcaster_guided_draft');
+      
+      // Only activate and log when both token and guided flag exist
+      if (token && guided === 'true') {
+        console.log('🔍 Polling localStorage - token:', 'exists', 'guided:', guided, 'isGuidedDraft:', isGuidedDraft);
+        
+        if (!isGuidedDraft) {
+          console.log('🎯 Detected token in localStorage, triggering guidance initialization');
+          setCheckCounter(prev => prev + 1);
+        }
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [isGuidedDraft]);
+
+  useEffect(() => {
+    async function initializeGuidance() {
+      // Log current URL for debugging
+      console.log('🔍 Current URL:', window.location.href);
+      console.log('🔍 URL Search params:', window.location.search);
+      
       const urlParams = new URLSearchParams(window.location.search);
       let token = urlParams.get('token');
       let guided = urlParams.get('guided');
@@ -19,24 +43,42 @@ export function useGuidanceClean() {
       if (!token) {
         token = localStorage.getItem('draftcaster_auth_token');
         guided = localStorage.getItem('draftcaster_guided_draft');
+        console.log('📱 Checking localStorage - token:', token ? `${token.substring(0, 20)}...` : 'null', 'guided:', guided);
       }
+      
+      console.log('🔍 Parsed params - token:', token ? `${token.substring(0, 20)}...` : 'null');
+      console.log('🔍 Parsed params - guided:', guided);
 
       if (token && guided === 'true') {
+        console.log('🎯 Guided draft mode activated with token');
         setIsGuidedDraft(true);
         
+        // Use local proxy endpoint to bypass CORS
+        const apiUrl = `/api/draft-guidance/data/${token}`;
+        console.log('🔗 Fetching guidance data from proxy:', apiUrl);
+        
         try {
-          const response = await fetch(`/api/draft-guidance/data/${token}`, {
+          const response = await fetch(apiUrl, {
             headers: {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
             }
           });
           
+          console.log('📡 API Response status:', response.status);
+          console.log('📡 API Response headers:', response.headers);
+          
           if (response.ok) {
             const data = await response.json();
             setGuidanceData(data);
-            setGuidanceError(null);
+            setGuidanceError(null); // Clear any previous errors
             console.log('✅ Draft guidance data loaded successfully');
+            console.log('📊 Guidance data summary:', {
+              userDraftCount: data.userDraftCount,
+              fieldDraftCount: data.fieldDraftCount,
+              hasExposures: !!data.playerExposures,
+              hasContrarianTargets: !!data.contrarianTargets
+            });
           } else {
             const errorText = await response.text();
             console.error('❌ API Error Response:', errorText);
@@ -44,179 +86,224 @@ export function useGuidanceClean() {
             let errorMessage = 'Failed to load guidance data';
             try {
               const errorJson = JSON.parse(errorText);
-              // Handle the enhanced error messages from the server
-              if (errorJson.error?.includes('token has expired') || 
-                  errorJson.error?.includes('Token expired') ||
-                  errorJson.statusCode === 401) {
-                errorMessage = 'Your DraftCaster token has expired. Please get a new token from DraftCaster.com';
-              } else if (errorJson.error?.includes('API endpoint not found')) {
-                errorMessage = 'DraftCaster API has been updated. Please get a new token from DraftCaster.com';
-              } else if (errorJson.error?.includes('Too many requests')) {
-                errorMessage = 'Too many requests. Please wait and try again.';
-              } else if (errorJson.statusCode >= 500) {
-                errorMessage = 'DraftCaster service is temporarily unavailable. Please try again later.';
+              const details = errorJson.details ? JSON.parse(errorJson.details) : {};
+              
+              // Check for specific token errors
+              if (details.error === 'Token expired or not found') {
+                errorMessage = 'Your DraftCaster token has expired or is invalid. Please get a new token from DraftCaster.com';
+              } else if (response.status === 404) {
+                errorMessage = 'DraftCaster token not found or expired. Please verify your token.';
               } else {
                 errorMessage = errorJson.error || `API error (${response.status})`;
               }
             } catch {
-              errorMessage = `HTTP ${response.status} error`;
+              errorMessage = `Failed to load guidance data (HTTP ${response.status})`;
             }
-            
             setGuidanceError(errorMessage);
+            console.error('Guidance API error:', errorMessage);
+            
+            // Clear guidance data to force user to get fresh token
             setGuidanceData(null);
+            setUsingFallback(false);
           }
         } catch (error) {
-          console.error('❌ Guidance initialization error:', error);
-          setGuidanceError('Failed to connect to guidance service');
+          console.error('❌ Failed to connect to guidance API:', error);
+          console.error('Error type:', error instanceof TypeError ? 'TypeError' : error.constructor.name);
+          console.error('Error message:', error.message);
+          
+          // More descriptive error message
+          if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+            setGuidanceError('Unable to connect to DraftCaster API - please check your connection.');
+            console.error('🚫 Network connection error');
+          } else {
+            setGuidanceError('Connection failed - please verify your DraftCaster token.');
+          }
+          
+          // Clear guidance data to force fresh token
           setGuidanceData(null);
+          setUsingFallback(false);
         }
       } else {
-        // No token provided - this is a regular user, not a paid premium user
+        // Only log when we actually expect guidance but don't have proper token
+        if (token || guided) {
+          console.log('ℹ️ Not in guided draft mode - token:', !!token, 'guided:', guided);
+        }
         setIsGuidedDraft(false);
         setGuidanceData(null);
         setGuidanceError(null);
       }
-    };
+    }
 
     initializeGuidance();
-  }, []);
+  }, [checkCounter]); // Re-run when checkCounter changes
 
-  // Start polling for updates when guidance is active
-  const startPolling = useCallback(() => {
-    if (pollInterval) return; // Already polling
-    
-    const interval = setInterval(async () => {
-      const token = localStorage.getItem('draftcaster_auth_token');
-      const guided = localStorage.getItem('draftcaster_guided_draft');
-      
-      if (!token || guided !== 'true') {
-        stopPolling();
-        return;
-      }
+  const getPlayerHighlight = useCallback((playerName: string): PlayerHighlight | null => {
+    if (!guidanceData) return null;
 
-      try {
-        const response = await fetch(`/api/draft-guidance/data/${token}`);
-        if (response.ok) {
-          const data = await response.json();
-          setGuidanceData(data);
-          setGuidanceError(null);
-        }
-      } catch (error) {
-        console.warn('Polling update failed:', error);
-      }
-    }, 5000); // Poll every 5 seconds
+    const userExposure = guidanceData.playerExposures.user[playerName];
+    const fieldExposure = guidanceData.playerExposures.field[playerName];
 
-    setPollInterval(interval);
-  }, [pollInterval]);
-
-  const stopPolling = useCallback(() => {
-    if (pollInterval) {
-      clearInterval(pollInterval);
-      setPollInterval(null);
-    }
-  }, [pollInterval]);
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (pollInterval) {
-        clearInterval(pollInterval);
-      }
-    };
-  }, [pollInterval]);
-
-  const analyzeCurrentBuild = useCallback((picks: any[]) => {
-    // Only analyze for users with tokens (paid feature)
-    const hasToken = localStorage.getItem('draftcaster_auth_token');
-    if (!hasToken) {
-      return { strategy: 'Standard', isRepeating: false };
-    }
-    
-    if (!picks.length) {
-      return { strategy: 'Waiting for first pick', isRepeating: false };
+    // Contrarian opportunity - field uses but user doesn't
+    if (!userExposure && fieldExposure && fieldExposure.exposureRate > 20) {
+      return {
+        type: 'contrarian',
+        message: `Field: ${fieldExposure.exposureRate.toFixed(1)}%, You: 0%`,
+        color: 'green'
+      };
     }
 
-    const positions = picks.map(p => p.position);
-    const rbCount = positions.filter(p => p === 'RB').length;
-    const wrCount = positions.filter(p => p === 'WR').length;
-    const qbCount = positions.filter(p => p === 'QB').length;
-
-    if (rbCount === 0 && picks.length >= 4) {
-      return { strategy: 'Zero RB', isRepeating: false };
-    } else if (rbCount >= 3 && picks.length >= 5) {
-      return { strategy: 'Robust RB', isRepeating: false };
-    } else if (wrCount >= 4 && picks.length >= 6) {
-      return { strategy: 'WR Avalanche', isRepeating: false };
-    } else if (qbCount === 0 && picks.length >= 8) {
-      return { strategy: 'Late QB', isRepeating: false };
-    } else {
-      return { strategy: 'Balanced', isRepeating: false };
-    }
-  }, []);
-
-  const getContrarianTargets = useCallback((position: string) => {
-    // Only provide contrarian targets for users with tokens (paid feature)
-    const hasToken = localStorage.getItem('draftcaster_auth_token');
-    if (!hasToken || !guidanceData?.contrarianTargets) {
-      return { players: [], stacks: [] };
+    // Heavily overexposed
+    if (userExposure && userExposure.exposureRate >= 60) {
+      return {
+        type: 'heavily-overexposed',
+        message: `You: ${userExposure.exposureRate.toFixed(1)}% (${userExposure.count}/${guidanceData.userDraftCount})`,
+        color: 'red'
+      };
     }
 
-    // Filter contrarian targets based on position
-    const players = guidanceData.contrarianTargets.filter(target => 
-      position === 'ALL' || target.position === position
-    ).map(target => target.name);
+    // Overexposed
+    if (userExposure && userExposure.exposureRate >= 40) {
+      return {
+        type: 'overexposed',
+        message: `You: ${userExposure.exposureRate.toFixed(1)}% (${userExposure.count}/${guidanceData.userDraftCount})`,
+        color: 'yellow'
+      };
+    }
 
-    return {
-      players: players.slice(0, 5),
-      stacks: guidanceData.stackTargets?.slice(0, 3) || []
-    };
+    return null;
   }, [guidanceData]);
 
   const evaluateStack = useCallback((teamAbbr: string): StackRecommendation => {
     if (!guidanceData) {
+      return { recommendation: 'neutral', message: '' };
+    }
+
+    const userStack = guidanceData.stackExposures.user[teamAbbr];
+    const fieldStack = guidanceData.stackExposures.field[teamAbbr];
+    const contrarianStack = guidanceData.contrarianTargets.stacks.find(s => s.team === teamAbbr);
+
+    // Contrarian stack opportunity
+    if (contrarianStack && contrarianStack.userRate === 0) {
       return {
-        type: 'neutral',
-        strength: 0,
-        recommendation: 'No guidance data available',
-        reasoning: 'Guidance service not connected'
+        recommendation: 'strong',
+        message: `💎 Contrarian stack! Field: ${contrarianStack.fieldRate.toFixed(1)}%, You: 0%`
       };
     }
 
-    // Simple stack evaluation logic
-    const fieldRate = guidanceData.stackExposures?.[teamAbbr] || 0;
-    
-    if (fieldRate < 5) {
+    // Overused stack
+    if (userStack && userStack.exposureRate > 30) {
       return {
-        type: 'contrarian',
-        strength: 8,
-        recommendation: `Strong contrarian play - ${teamAbbr} stack only ${fieldRate}% field rate`,
-        reasoning: 'Low field ownership creates tournament leverage'
-      };
-    } else if (fieldRate < 15) {
-      return {
-        type: 'balanced',
-        strength: 6,
-        recommendation: `Solid play - ${teamAbbr} stack at ${fieldRate}% field rate`,
-        reasoning: 'Moderate ownership with upside potential'
-      };
-    } else {
-      return {
-        type: 'popular',
-        strength: 4,
-        recommendation: `Popular choice - ${teamAbbr} stack at ${fieldRate}% field rate`,
-        reasoning: 'High ownership reduces tournament upside'
+        recommendation: 'caution',
+        message: `⚠️ You've used ${teamAbbr} stack in ${userStack.count}/${guidanceData.userDraftCount} drafts (${userStack.exposureRate.toFixed(1)}%)`
       };
     }
+
+    // Neutral
+    return {
+      recommendation: 'neutral',
+      message: fieldStack 
+        ? `Field uses ${teamAbbr} stack at ${fieldStack.exposureRate.toFixed(1)}%`
+        : ''
+    };
   }, [guidanceData]);
+
+  const getPositionRecommendations = useCallback((position: number): {
+    avoidBuilds: string[];
+    avoidStacks: string[];
+    previousBuilds: string[];
+  } => {
+    if (!guidanceData || !guidanceData.draftPositionHistory[position]) {
+      return { avoidBuilds: [], avoidStacks: [], previousBuilds: [] };
+    }
+
+    const history = guidanceData.draftPositionHistory[position];
+    return {
+      avoidBuilds: history.recommendations.avoidBuilds,
+      avoidStacks: history.recommendations.avoidStacks,
+      previousBuilds: history.uniqueBuilds
+    };
+  }, [guidanceData]);
+
+  const analyzeCurrentBuild = useCallback((picks: any[]): {
+    strategy: string;
+    isRepeating: boolean;
+    warning?: string;
+  } => {
+    if (!guidanceData) {
+      return { strategy: 'Balanced', isRepeating: false };
+    }
+
+    const rbCount = picks.filter(p => p.position === 'RB').length;
+    const wrCount = picks.filter(p => p.position === 'WR').length;
+    const qbCount = picks.filter(p => p.position === 'QB').length;
+
+    let strategy = 'Balanced';
+    if (picks.length >= 5) {
+      if (rbCount === 0) strategy = 'Zero RB';
+      else if (rbCount === 1 && picks.slice(0, 5).filter(p => p.position === 'RB').length <= 1) strategy = 'Hero RB';
+      else if (rbCount >= 3 && picks.slice(0, 5).filter(p => p.position === 'RB').length >= 2) strategy = 'RB Heavy';
+      else if (wrCount >= 4 && picks.slice(0, 5).filter(p => p.position === 'WR').length >= 3) strategy = 'WR Heavy';
+      else if (qbCount === 0 && picks.length >= 8) strategy = 'Late Round QB';
+    }
+
+    const userPosition = picks[0]?.draftPosition || 1;
+    const positionHistory = guidanceData.draftPositionHistory[userPosition];
+    const isRepeating = positionHistory?.recommendations.avoidBuilds.includes(strategy) || false;
+
+    return {
+      strategy,
+      isRepeating,
+      warning: isRepeating 
+        ? `You're building another ${strategy} from position ${userPosition}. Consider diversifying.`
+        : undefined
+    };
+  }, [guidanceData]);
+
+  const getContrarianTargets = useCallback((position: string, currentPicks: any[] = []): {
+    players: string[];
+    stacks: string[];
+  } => {
+    if (!guidanceData) {
+      return { players: [], stacks: [] };
+    }
+
+    // Get teams that user has already drafted from
+    const draftedTeams = new Set(currentPicks.map(pick => pick.team).filter(Boolean));
+    
+    const players = guidanceData.contrarianTargets.players
+      .filter(p => p.position === position || position === 'ALL')
+      .slice(0, 10)
+      .map(p => p.player);
+
+    // Filter out stacks for teams already drafted
+    const stacks = guidanceData.contrarianTargets.stacks
+      .filter(s => !draftedTeams.has(s.team))
+      .slice(0, 5)
+      .map(s => s.team);
+
+    return { players, stacks };
+  }, [guidanceData]);
+
+  const clearTokenCache = () => {
+    console.log('🗑️ Clearing cached DraftCaster token');
+    localStorage.removeItem('draftcaster_auth_token');
+    localStorage.removeItem('draftcaster_guided_draft');
+    setGuidanceData(null);
+    setGuidanceError('Token cleared. Please provide a fresh token via URL: ?token=YOUR_TOKEN&guided=true');
+    setIsGuidedDraft(false);
+  };
 
   return {
     guidanceData,
     isGuidedDraft,
     guidanceError,
+    usingFallback,
+    getPlayerHighlight,
+    evaluateStack,
+    getPositionRecommendations,
     analyzeCurrentBuild,
     getContrarianTargets,
-    evaluateStack,
-    startPolling,
-    stopPolling
+    reinitialize: () => setCheckCounter(prev => prev + 1),
+    clearTokenCache
   };
 }
