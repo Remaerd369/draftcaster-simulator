@@ -127,6 +127,15 @@ This is a full-stack React and Express application that simulates fantasy footba
 
 ## Recent Changes
 
+- July 11, 2025: Complete Hook Consolidation & DraftCaster Integration Cleanup ✅
+  - ✅ Consolidated 4 duplicate hooks (useDraft, useDraftLogic, useGuidance, useGuidanceClean) into single useDraftCasterIntegration hook
+  - ✅ Fixed draft summary API endpoint mismatch causing "<!DOCTYPE" JSON parsing errors  
+  - ✅ Resolved ADP data type issues where .toFixed() was called on string values like "ND"
+  - ✅ Created unified state management for draft functionality and DraftCaster token integration
+  - ✅ Eliminated redundant code and confusing overlapping hook responsibilities
+  - ✅ Streamlined guidance system to properly handle authentic DraftCaster.com API integration
+  - → Single source of truth for all draft and guidance functionality with clean separation of concerns
+
 - July 11, 2025: Complete Mock Draft Component Refactoring & Modular Architecture ✅
   - ✅ Successfully refactored bloated 3,957-line mock-draft.tsx into clean modular architecture
   - ✅ Created separate components: DraftBoard.tsx, PlayerList.tsx, DraftSummary.tsx, DraftSetupForm.tsx
