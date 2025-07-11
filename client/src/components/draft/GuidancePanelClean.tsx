@@ -184,10 +184,11 @@ export default function GuidancePanelClean({
 
               <TabsContent value="exposure" className="space-y-2 mt-3">
                 <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Player Exposure Analysis</h4>
-                {guidanceData.playerExposures && Object.keys(guidanceData.playerExposures.user).length > 0 ? (
+                {guidanceData.playerExposures && guidanceData.playerExposures.user && Object.keys(guidanceData.playerExposures.user).length > 0 ? (
                   <div className="space-y-1">
                     {Object.entries(guidanceData.playerExposures.user)
-                      .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
+                      .filter(([player, userExp]) => userExp && typeof userExp === 'object' && typeof userExp.exposureRate === 'number')
+                      .sort(([,a], [,b]) => (b?.exposureRate || 0) - (a?.exposureRate || 0))
                       .slice(0, 6)
                       .map(([player, userExp]) => {
                         const userRate = userExp.exposureRate > 1 ? Math.round(userExp.exposureRate) : Math.round(userExp.exposureRate * 100);
