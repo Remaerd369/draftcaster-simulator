@@ -39,18 +39,22 @@ export default function GuidancePanelClean({
   
   // Only show if user has explicitly provided a token - this is a paid feature
   const hasToken = localStorage.getItem('draftcaster_auth_token');
-  if (!hasToken) {
-    return null; // No token = no guidance panel at all
+  const guidedFlag = localStorage.getItem('draftcaster_guided_draft');
+  
+  // Only show guidance panel if BOTH token AND guided flag exist
+  if (!hasToken || guidedFlag !== 'true') {
+    return null; // No token or not in guided mode = no guidance panel at all
   }
   
   // Safety check: return null if guidanceData exists but is not in expected format
   if (guidanceData && typeof guidanceData !== 'object') {
+    console.log('⚠️ Guidance data format invalid - returning null to prevent UI interference');
     return null;
   }
   
   // Additional safety checks for critical data structures
   if (guidanceData?.playerExposures && !guidanceData.playerExposures.user) {
-    console.log('⚠️ Guidance data missing user exposures');
+    console.log('⚠️ Guidance data missing user exposures - returning null to prevent UI interference');
     return null;
   }
 

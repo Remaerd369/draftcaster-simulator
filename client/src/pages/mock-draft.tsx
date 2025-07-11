@@ -61,47 +61,51 @@ export default function MockDraftPage() {
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const resumeSessionId = urlParams.get('resume');
-    
-    if (resumeSessionId) {
-      // Resume existing draft by session ID
-      resumeDraftBySessionId(resumeSessionId);
-    } else {
-      // Check for existing draft session in localStorage
-      const storedSessionId = localStorage.getItem('draftcaster_current_session');
-      const lastActivity = localStorage.getItem('draftcaster_last_activity');
+    async function initializeApp() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const resumeSessionId = urlParams.get('resume');
       
-      if (storedSessionId && lastActivity) {
-        const now = Date.now();
-        const lastActivityTime = parseInt(lastActivity);
-        const thirtyMinutes = 30 * 60 * 1000; // 30 minutes in milliseconds
-        
-        if (now - lastActivityTime > thirtyMinutes) {
-          console.log('🕒 Draft session expired after 30 minutes of inactivity, clearing and redirecting to home');
-          localStorage.removeItem('draftcaster_current_session');
-          localStorage.removeItem('draftcaster_last_activity');
-          // Clear any polling intervals
-          if (pollInterval) {
-            clearInterval(pollInterval);
-            setPollInterval(null);
-          }
-          // Don't attempt to resume, just show the setup form
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        } else {
-          console.log('📱 Restoring draft session from localStorage:', storedSessionId);
-          resumeDraftBySessionId(storedSessionId);
-        }
-      } else if (storedSessionId) {
-        // If we have a session but no activity timestamp, set one now
-        localStorage.setItem('draftcaster_last_activity', Date.now().toString());
-        console.log('📱 Restoring draft session from localStorage:', storedSessionId);
-        resumeDraftBySessionId(storedSessionId);
+      if (resumeSessionId) {
+        console.log('🔗 Resume parameter detected:', resumeSessionId);
+        await resumeDraftBySessionId(resumeSessionId);
       } else {
-        // Normal startup - scroll to top
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        // Check for existing draft session in localStorage
+        const storedSessionId = localStorage.getItem('draftcaster_current_session');
+        const lastActivity = localStorage.getItem('draftcaster_last_activity');
+        
+        if (storedSessionId && lastActivity) {
+          const now = Date.now();
+          const lastActivityTime = parseInt(lastActivity);
+          const thirtyMinutes = 30 * 60 * 1000; // 30 minutes in milliseconds
+          
+          if (now - lastActivityTime > thirtyMinutes) {
+            console.log('🕒 Draft session expired after 30 minutes of inactivity, clearing and redirecting to home');
+            localStorage.removeItem('draftcaster_current_session');
+            localStorage.removeItem('draftcaster_last_activity');
+            // Clear any polling intervals
+            if (pollInterval) {
+              clearInterval(pollInterval);
+              setPollInterval(null);
+            }
+            // Don't attempt to resume, just show the setup form
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          } else {
+            console.log('📱 Restoring draft session from localStorage:', storedSessionId);
+            await resumeDraftBySessionId(storedSessionId);
+          }
+        } else if (storedSessionId) {
+          // If we have a session but no activity timestamp, set one now
+          localStorage.setItem('draftcaster_last_activity', Date.now().toString());
+          console.log('📱 Restoring draft session from localStorage:', storedSessionId);
+          await resumeDraftBySessionId(storedSessionId);
+        } else {
+          console.log('🏠 No existing session found, showing setup form');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
       }
     }
+    
+    initializeApp();
   }, []);
 
   // Cleanup polling interval on unmount or session change
@@ -124,6 +128,7 @@ export default function MockDraftPage() {
   async function resumeDraftBySessionId(sessionId: string) {
     try {
       setIsLoading(true);
+      console.log('🔄 Attempting to resume draft with sessionId:', sessionId);
       
       // Fetch both room data and player pool
       const [roomResponse, playersResponse] = await Promise.all([
@@ -131,11 +136,16 @@ export default function MockDraftPage() {
         fetch('/api/players')
       ]);
       
+      console.log('📡 Resume API responses - room:', roomResponse.status, 'players:', playersResponse.status);
+      
       if (roomResponse.ok && playersResponse.ok) {
         const room = await roomResponse.json();
         const players = await playersResponse.json();
         
-        setDraftState({
+        console.log('✅ Successfully loaded room data:', room.roomCode, 'with', room.teams?.length, 'teams');
+        console.log('✅ Successfully loaded', players.length, 'players');
+        
+        const newDraftState = {
           sessionId: room.roomCode,
           teams: room.teams,
           playerPool: players, // Load player pool immediately
@@ -144,21 +154,32 @@ export default function MockDraftPage() {
           status: room.status,
           currentTeam: 1,
           allPicks: room.picks || []
-        });
-        setShowSetup(false);
+        };
+        
+        setDraftState(newDraftState);
+        setShowSetup(false); // Critical: Hide setup form
+        
+        console.log('🎯 Draft state set successfully, showSetup now false');
+        console.log('🎯 Draft state userTeamIndex:', newDraftState.userTeamIndex);
         
         // Store session in localStorage for persistence
         localStorage.setItem('draftcaster_current_session', room.roomCode);
         localStorage.setItem('draftcaster_last_activity', Date.now().toString());
-        console.log('💾 Restored and stored session in localStorage:', room.roomCode);
-        console.log('🎯 Loaded player pool with', players.length, 'players');
         
         // Clear resume parameter from URL
         window.history.replaceState({}, '', '/');
         startPolling(room.roomCode);
+      } else {
+        console.error('❌ Failed to load draft data - room:', roomResponse.status, 'players:', playersResponse.status);
+        // Clear invalid session
+        localStorage.removeItem('draftcaster_current_session');
+        localStorage.removeItem('draftcaster_last_activity');
       }
     } catch (error) {
-      console.error('Failed to resume draft:', error);
+      console.error('❌ Failed to resume draft:', error);
+      // Clear invalid session on error
+      localStorage.removeItem('draftcaster_current_session');
+      localStorage.removeItem('draftcaster_last_activity');
     } finally {
       setIsLoading(false);
     }
