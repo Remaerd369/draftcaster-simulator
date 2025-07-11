@@ -3333,8 +3333,12 @@ export default function MockDraftPage() {
                                       </div>
                                       <div className="text-center">
                                         <div className="text-xs text-gray-400 mb-1">Recommended Stack Build</div>
-                                        <div className="font-medium text-blue-400">{opportunity.recommendedPlayer || 'Position Target'}</div>
-                                        <div className="text-sm text-gray-300">{opportunity.position || ''}</div>
+                                        <div className="font-medium text-blue-400">
+                                          {opportunity.recommendedPlayer?.playerName || opportunity.recommendedPlayer || 'Position Target'}
+                                        </div>
+                                        <div className="text-sm text-gray-300">
+                                          {opportunity.recommendedPlayer?.position || opportunity.position || ''}
+                                        </div>
                                       </div>
                                     </div>
 
