@@ -174,15 +174,19 @@ export default function GuidancePanelClean({
 
               <TabsContent value="exposure" className="space-y-2 mt-3">
                 <h4 className="text-sm font-medium text-blue-100 border-b border-blue-500/30 pb-1">Player Exposure Analysis</h4>
-                {guidanceData.playerExposures && Object.keys(guidanceData.playerExposures.user).length > 0 ? (
+                {guidanceData.playerExposures && guidanceData.playerExposures.user && Object.keys(guidanceData.playerExposures.user).length > 0 ? (
                   <div className="space-y-1">
                     {Object.entries(guidanceData.playerExposures.user)
-                      .sort(([,a], [,b]) => b.exposureRate - a.exposureRate)
+                      .sort(([,a], [,b]) => {
+                        const aRate = a?.exposureRate || 0;
+                        const bRate = b?.exposureRate || 0;
+                        return bRate - aRate;
+                      })
                       .slice(0, 6)
                       .map(([player, userExp]) => {
-                        const userRate = userExp.exposureRate > 1 ? Math.round(userExp.exposureRate) : Math.round(userExp.exposureRate * 100);
-                        const fieldExp = guidanceData.playerExposures.field?.[player];
-                        const fieldRate = fieldExp ? (fieldExp.exposureRate > 1 ? Math.round(fieldExp.exposureRate) : Math.round(fieldExp.exposureRate * 100)) : 0;
+                        const userRate = userExp?.exposureRate ? (userExp.exposureRate > 1 ? Math.round(userExp.exposureRate) : Math.round(userExp.exposureRate * 100)) : 0;
+                        const fieldExp = guidanceData.playerExposures?.field?.[player];
+                        const fieldRate = fieldExp?.exposureRate ? (fieldExp.exposureRate > 1 ? Math.round(fieldExp.exposureRate) : Math.round(fieldExp.exposureRate * 100)) : 0;
                         
                         let badge = "STANDARD";
                         let badgeColor = "text-blue-300";
