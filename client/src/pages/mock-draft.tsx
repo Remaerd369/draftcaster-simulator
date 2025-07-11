@@ -3775,12 +3775,14 @@ export default function MockDraftPage() {
             </CardContent>
           </Card>
 
-          {/* New Guidance Panel */}
-          <NewGuidancePanel
-            currentPicks={draftState?.teams[draftState.userTeamIndex]?.picks || []}
-            draftPosition={setupOptions.draftPosition}
-            token={draftcasterToken}
-          />
+          {/* New Guidance Panel - Only show when token is provided */}
+          {draftcasterToken && (
+            <NewGuidancePanel
+              currentPicks={draftState?.teams[draftState.userTeamIndex]?.picks || []}
+              draftPosition={setupOptions.draftPosition}
+              token={draftcasterToken}
+            />
+          )}
 
           {/* Guidance Error Alert - Temporarily disabled */}
           {false && (
