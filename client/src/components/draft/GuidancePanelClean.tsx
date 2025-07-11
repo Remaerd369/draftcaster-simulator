@@ -27,7 +27,7 @@ interface GuidancePanelProps {
 
 export default function GuidancePanelClean({
   guidanceData,
-  currentPicks,
+  currentPicks = [],
   draftPosition,
   analyzeCurrentBuild,
   getContrarianTargets,
@@ -45,6 +45,12 @@ export default function GuidancePanelClean({
   
   // Safety check: return null if guidanceData exists but is not in expected format
   if (guidanceData && typeof guidanceData !== 'object') {
+    return null;
+  }
+  
+  // Additional safety checks for critical data structures
+  if (guidanceData?.playerExposures && !guidanceData.playerExposures.user) {
+    console.log('⚠️ Guidance data missing user exposures');
     return null;
   }
 
