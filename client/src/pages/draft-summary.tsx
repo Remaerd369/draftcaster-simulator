@@ -432,7 +432,7 @@ export default function DraftSummaryPage() {
                             <div className="text-xs text-green-400 mb-1">Recommended Stack Build</div>
                             <div className="font-medium text-white">{opportunity.recommendedPlayer.playerName}</div>
                             <div className="text-sm text-gray-300">{opportunity.recommendedPlayer.position} • {opportunity.recommendedPlayer.team}</div>
-                            <div className="text-xs text-gray-400 mt-1">ADP: {opportunity.recommendedPlayer.adp?.toFixed(1) || 'N/A'}</div>
+                            <div className="text-xs text-gray-400 mt-1">ADP: {typeof opportunity.recommendedPlayer.adp === 'number' ? opportunity.recommendedPlayer.adp.toFixed(1) : opportunity.recommendedPlayer.adp || 'N/A'}</div>
                             {opportunity.recommendedPlayer.stackReason && (
                               <div className="text-xs text-blue-400 mt-2 italic">
                                 {opportunity.recommendedPlayer.stackReason}
