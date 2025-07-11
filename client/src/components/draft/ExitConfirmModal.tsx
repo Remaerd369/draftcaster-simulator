@@ -1,38 +1,41 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { AlertTriangle } from "lucide-react";
 
 interface ExitConfirmModalProps {
-  isOpen: boolean;
-  onCancel: () => void;
   onConfirm: () => void;
+  onCancel: () => void;
 }
 
-export default function ExitConfirmModal({ isOpen, onCancel, onConfirm }: ExitConfirmModalProps) {
-  if (!isOpen) return null;
-
+export default function ExitConfirmModal({ onConfirm, onCancel }: ExitConfirmModalProps) {
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="glass-card border border-gray-700 rounded-lg p-8 max-w-md w-full text-center">
-        <div className="mb-6">
-          <h3 className="text-xl font-bold gradient-text mb-4">Exit Draft</h3>
-          <p className="text-lg text-white leading-relaxed">
+    <Dialog open={true} onOpenChange={onCancel}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-xl">
+            <AlertTriangle className="h-5 w-5 text-yellow-500" />
+            Exit Draft?
+          </DialogTitle>
+          <DialogDescription className="text-base pt-2">
             If You Exit, You Will Lose All Draft Data From This Draft.
-          </p>
-        </div>
-        <div className="flex gap-4 justify-center">
-          <Button 
-            className="modern-button secondary px-6" 
-            onClick={onCancel}
-          >
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="flex gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button 
-            className="modern-button primary px-6" 
-            onClick={onConfirm}
-          >
+          <Button variant="destructive" onClick={onConfirm}>
             Exit Draft
           </Button>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

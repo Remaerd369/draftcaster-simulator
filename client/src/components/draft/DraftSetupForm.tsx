@@ -1,240 +1,260 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { MobileTooltip } from "@/components/ui/mobile-tooltip";
-import { STRATEGY_OPTIONS } from "@/lib/draft-constants";
+import { PlayCircle, Info } from "lucide-react";
+import CompletedDrafts from "@/components/CompletedDrafts";
 import type { DraftSetupOptions } from "@/types/draft";
-import draftCasterLogo from "@assets/draftcaster-simulator-logo.png";
 
 interface DraftSetupFormProps {
-  onStartDraft: (username: string, setupOptions: DraftSetupOptions, token: string) => void;
+  username: string;
+  setUsername: (value: string) => void;
+  setupOptions: DraftSetupOptions;
+  setSetupOptions: (value: DraftSetupOptions) => void;
+  draftcasterToken: string;
+  setDraftcasterToken: (value: string) => void;
+  onStartDraft: () => Promise<void>;
   isLoading: boolean;
 }
 
-export default function DraftSetupForm({ onStartDraft, isLoading }: DraftSetupFormProps) {
-  const [username, setUsername] = useState("DraftMaster");
-  const [draftcasterToken, setDraftcasterToken] = useState("");
-  const [setupOptions, setSetupOptions] = useState<DraftSetupOptions>({
-    draftPosition: 1,
-    enabledStrategies: [],
-    enabledTeamStacks: [],
-    enabledW17Matchups: []
-  });
+const AVAILABLE_STRATEGIES = [
+  { id: 'zero-rb', name: 'Zero RB', description: 'Wait on RBs, load up on elite WRs early' },
+  { id: 'hero-rb', name: 'Hero RB', description: 'One elite RB, then focus WRs' },
+  { id: 'robust-rb', name: 'Robust RB', description: 'Prioritize 2-3 RBs early for foundation' },
+  { id: 'wr-avalanche', name: 'WR Avalanche', description: 'Draft 4+ WRs in first 6 rounds' },
+  { id: '4wr-early', name: '4WR Early', description: 'Target exactly 4 WRs early, balanced approach' },
+  { id: 'late-qb', name: 'Late QB', description: 'Wait until round 8+ for QB' }
+];
 
-  const handleStartDraft = () => {
-    onStartDraft(username, setupOptions, draftcasterToken);
-  };
+const POPULAR_TEAMS = ['KC', 'BUF', 'SF', 'DAL', 'PHI', 'MIA', 'CIN', 'DET', 'BAL', 'LAR'];
+
+const W17_MATCHUPS = [
+  { teams: ['WAS', 'DAL'], label: 'WAS vs DAL' },
+  { teams: ['MIN', 'DET'], label: 'MIN vs DET' },
+  { teams: ['KC', 'DEN'], label: 'KC vs DEN' },
+  { teams: ['LAC', 'HOU'], label: 'LAC vs HOU' },
+  { teams: ['TEN', 'IND'], label: 'TEN vs IND' },
+  { teams: ['MIA', 'TB'], label: 'MIA vs TB' }
+];
+
+export default function DraftSetupForm({
+  username,
+  setUsername,
+  setupOptions,
+  setSetupOptions,
+  draftcasterToken,
+  setDraftcasterToken,
+  onStartDraft,
+  isLoading
+}: DraftSetupFormProps) {
+  const [showStrategies, setShowStrategies] = useState(false);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="w-full max-w-6xl">
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <img 
-              src={draftCasterLogo} 
-              alt="DraftCaster Simulator" 
-              className="h-20 sm:h-24 w-auto object-contain"
-            />
-          </div>
+    <div className="min-h-screen p-4 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 overflow-y-auto">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="text-center py-8">
+          <h1 className="text-5xl font-bold gradient-text mb-2">
+            DraftCaster Simulator
+          </h1>
           <p className="text-xl text-muted-foreground">
-            Professional Fantasy Football Draft Experience
+            AI-Powered Fantasy Football Mock Drafts
           </p>
         </div>
 
-        <Card className="glass-card mb-8">
-          <CardContent className="p-6 space-y-8">
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold gradient-text mb-2">Advanced Draft Setup</h2>
-              <p className="text-muted-foreground">Customize your draft experience with strategic preferences</p>
-            </div>
-
-            <div className="space-y-8">
-              {/* Basic Settings */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Your Team Name
-                  </label>
-                  <Input
-                    type="text"
-                    placeholder="Enter team name"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    className="glass-input"
-                  />
-                </div>
-                <div>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <label className="flex items-center gap-2 text-sm font-medium text-foreground mb-2 cursor-help">
-                          Draft Position (1-12)
-                          <Info className="h-4 w-4 text-gray-400" />
-                        </label>
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-sm">
-                        <div className="space-y-2">
-                          <p className="font-semibold">Snake Draft Position</p>
-                          <ul className="text-xs space-y-1">
-                            <li>• <strong>Position 1:</strong> Picks 1, 24, 25, 48...</li>
-                            <li>• <strong>Position 6:</strong> Picks 6, 19, 30, 43...</li>
-                            <li>• <strong>Position 12:</strong> Picks 12, 13, 36, 37...</li>
-                          </ul>
-                          <p className="text-xs text-gray-300">Earlier positions get elite players, later positions get back-to-back picks.</p>
-                        </div>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                  <select
-                    value={setupOptions.draftPosition}
-                    onChange={(e) => setSetupOptions(prev => ({
-                      ...prev,
-                      draftPosition: parseInt(e.target.value)
-                    }))}
-                    className="glass-input w-full"
-                  >
-                    {Array.from({ length: 12 }, (_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        Position {i + 1}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Draft Strategies */}
-              <div>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <label className="flex items-center gap-2 text-lg font-semibold text-foreground mb-4 cursor-help">
-                        Draft Strategies
-                        <Info className="h-4 w-4 text-gray-400" />
-                      </label>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
-                      <div className="space-y-2">
-                        <p className="font-semibold">Strategic Draft Approaches</p>
-                        <p className="text-xs">Select strategies to receive guidance during your draft:</p>
-                        <ul className="text-xs space-y-1">
-                          <li>• <strong>Position Strategies:</strong> Zero RB, Robust RB focus</li>
-                          <li>• <strong>Timing Strategies:</strong> Late QB, 4WR Early</li>
-                          <li>• <strong>Stack Strategies:</strong> Team correlations for upside</li>
-                          <li>• <strong>Risk Strategies:</strong> Floor vs Ceiling approaches</li>
-                        </ul>
-                        <p className="text-xs text-gray-300">Selected strategies will highlight recommended players during your draft.</p>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                <p className="text-sm text-white mb-4">
-                  Select strategies to get guidance and player recommendations during your draft
-                </p>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                  {STRATEGY_OPTIONS.map((strategy) => (
-                    <div
-                      key={strategy.id}
-                      className={`glass-card p-3 cursor-pointer transition-all duration-300 ${
-                        setupOptions.enabledStrategies.includes(strategy.id)
-                          ? 'border-primary bg-primary/20 text-white'
-                          : 'hover:border-primary/50'
-                      }`}
-                      onClick={() => {
-                        if (setupOptions.enabledStrategies.includes(strategy.id)) {
-                          setSetupOptions(prev => ({
-                            ...prev,
-                            enabledStrategies: prev.enabledStrategies.filter(s => s !== strategy.id)
-                          }));
-                        } else {
-                          setSetupOptions(prev => ({
-                            ...prev,
-                            enabledStrategies: [...prev.enabledStrategies, strategy.id]
-                          }));
-                        }
-                      }}
-                    >
-                      <div className="font-medium mb-1 text-white text-sm">{strategy.name}</div>
-                      <div className="text-xs text-gray-300">{strategy.desc}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Advanced Draft Guide Token */}
-              <div className="mt-6">
-                <MobileTooltip
-                  content={
-                    <div className="space-y-2">
-                      <p className="font-semibold">DraftCaster Advanced Draft Guide</p>
-                      <p className="text-xs">Enhance your draft with AI-powered insights:</p>
-                      <ul className="text-xs space-y-1">
-                        <li>• Player exposure analysis from your past drafts</li>
-                        <li>• Contrarian opportunities vs field trends</li>
-                        <li>• Stack recommendations based on your history</li>
-                        <li>• Real-time strategy adjustments</li>
-                      </ul>
-                      <p className="text-xs text-gray-300">Get your token from DraftCaster.com</p>
-                    </div>
-                  }
-                >
-                  <label className="flex items-center gap-2 text-lg font-semibold text-white mb-4 cursor-help">
-                    Activate Advanced Draft Guide (Optional)
-                    <Info className="h-4 w-4 text-gray-400" />
-                  </label>
-                </MobileTooltip>
+        <Card className="glass-card">
+          <CardHeader>
+            <CardTitle className="gradient-text">Start Your Mock Draft</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="username">Your Team Name</Label>
                 <Input
-                  type="text"
-                  placeholder="Paste your DraftCaster token here"
-                  value={draftcasterToken}
-                  onChange={(e) => setDraftcasterToken(e.target.value)}
-                  className="glass-input font-mono text-sm"
+                  id="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter team name"
                 />
-                {draftcasterToken && (
-                  <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    Advanced Draft Guide activated
-                  </p>
-                )}
               </div>
-
-              <div className="pt-6 border-t border-gray-200">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        onClick={handleStartDraft}
-                        disabled={isLoading}
-                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-4 px-8 rounded-lg text-lg"
-                      >
-                        {isLoading ? "Starting Draft..." : "Start Advanced Mock Draft"}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
-                      <div className="space-y-2">
-                        <p className="font-semibold">Begin Your Draft Experience</p>
-                        <p className="text-xs">Starting your draft will:</p>
-                        <ul className="text-xs space-y-1">
-                          <li>• Create a 12-team, 20-round snake draft</li>
-                          <li>• Place you in your selected draft position</li>
-                          <li>• Load 350+ NFL players with current ADP data</li>
-                          <li>• Begin AI auto-drafting until your turn</li>
-                          <li>• Provide real-time strategy guidance</li>
-                          <li>• Track all your selected preferences</li>
-                        </ul>
-                        <p className="text-xs text-gray-300">Your draft will be saved and you can resume anytime.</p>
-                      </div>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+              
+              <div className="space-y-2">
+                <Label htmlFor="position">Draft Position</Label>
+                <Select 
+                  value={setupOptions.draftPosition.toString()} 
+                  onValueChange={(v) => setSetupOptions({ ...setupOptions, draftPosition: parseInt(v) })}
+                >
+                  <SelectTrigger id="position">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Array.from({ length: 12 }, (_, i) => (
+                      <SelectItem key={i + 1} value={(i + 1).toString()}>
+                        Position {i + 1}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </div>
+
+            {/* DraftCaster Token Input */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Label htmlFor="draftcaster-token">
+                  DraftCaster Premium Guidance (Optional)
+                </Label>
+                <MobileTooltip
+                  trigger={
+                    <Button size="icon" variant="ghost" className="h-5 w-5 p-0">
+                      <Info className="h-4 w-4" />
+                    </Button>
+                  }
+                  content="Get AI-powered draft guidance based on your DraftCaster lineup history. Visit DraftCaster.com to get your auth token."
+                />
+              </div>
+              <Input
+                id="draftcaster-token"
+                type="password"
+                value={draftcasterToken}
+                onChange={(e) => setDraftcasterToken(e.target.value)}
+                placeholder="Enter your DraftCaster auth token (optional)"
+                className="font-mono"
+              />
+              <p className="text-xs text-muted-foreground">
+                Get your auth token from DraftCaster.com dashboard → Generate Auth Token
+              </p>
+            </div>
+
+            {/* Advanced Options */}
+            <div className="space-y-4">
+              <Button
+                variant="outline"
+                onClick={() => setShowStrategies(!showStrategies)}
+                className="w-full"
+              >
+                {showStrategies ? 'Hide' : 'Show'} Advanced Options
+              </Button>
+
+              {showStrategies && (
+                <div className="space-y-6 pt-4 border-t">
+                  {/* Strategies */}
+                  <div className="space-y-3">
+                    <Label>Draft Strategies</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {AVAILABLE_STRATEGIES.map(strategy => (
+                        <div key={strategy.id} className="flex items-start space-x-2">
+                          <Checkbox
+                            id={strategy.id}
+                            checked={setupOptions.enabledStrategies.includes(strategy.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSetupOptions({
+                                  ...setupOptions,
+                                  enabledStrategies: [...setupOptions.enabledStrategies, strategy.id]
+                                });
+                              } else {
+                                setSetupOptions({
+                                  ...setupOptions,
+                                  enabledStrategies: setupOptions.enabledStrategies.filter(s => s !== strategy.id)
+                                });
+                              }
+                            }}
+                          />
+                          <div className="space-y-0.5">
+                            <Label htmlFor={strategy.id} className="text-sm font-medium cursor-pointer">
+                              {strategy.name}
+                            </Label>
+                            <p className="text-xs text-muted-foreground">{strategy.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Team Stacks */}
+                  <div className="space-y-3">
+                    <Label>Preferred Team Stacks</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {POPULAR_TEAMS.map(team => (
+                        <Button
+                          key={team}
+                          variant={setupOptions.enabledTeamStacks.includes(team) ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => {
+                            if (setupOptions.enabledTeamStacks.includes(team)) {
+                              setSetupOptions({
+                                ...setupOptions,
+                                enabledTeamStacks: setupOptions.enabledTeamStacks.filter(t => t !== team)
+                              });
+                            } else {
+                              setSetupOptions({
+                                ...setupOptions,
+                                enabledTeamStacks: [...setupOptions.enabledTeamStacks, team]
+                              });
+                            }
+                          }}
+                        >
+                          {team}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Week 17 Matchups */}
+                  <div className="space-y-3">
+                    <Label>Week 17 Championship Targets</Label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {W17_MATCHUPS.map(matchup => (
+                        <div key={matchup.label} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={matchup.label}
+                            checked={setupOptions.enabledW17Matchups.some(m => 
+                              matchup.teams.includes(m)
+                            )}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setSetupOptions({
+                                  ...setupOptions,
+                                  enabledW17Matchups: [...setupOptions.enabledW17Matchups, ...matchup.teams]
+                                });
+                              } else {
+                                setSetupOptions({
+                                  ...setupOptions,
+                                  enabledW17Matchups: setupOptions.enabledW17Matchups.filter(t => 
+                                    !matchup.teams.includes(t)
+                                  )
+                                });
+                              }
+                            }}
+                          />
+                          <Label htmlFor={matchup.label} className="text-sm cursor-pointer">
+                            {matchup.label}
+                          </Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Button
+              onClick={onStartDraft}
+              disabled={isLoading}
+              size="lg"
+              className="w-full"
+            >
+              <PlayCircle className="mr-2 h-5 w-5" />
+              {isLoading ? "Starting Draft..." : "Start Mock Draft"}
+            </Button>
           </CardContent>
         </Card>
+
+        <CompletedDrafts />
       </div>
     </div>
   );

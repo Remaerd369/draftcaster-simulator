@@ -3,6 +3,16 @@ import { storage } from "../storage";
 import { insertDraftSchema, type DraftPick, type DraftTeam } from "@shared/schema";
 import { assignTeamStrategy, makeStrategicPick } from "../lib/aiDraftStrategies";
 import { getSnakeTeamIndex, generateRoomCode, TOTAL_PICKS } from "../lib/draftUtils";
+import { 
+  calculateDraftGrade, 
+  analyzeTeamStacks, 
+  detectAllBadges,
+  findBestPicks,
+  findQuestionablePicks,
+  calculateRosterConstruction,
+  generateImprovementAreas,
+  generateMissedOpportunities
+} from "../lib/draftAnalysis";
 import { z } from "zod";
 
 export function registerDraftRoutes(app: Express) {
@@ -267,6 +277,53 @@ export function registerDraftRoutes(app: Express) {
     } catch (error) {
       console.error("Error saving draft:", error);
       res.status(500).json({ error: "Failed to save draft" });
+    }
+  });
+
+  // Get draft summary
+  app.get("/api/draft/summary/:sessionId", async (req: Request, res: Response) => {
+    try {
+      const { sessionId } = req.params;
+      
+      const room = await storage.getDraftRoomByCode(sessionId);
+      if (!room) {
+        return res.status(404).json({ error: "Draft room not found" });
+      }
+
+      const userTeam = room.teams.find((t: any) => t.isUser);
+      if (!userTeam) {
+        return res.status(404).json({ error: "User team not found" });
+      }
+
+      const userPicks = room.picks.filter((p: any) => p.team === userTeam.id);
+      
+      // Calculate grade and analysis
+      const gradeData = calculateDraftGrade(userPicks, await storage.getAllPlayers());
+      const stackAnalysis = analyzeTeamStacks(userPicks, new Map((await storage.getAllPlayers()).map(p => [p.name, p])));
+      const badges = detectAllBadges(userPicks, new Map((await storage.getAllPlayers()).map(p => [p.name, p])));
+      const bestPicks = findBestPicks(userPicks, new Map((await storage.getAllPlayers()).map(p => [p.name, p])));
+      const questionablePicks = findQuestionablePicks(userPicks, new Map((await storage.getAllPlayers()).map(p => [p.name, p])));
+      const rosterConstruction = calculateRosterConstruction(userPicks);
+      const improvementAreas = generateImprovementAreas(gradeData, rosterConstruction, stackAnalysis, userPicks);
+      const missedOpportunities = generateMissedOpportunities(userPicks, room.picks, new Map((await storage.getAllPlayers()).map(p => [p.name, p])));
+      
+      res.json({
+        sessionId,
+        draftPosition: userTeam.draftPosition || userTeam.id,
+        userPicks,
+        teamStacks: stackAnalysis,
+        badges,
+        gradeData,
+        bestPicks,
+        questionablePicks,
+        rosterConstruction,
+        improvementAreas,
+        missedOpportunities,
+        totalPicks: userPicks.length
+      });
+    } catch (error) {
+      console.error("Error fetching draft summary:", error);
+      res.status(500).json({ error: "Failed to fetch draft summary" });
     }
   });
 

@@ -7,39 +7,62 @@ export interface DraftSetupOptions {
   enabledW17Matchups: string[];
 }
 
+export interface DraftTeam {
+  id: number;
+  name: string;
+  isUser: boolean;
+  userId?: string;
+  picks: DraftPick[];
+  strategy?: string;
+  draftPosition?: number;
+}
+
+export interface DraftPick {
+  round: number;
+  pick: number;
+  team: number;
+  playerId: number;
+  playerName: string;
+  position: string;
+  playerTeam: string;
+  timestamp: string;
+}
+
 export interface DraftState {
   sessionId: string;
-  teams: Array<{
-    id: number;
-    name: string;
-    picks: any[];
-    isUser: boolean;
-  }>;
+  teams: DraftTeam[];
   playerPool: Player[];
   currentPick: number;
   userTeamIndex: number;
-  status: string;
+  status: 'active' | 'completed' | 'paused';
   currentTeam: number;
+  allPicks: DraftPick[];
   timeRemaining?: number;
   setupOptions?: DraftSetupOptions;
-  allPicks?: any[];
 }
 
-export interface PlayerWithHighlights extends Player {
-  highlights?: string[];
-}
-
-export interface DraftSummaryData {
-  gradeData: {
-    overall: string;
-    strategyAdherence: number;
-    valueGrabbed: number;
-    positionBalance: number;
+export interface GuidanceData {
+  exposureData: {
+    user: Record<string, number>;
+    field: Record<string, number>;
   };
-  bestPicks: any[];
-  questionablePicks: any[];
-  missedOpportunities: any[];
-  stackAnalysis: any[];
-  rosterConstruction: any;
-  areasForImprovement: any[];
+  buildData: {
+    strategies: string[];
+    stacks: string[];
+  };
+  week17Data: {
+    targets: string[];
+    matchups: string[];
+  };
+  valueTargets: {
+    undervalued: string[];
+    overvalued: string[];
+  };
+  contrarianTargets: string[];
+  positionLimits: {
+    QB: number;
+    RB: number;
+    WR: number;
+    TE: number;
+  };
 }

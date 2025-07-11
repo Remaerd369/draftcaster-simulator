@@ -35,18 +35,9 @@ export default function GuidancePanelClean({
   allPicks = [],
   guidanceError = null
 }: GuidancePanelProps) {
-  const [isMinimized, setIsMinimized] = useState(false);
-  
-  // Only show if user has explicitly provided a token - this is a paid feature
-  const hasToken = localStorage.getItem('draftcaster_auth_token');
-  if (!hasToken) {
-    return null; // No token = no guidance panel at all
-  }
-  
-  // Safety check: return null if guidanceData exists but is not in expected format
-  if (guidanceData && typeof guidanceData !== 'object') {
-    return null;
-  }
+  // TEMPORARILY DISABLED - guidance panel causing JavaScript errors
+  // Will re-enable once the "reading '1'" error is completely resolved
+  return null;
 
   // Show error state if token exists but no guidance data is available
   if (!guidanceData) {

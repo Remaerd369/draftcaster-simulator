@@ -1,75 +1,47 @@
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-// Logo import removed - using text-based branding
+import { FileText, LogOut } from "lucide-react";
 
 interface DraftHeaderProps {
-  currentRound: number;
-  currentPick: number;
-  totalPicks: number;
-  isUserTurn: boolean;
-  onSummaryClick: () => void;
-  onExitClick: () => void;
+  sessionId: string;
+  onShowSummary: () => void;
+  onShowExit: () => void;
+  summaryLoading: boolean;
 }
 
 export default function DraftHeader({
-  currentRound,
-  currentPick,
-  totalPicks,
-  isUserTurn,
-  onSummaryClick,
-  onExitClick
+  sessionId,
+  onShowSummary,
+  onShowExit,
+  summaryLoading
 }: DraftHeaderProps) {
   return (
-    <TooltipProvider>
-      <div className="glass-card border-b border-border/30 p-3 sm:p-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex-1">
-              <div className="flex items-center gap-3">
-                <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
-                  DraftCaster Simulator
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Round {currentRound} • Pick {currentPick}/{totalPicks}
-                </p>
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
-              {isUserTurn && (
-                <div className="modern-button primary animate-pulse text-sm px-4 py-2 text-center">
-                  YOUR TURN TO PICK!
-                </div>
-              )}
-
-              <div className="flex gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button 
-                      className="modern-button secondary flex-1 sm:flex-none" 
-                      size="sm" 
-                      onClick={onSummaryClick}
-                    >
-                      Draft Summary
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    View your current draft performance including overall grade, best picks, team stacks, and strategic recommendations based on your selections so far.
-                  </TooltipContent>
-                </Tooltip>
-
-                <Button
-                  className="modern-button secondary flex-1 sm:flex-none" 
-                  size="sm" 
-                  onClick={onExitClick}
-                >
-                  Exit Draft
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-secondary/50 rounded-lg p-4">
+      <div className="flex items-center gap-4">
+        <h1 className="text-2xl font-bold gradient-text">
+          DraftCaster Simulator
+        </h1>
+        {sessionId && (
+          <code className="text-xs bg-secondary px-2 py-1 rounded">
+            {sessionId}
+          </code>
+        )}
       </div>
-    </TooltipProvider>
+      
+      <div className="flex flex-wrap gap-2">
+        <Button 
+          onClick={onShowSummary} 
+          size="sm" 
+          variant="outline"
+          disabled={summaryLoading}
+        >
+          <FileText className="h-4 w-4 mr-2" />
+          {summaryLoading ? "Loading..." : "Draft Summary"}
+        </Button>
+        <Button onClick={onShowExit} size="sm" variant="outline">
+          <LogOut className="h-4 w-4 mr-2" />
+          Exit Draft
+        </Button>
+      </div>
+    </div>
   );
 }
