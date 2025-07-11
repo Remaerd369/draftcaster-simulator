@@ -83,7 +83,7 @@ export default function DraftSummaryPage() {
   async function fetchDraftSummary(sessionId: string) {
     try {
       setLoading(true);
-      const response = await fetch(`/api/draft-summary/${sessionId}`);
+      const response = await fetch(`/api/draft/summary/${sessionId}`);
       if (!response.ok) {
         throw new Error('Failed to fetch draft summary');
       }
