@@ -25,6 +25,7 @@ import { W17_SCHEDULE, AVAILABLE_STRATEGIES, POPULAR_TEAMS, W17_MATCHUPS, POSITI
 import { getOpposingTeamW17, getSnakeTeamIndex, getPositionColor, getGradeColor, getStrategyName } from "@/lib/draft-utils";
 // Guidance system temporarily disabled
 import { WEEK17_MATCHUPS, getWeek17Games } from "@/lib/week17-matchups";
+import { useGuidance } from "@/hooks/useGuidance";
 // Logo import removed - using text-based branding
 
 export default function MockDraftPage() {
@@ -49,10 +50,19 @@ export default function MockDraftPage() {
   const [draftcasterToken, setDraftcasterToken] = useState("eyJ1c2VySWQiOiIyIiwidGltZXN0YW1wIjoxNzUyMjY4NTc0MDIyLCJleHBpcmVzIjoxNzUyMzU0OTc0MDIyLCJkYXRhSGFzaCI6Ijk5MzVkOTA2MzIzNzQzM2YxM2FjMWNjYjAwZDZlMGZmN2RjYTc1NjE1YjA2ZWEyNzNmNTFkNGJhOGE5YzNjZGIifQ==");
   const [pollInterval, setPollInterval] = useState<NodeJS.Timeout | null>(null);
 
-  // Enable guidance when token is provided
-  const isGuidedDraft = Boolean(draftcasterToken);
-  const guidanceData = null;
-  const guidanceError = null;
+  // Import and use the guidance hook
+  const { guidanceData, isGuidedDraft, guidanceError } = useGuidance();
+  
+  // Debug logging
+  useEffect(() => {
+    console.log('🔍 Mock Draft Debug:', {
+      isGuidedDraft,
+      hasGuidanceData: !!guidanceData,
+      guidanceError,
+      tokenInLocalStorage: !!localStorage.getItem('draftcaster_auth_token'),
+      guidedFlagInLocalStorage: localStorage.getItem('draftcaster_guided_draft')
+    });
+  }, [isGuidedDraft, guidanceData, guidanceError]);
 
   // Check for resume parameter or localStorage session on component mount
   useEffect(() => {
@@ -2906,44 +2916,7 @@ export default function MockDraftPage() {
                   </div>
                 </div>
 
-                {/* Advanced Draft Guide Token */}
-                <div className="mt-6">
-                  <MobileTooltip
-                    content={
-                      <div className="space-y-2">
-                        <p className="font-semibold">DraftCaster Advanced Draft Guide</p>
-                        <p className="text-xs">Enhance your draft with AI-powered insights:</p>
-                        <ul className="text-xs space-y-1">
-                          <li>• Player exposure analysis from your past drafts</li>
-                          <li>• Contrarian opportunities vs field trends</li>
-                          <li>• Stack recommendations based on your history</li>
-                          <li>• Real-time strategy adjustments</li>
-                        </ul>
-                        <p className="text-xs text-gray-300">Get your token from DraftCaster.com</p>
-                      </div>
-                    }
-                  >
-                    <label className="flex items-center gap-2 text-lg font-semibold text-white mb-4 cursor-help">
-                      Activate Advanced Draft Guide (Optional)
-                      <Info className="h-4 w-4 text-gray-400" />
-                    </label>
-                  </MobileTooltip>
-                  <Input
-                    type="text"
-                    placeholder="Paste your DraftCaster token here"
-                    value={draftcasterToken}
-                    onChange={(e) => setDraftcasterToken(e.target.value)}
-                    className="modern-input font-mono text-sm"
-                  />
-                  {draftcasterToken && (
-                    <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
-                      Advanced Draft Guide activated
-                    </p>
-                  )}
-                </div>
+
 
                 <div className="pt-6 border-t border-gray-200">
                   <TooltipProvider>
@@ -3780,11 +3753,11 @@ export default function MockDraftPage() {
           </Card>
 
           {/* New Guidance Panel - Only show when token is provided */}
-          {draftcasterToken && (
+          {isGuidedDraft && (
             <NewGuidancePanel
               currentPicks={draftState?.teams[draftState.userTeamIndex]?.picks || []}
               draftPosition={setupOptions.draftPosition}
-              token={draftcasterToken}
+              token={localStorage.getItem('draftcaster_auth_token') || ''}
             />
           )}
 
